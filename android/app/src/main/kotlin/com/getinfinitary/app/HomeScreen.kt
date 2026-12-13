@@ -102,6 +102,7 @@ import com.getinfinitary.kit.secretsHome
 import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
+import com.getinfinitary.kit.numeric
 import com.getinfinitary.kit.text
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -337,7 +338,20 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body
     // taller than the GPU's largest texture under the frost.
     val bodyDrawn: (Int) -> Unit = { bodies[card.id] = (it * density).toInt(); height = it }
-    val drawsBody = keepsBody && CardBody.supported
+    // A revision keeps the card's id, and the body is built with the card it mounts and the offer its own choices send.
+    // The computer gives a card a new offer whenever anything it shows changes, so a new offer, lifecycle, ending or
+    // marks build the body again, as do a new look, a renderer Android ended and Retry.
+    var retries by remember { mutableIntStateOf(0) }
+    val build = listOf(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation, retries)
+    // The version whose body stopped answering while shown, as the iPhone keeps a body by its offer: the card shows that it
+    // stopped, with Retry, until Retry or a new version of the card, and its choices send the last saved answers until then.
+    val version = listOf(card.offerId ?: card.body, card.isPast, retries)
+    var stoppedVersion by remember { mutableStateOf<List<Any?>?>(null) }
+    val stopped = stoppedVersion == version
+    // The choices row keeps the press it was given while its own inputs stay the same, and a stop changes none of them, so a
+    // press reads whether the body stopped now; otherwise it sends a stopped card's saved answers as a fresh reading.
+    val stoppedNow by rememberUpdatedState(stopped)
+    val drawsBody = keepsBody && CardBody.supported && !stopped
     DisposableEffect(card.id, drawsBody) {
         if (drawsBody) bodies[card.id] = (height * density).toInt() else bodies.remove(card.id)
         onDispose { bodies.remove(card.id) }
@@ -377,7 +391,15 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         runCatching { session.readThread(card.id) }
     }
 
-    fun submission(): JsonElement = card.submission(reading, fresh = reading != null)
+    // A stopped body's choices use its last reading, the last saved answers, and never call it fresh (docs/android.md, "Home").
+    fun submission(): JsonElement = card.submission(reading, fresh = reading != null && !stoppedNow)
+
+    /** A stopped body that gave no reading has no saved answers to send, so a choice or reply waits for Retry, as on the iPhone. */
+    fun unread(): Boolean {
+        if (!stoppedNow || reading != null) return false
+        session.say(PhoneMessages.`phoneCardWebNotReady`(), card.id)
+        return true
+    }
 
     fun answers(): List<JsonElement> {
         val read = reading?.get("answers").list.filter { it["name"].text != PhoneCardWords.anythingElse }
@@ -447,6 +469,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         if (PhoneSecrets.onComputer(action, card)) { session.say(PhoneMessages.`phoneCardsDoThisOn`(`computer` = computer), card.id); return }
         if (ask != null && PhoneSecretAsk.isKeep(action)) { keepSecrets(ask); return }
         if (bring != null && PhoneSecretBring.isBring(action)) { bringSecrets(bring); return }
+        if (unread()) return
         if (action["default"].flag && card.waitsOnAnswers(reading)) {
             session.say(PhoneMessages.`phoneCardsAnswerRequiredFirst`(), card.id); return
         }
@@ -490,7 +513,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
 
     fun send() {
         val text = reply.trim()
-        if (!PhoneCard.canSendReply(text)) return
+        if (!PhoneCard.canSendReply(text) || unread()) return
         val before = PhoneIntentLedger.captainMessages(threads[card.id])
         drafts.type(card.id, "")
         session.launch {
@@ -567,12 +590,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             }
         }
         val bodyHeight = if (height > 0) height.dp else 48.dp
-        // A revision keeps the card's id, and the body is built with the card it mounts and the offer its own choices
-        // send. The computer gives a card a new offer whenever anything it shows changes, so a new offer, lifecycle,
-        // ending or marks build the body again; the drafts' fill carries the answers already given across.
         // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
+        // Each build of the body takes the drafts' fill, which carries the answers already given across.
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
-        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
+        else if (stopped) CardStopped(saved = reading["of"].numeric != null, enabled = !busy) { reading = null; retries += 1 }
+        else if (CardBody.supported) key(build) { AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {
@@ -596,12 +618,14 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                             listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
                         )
                     }
+                    override fun stopped() { stoppedVersion = version }
                 }, scope, CardBody.assets(viewContext, session)).also { body ->
                     // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
                     if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
                     drawnBody.set(body)
                 }
             },
+            update = { it.front = front },
             onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
         ) }
         if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
@@ -643,6 +667,23 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             expansion = null
             place?.let { drawnBody.get()?.handBack(it) }
         }
+    }
+}
+
+/**
+ * A body that stopped answering, in its place, as the iPhone draws it: the line saying so, the line saying its choices use
+ * the last saved answers when the body gave any, and Retry, which builds the body again from the card's draft.
+ */
+@Composable
+internal fun CardStopped(saved: Boolean, enabled: Boolean, onRetry: () -> Unit) {
+    val palette = LocalPalette.current
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-stopped"),
+        verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+    ) {
+        Text(PhoneMessages.`phoneCardWebStopped`(), style = PhoneFonts.callout, color = palette.secondary)
+        if (saved) Text(PhoneMessages.`phoneCardsRetryNote`(), style = PhoneFonts.caption, color = palette.secondary)
+        PhoneButton(PhoneMessages.`phoneCommonRetry`(), enabled = enabled, tag = "retry-card", onClick = onRetry)
     }
 }
 
