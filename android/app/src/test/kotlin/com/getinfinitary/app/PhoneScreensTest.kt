@@ -760,8 +760,10 @@ class PhoneScreensTest {
         val bounds = { tag: String -> compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
         val row = bounds("last-turn-older")
         val name = bounds("last-turn-older-card")
-        val answer = bounds("last-turn-older-you")
         val dp = compose.density.density
+        // The answer's tag sits inside the bubble's side padding, so the bubble's edges lie that far out.
+        val pad = PhoneTheme.space3.value * dp
+        val answer = bounds("last-turn-older-you").let { it.copy(left = it.left - pad, right = it.right + pad) }
         assertTrue("The card's name clears the logo column: $name in $row", name.left >= row.left + 24 * dp - 1)
         assertEquals(row.right, answer.right, 1f)
         assertEquals(8 * dp, answer.left - name.right, 1f)
@@ -793,10 +795,12 @@ class PhoneScreensTest {
     @Test fun aComputerWithNoConversationShowsTheLastTurnAsPart() {
         val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!))
         inReach(computer)
+        // The reach itself reads the conversation for the message area; the sheet's read is the one after the press.
+        val before = computer.invokes.size
         compose.onNodeWithTag("last-turn").performClick()
-        until { computer.invokes.any { it["channel"].text == PhoneRequest.`conversation`.raw } }
+        until { computer.invokes.drop(before).any { it["channel"].text == PhoneRequest.`conversation`.raw } }
         // Such a computer refuses the read, as it refuses any channel it does not know.
-        val read = computer.invokes.last { it["channel"].text == PhoneRequest.`conversation`.raw }
+        val read = computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`conversation`.raw }
         computer.frame("t" to "result", "id" to read["id"].whole, "ok" to false,
             "error" to mapOf("message" to "Rejected ${PhoneRequest.`conversation`.raw}: unknown channel"))
         until { compose.onAllNodesWithTag("conversation-partial").fetchSemanticsNodes().isNotEmpty() }
