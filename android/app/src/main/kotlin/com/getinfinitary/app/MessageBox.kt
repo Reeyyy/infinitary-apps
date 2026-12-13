@@ -77,9 +77,15 @@ private const val READING_MS = 15_000L
  * strength, then the box with Photos and Send. Each round's press opens the Conversation. The box clears at the tap and
  * the message stands as the newest round marked sending; a refusal puts the words and photos back. Ctrl or Meta with
  * Enter sends from a keyboard; dictation is the keyboard's own.
+ *
+ * `short` is a phone on its side with the keyboard up, which leaves about two lines of room: the box drops its last rounds
+ * and the update controls and grows to two lines at most.
  */
 @Composable
-fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
+fun MessageBox(
+    session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit,
+    short: Boolean = false,
+) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -161,7 +167,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space2),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
-        LastRounds(turn, sending, busy, openConversation)
+        if (!short) LastRounds(turn, sending, busy, openConversation)
         Column(
             Modifier.fillMaxWidth().floating(haze, RoundedCornerShape(24.dp), palette, frosted, over).padding(PhoneTheme.space2)
                 .testTag("message-box"),
@@ -185,7 +191,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
                     BasicTextField(
                         value = text, onValueChange = { text = it; problem = null },
                         textStyle = PhoneFonts.body.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
-                        maxLines = 6,
+                        maxLines = if (short) 2 else 6,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).testTag("message-input").onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
                                 send(); true
@@ -208,7 +214,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         }
         line?.let { Text(it, style = PhoneFonts.caption, color = if (problem != null) palette.warning else palette.secondary, modifier = Modifier.testTag("message-line")) }
         // The computer's own update, while the versions differ or it moves on (docs/android.md, "Updating the computer").
-        if (!session.isSample) HomeUpdateControls(session)
+        if (!session.isSample && !short) HomeUpdateControls(session)
     }
 }
 

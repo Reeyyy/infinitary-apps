@@ -139,6 +139,12 @@ Point at's next tap on a part, or Annotate, opens the note editor inside the car
 The editor opens without the keyboard, as the iPhone's does.
 Once a tap brings the keyboard and it settles, the comment with its Cancel and Queue comes back into view above it, Return queues, Ctrl- or Meta-Return queues and sends, and Escape closes an editor whose comment is empty; on a phone on its side the editor sets a short excerpt, the comment and its buttons on one row.
 Queued notes wait above the reply row in the card's draft, under a count of notes not sent that comes into view as each note joins, each with Edit, which shows its part and opens its editor again, and Remove; the field sends them with its reply, and the sent line in the thread names each note, whose press lights its part in the body and brings it into view, or says the card no longer has it.
+While a card's reply or a text box in its body holds the on-screen keyboard, the pager and the message box step aside, the box keeping its draft and photos, and the card grows down to the keyboard; they come back as the keyboard closes.
+The card's scroller keeps the field wholly in view with 16 dp under it wherever its shown height holds both (`PhoneTyping.rest`), and a person's own scroll while typing stays where they put it; the reply sits under the card's choices, so it always rests by that margin.
+While a field types in a card that runs past its scroller, the card runs 16 dp further at its end, so a field at the foot can rest with that margin too.
+The body's focused text box comes from a script WebView starts in every frame of the card's page, as the iPhone's `CardFocus` reads it (`CardBody.FOCUS`); the trusted page adds where the frame sits and passes it to native code.
+On a phone on its side the keyboard leaves Home about two lines, so while it is up there the bar, the reach line and the focus row step aside too, the pager steps aside, and the message box drops its last rounds and update controls and grows to two lines at most.
+Turning the phone makes the window again, and a reply that held the keyboard as it turned takes it back in the new window.
 The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
 A card's pictures, project fonts, recordings, sound clips and proof logs come through the pinned connection by their minted names alone, as the iPhone's `CardAssets` reads them (`PhoneCardAssets`); any other address a body asks for loads nothing.
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
@@ -462,10 +468,10 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `cards-drafts` | `testCardDrafts` | Phase 1, pending INF-11846, INF-11845 |
 | `cards-run` | `testRunCard` | `CardsRunJourney` |
 | `cards-reads` | `testCardLiveReads` | Phase 1, pending INF-11843 |
-| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1, pending INF-11880 |
-| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880, INF-11881 |
+| `keyboard-pinned` | `testKeyboardOverPinnedCard` | `KeyboardPinnedJourney` |
+| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11881 |
 | `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11881, INF-11812 |
-| `body-field` | `testCardBodyFieldKeyboard` | Phase 1, pending INF-11880, INF-11881 |
+| `body-field` | `testCardBodyFieldKeyboard` | `BodyFieldJourney` |
 | `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
 | `google` | `testGoogleSignInAndOut` | `GoogleJourney` |
 | `settings-pages` | `testSettingsPages` | Phase 3 |

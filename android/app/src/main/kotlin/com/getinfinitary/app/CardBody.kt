@@ -2,10 +2,11 @@ package com.getinfinitary.app
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Rect
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.graphics.Rect
 import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
@@ -50,6 +51,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.util.Base64
+import kotlin.math.abs
 
 /**
  * One card's body: the generated card runtime (`CardHost.generated.js`) in a sandboxed Android System WebView, the
@@ -57,6 +59,10 @@ import java.util.Base64
  * frame, which can reach neither this host nor the network. The page reaches native code through one message listener
  * that answers only the app's own origin and only its main frame. The card's pictures, fonts, recordings and data files
  * come from `assets`, the card's closed namespace read through the pinned connection, never from an arbitrary URL or path.
+ *
+ * A script WebView starts in every frame (`FOCUS`), the iPhone's `CardFocus`, tells the trusted page where the frame's
+ * focused text box lies, and the page passes it on as `focus`. Unlike the iPhone's, it runs beside the body's own scripts,
+ * which could feed it a false place; a false place only moves the card's own scroller.
  *
  * With `covering`, the view is the cover of one of the body's parts, such as the architecture map (the iPhone's Card
  * diagram cover, INF-3881): the same body again, with no choices or draft, its part opened at `covering` and its frame
@@ -88,6 +94,11 @@ class CardBody(
         fun sound(clip: JsonElement)
         /** In a card, a part pressed to open live in its cover, where it stands; in a cover, where its part stands now. */
         fun expand(place: PhoneCardPlace)
+        /**
+         * The text box that holds the page's focus while the view holds the window's, in the view's dp from its top left,
+         * or null when none does.
+         */
+        fun focus(box: RectF?) {}
         /** A choice the body's own button made; answers the computer's result, or throws its refusal. */
         suspend fun action(id: String, value: JsonElement): JsonElement
         /** The page is ready to hear how the card's notes stand. */
@@ -124,6 +135,8 @@ class CardBody(
     private var annotating: ActionMode? = null
     private val reveals = mutableMapOf<Int, CompletableDeferred<NoteReveal>>()
     private var revealSeq = 0
+    /** The focused text box the page last told of, whether or not the view holds the window's focus. */
+    private var pageBox: RectF? = null
 
     init {
         settings.javaScriptEnabled = true
@@ -147,7 +160,14 @@ class CardBody(
             // The opaque frame never reaches native code, even if a WebView gave it the listener.
             if (isMainFrame) receive(message, reply)
         }
+        // A WebView from before document-start scripts tells no box, and its card is left where the person scrolled it.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(this, FOCUS, setOf("*"))
         loadDataWithBaseURL("$ORIGIN/card/", PAGE, "text/html", "utf-8", null)
+    }
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        if (!closed) events.focus(pageBox?.takeIf { gainFocus })
     }
 
     fun close() {
@@ -374,6 +394,14 @@ class CardBody(
                 payload["seq"].numeric?.toInt()?.let { reveals.remove(it)?.complete(revealed) }
                 answer(null)
             }
+            "focus" -> {
+                val box = payload["box"].list.map { it.numeric }
+                pageBox = if (box.size == 4 && box.all { it != null && it.isFinite() && abs(it) <= 1e6 } && box[2]!! > 0 && box[3]!! > 0) {
+                    RectF(box[0]!!.toFloat(), box[1]!!.toFloat(), (box[0]!! + box[2]!!).toFloat(), (box[1]!! + box[3]!!).toFloat())
+                } else null
+                events.focus(pageBox?.takeIf { isFocused })
+                answer(null)
+            }
             "pong", "mounted", "questioned" -> answer(null)
             // Live reads on a card arrive with the screens that show them.
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
@@ -441,6 +469,28 @@ class CardBody(
         private const val BRIDGE = "cardHostAndroid"
 
         /**
+         * The focus script, in every frame WebView loads for the body: the card's frame posts its focused text box, as
+         * [left, top, width, height] in its own CSS pixels or [] for none, to the trusted page above it, which adds where
+         * the frame sits and passes it to native code. A box is an input that takes typed words, a text area or an editable
+         * element, as the iPhone's `CardFocus` counts them; it is told only while the frame's page holds the focus. What it
+         * reads is taken as the frame's document starts, before the body's own scripts can replace it.
+         */
+        private val FOCUS = """
+            (function(){if(window===window.top)return;var host=window.parent,doc=document,raf=window.requestAnimationFrame.bind(window);
+            var unTyped={button:1,checkbox:1,color:1,file:1,hidden:1,image:1,radio:1,range:1,reset:1,submit:1};
+            function typed(e){return !!e&&(e.localName==="textarea"||e.isContentEditable||(e.localName==="input"&&!unTyped[e.type]));}
+            var queued=false,last="";
+            function measure(){queued=false;var e=doc.hasFocus()?doc.activeElement:null,box=[];
+            if(typed(e)){var r=e.getBoundingClientRect();if(r.width>0&&r.height>0){var l=Math.floor(r.left),t=Math.floor(r.top);box=[l,t,Math.ceil(r.right)-l,Math.ceil(r.bottom)-t];}}
+            var said=JSON.stringify(box);if(said===last)return;last=said;try{host.postMessage({cardFocus:box},"*");}catch(_){}}
+            function queue(){if(!queued){queued=true;raf(measure);}}
+            ["focusin","focusout","input"].forEach(function(type){doc.addEventListener(type,queue,true);});
+            window.addEventListener("focus",queue);window.addEventListener("blur",queue);
+            function watch(){if(doc.documentElement)new ResizeObserver(queue).observe(doc.documentElement);}
+            if(doc.documentElement)watch();else doc.addEventListener("DOMContentLoaded",watch);})();
+        """.trimIndent()
+
+        /**
          * The trusted page: the same parent the iPhone loads, with the bridge's shim before the runtime. The runtime asks
          * `window.webkit.messageHandlers.cardHost` as on the iPhone, and the shim carries each ask to this host and back.
          */
@@ -452,7 +502,10 @@ class CardBody(
             port.onmessage=function(event){var answer=JSON.parse(event.data);var ask=asks.get(answer.id);if(!ask)return;asks.delete(answer.id);
             if(answer.ok)ask.resolve(answer.value);else ask.reject(new Error(answer.error));};
             window.webkit={messageHandlers:{cardHost:{postMessage:function(message){return new Promise(function(resolve,reject){
-            var id=++next;asks.set(id,{resolve:resolve,reject:reject});port.postMessage(JSON.stringify({id:id,message:message}));});}}}};})();</script>
+            var id=++next;asks.set(id,{resolve:resolve,reject:reject});port.postMessage(JSON.stringify({id:id,message:message}));});}}}};
+            window.addEventListener("message",function(event){var frame=document.querySelector("iframe");if(!frame||event.source!==frame.contentWindow)return;
+            var box=event.data&&event.data.cardFocus;if(!Array.isArray(box))return;if(box.length===4){var at=frame.getBoundingClientRect();box=[box[0]+at.left,box[1]+at.top,box[2],box[3]];}
+            window.webkit.messageHandlers.cardHost.postMessage({type:"focus",box:box}).catch(function(){});});})();</script>
             <script src="$ORIGIN/assets/cards/CardHost.generated.js"></script></head><body></body></html>
         """.trimIndent()
     }
