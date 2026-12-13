@@ -30,7 +30,7 @@ import com.getinfinitary.kit.text
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
-// A closed card the computer opened again (docs/android.md, "A past card"), read-only as the iPhone's past card is.
+// A closed card the computer opened again (docs/android.md, "Home"), read-only as the iPhone's past card is.
 
 /** The past card's kind, in the iPhone's chip: Past, in mono on the window's background. */
 @Composable
