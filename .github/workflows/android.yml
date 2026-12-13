@@ -237,7 +237,7 @@ jobs:
           disable-animations: true
           script: node scripts/android-journeys.ts "$CLASSES"
       - name: Keep the failed journeys' reports
-        if: ${{ failure() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ${{ format('android-journeys-job-{0}', matrix.number) }}
