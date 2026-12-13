@@ -145,8 +145,8 @@ data class PhoneConversationRound(
             )
         }
 
-        /** A message the phone holds before the computer read it: the last turn's. */
-        internal fun held(round: PhoneLastRound, id: String): PhoneConversationRound = PhoneConversationRound(
+        /** A message the phone holds before the computer read it: the last turn's, or one the message box is sending. */
+        fun held(round: PhoneLastRound, id: String): PhoneConversationRound = PhoneConversationRound(
             id = id, at = 0.0, kind = Kind.message, you = round.you, card = null, reply = round.reply?.let(::Reply), answer = null,
             through = false, typedAsMessage = false, takenBack = round.takenBack == true, replaces = null, askId = round.askId,
             sentAt = round.sentAt, sent = null, files = round.files.orEmpty(), words = round.words,

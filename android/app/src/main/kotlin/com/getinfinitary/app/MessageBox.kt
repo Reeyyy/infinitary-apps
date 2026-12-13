@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -50,11 +52,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneError
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneLastRound
-import com.getinfinitary.kit.PhoneLastTurn
+import com.getinfinitary.kit.PhoneConversation
+import com.getinfinitary.kit.PhoneConversationRound
 import com.getinfinitary.kit.PhoneLimits
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhonePictureBudget
@@ -96,7 +100,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
     var loading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf<String?>(null) }
 
-    val turn = remember(lastTurn) { lastTurn?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
+    val rounds by session.stripRounds.collectAsState()
     // The sent words stand as the newest round until the computer's own last turn moves past the mark taken at the tap.
     // A message whose answer was lost stands, marked sending, until the snapshot after reconnecting settles it: the
     // session's ledger lets it go, and a message taken back is back in the box (INF-2553).
@@ -161,7 +165,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space2),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
-        LastRounds(turn, sending, busy, openConversation)
+        LastRounds(rounds, sending, busy, openConversation)
         Column(
             Modifier.fillMaxWidth().floating(haze, RoundedCornerShape(24.dp), palette, frosted, over).padding(PhoneTheme.space2)
                 .testTag("message-box"),
@@ -213,65 +217,137 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
 }
 
 /**
- * The last two rounds: the captain's bubble at the right, up to three quarters of the column, and the first mate's line
- * under it. After 15 seconds of a finished newest round on screen the older round dissolves and keeps its room, so the
- * box never moves. A press on either opens the Conversation.
+ * The last two rounds, the iPhone's strip (INF-6366): the session's rounds from the conversation page, so a card the
+ * captain answered stands as a round beside the messages. A message round is the captain's bubble at the right, up to
+ * three quarters of the column, and the first mate's line under it; a card round is one row, the card's mark and title
+ * beside Chose “…” or the typed words. After 15 seconds of a complete newest round on screen the older round dissolves
+ * and keeps its room, so the box never moves. A press on either opens the Conversation.
  */
 @Composable
-private fun LastRounds(turn: PhoneLastTurn?, sending: String?, busy: Boolean, open: () -> Unit) {
-    val newest: PhoneLastRound? = when {
-        sending != null -> PhoneLastRound(sending, null)
-        else -> turn?.round
-    }
-    val older: PhoneLastRound? = if (sending != null) turn?.round else turn?.previous
-    newest ?: return
-    val finished = sending == null && !busy && newest.reply?.eligibility == "completed"
-    var faded by remember(newest.you, newest.reply?.text) { mutableStateOf(false) }
-    LaunchedEffect(newest.you, newest.reply?.text, finished) {
-        if (finished) { delay(READING_MS); faded = true }
+private fun LastRounds(rounds: List<PhoneConversationRound>, sending: String?, busy: Boolean, open: () -> Unit) {
+    val newest = sending?.let { PhoneConversationRound.held(PhoneLastRound(it, null), "sending") } ?: rounds.firstOrNull() ?: return
+    val older = if (sending != null) rounds.firstOrNull() else rounds.getOrNull(1)
+    // The reading clock waits on the newest round's complete reply, or on nothing for a card round, and restarts when a
+    // new round becomes the newest.
+    val key = if (sending != null) null else PhoneConversation.fadeKey(newest)
+    var faded by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(key, busy) {
+        if (key != null && !busy) { delay(READING_MS); faded = true }
     }
     val olderAlpha by animateFloatAsState(if (faded) 0f else 0.5f, tween(700), label = "older-round")
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3)) {
-        older?.let { Round(it, "last-turn-older", Modifier.alpha(olderAlpha), working = false, sending = false, open = if (faded) null else open) }
-        Round(newest, "last-turn", Modifier, working = busy && sending == null && newest.reply == null, sending = sending != null, open = open)
+        older?.let { Round(it, "last-turn-older", Modifier.alpha(olderAlpha), busy = false, sending = false, open = if (faded) null else open) }
+        Round(newest, "last-turn", Modifier, busy = busy && sending == null, sending = sending != null, open = open)
     }
 }
 
+/**
+ * One round: a message's bubble, or a card round's row, then the first mate's line 4dp under it. The line is 24dp tall;
+ * a card round has none unless its words were also a message, and a message with no reply yet keeps the line's room
+ * empty while the first mate is idle. The older round's tags carry `older`.
+ */
 @Composable
-private fun Round(round: PhoneLastRound, tag: String, modifier: Modifier, working: Boolean, sending: Boolean, open: (() -> Unit)?) {
+private fun Round(round: PhoneConversationRound, tag: String, modifier: Modifier, busy: Boolean, sending: Boolean, open: (() -> Unit)?) {
     val palette = LocalPalette.current
     val press = if (open != null) Modifier.clickable(onClick = open) else Modifier
+    val card = round.card
+    // The mark turns ember while the first mate works on the newest round: beside its line for a message, in the logo
+    // column for a card round, which has no line.
+    val working = busy && round.sentAsMessage
     Column(modifier.fillMaxWidth().then(press).testTag(tag), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            // The bubble hugs its words up to three quarters of the column, at its right edge.
-            Box(Modifier.fillMaxWidth(0.75f), contentAlignment = Alignment.CenterEnd) {
-                Text(
-                    round.words ?: round.you, style = PhoneFonts.subheadline,
-                    color = if (round.takenBack == true) palette.muted else palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.background(palette.raised, RoundedCornerShape(16.dp))
-                        .padding(horizontal = PhoneTheme.space3, vertical = 6.dp).testTag("$tag-you"),
-                )
+        if (card != null) {
+            CardRound(round, card, tag, working = busy && !round.sentAsMessage)
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                // The bubble hugs its words up to three quarters of the column, at its right edge.
+                Box(Modifier.fillMaxWidth(0.75f), contentAlignment = Alignment.CenterEnd) { Bubble(round, tag) }
             }
         }
-        Row(Modifier.fillMaxWidth().heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).background(if (working) palette.hot else palette.accent, CircleShape))
-            Spacer(Modifier.size(PhoneTheme.space2))
-            val reply = round.reply
-            Text(
-                when {
-                    reply != null -> reply.shown
-                    sending -> PhoneMessages.`phoneCommonSendingEllipsis`()
-                    else -> PhoneMessages.`phoneComposerWorking`()
-                },
-                style = PhoneFonts.subheadline,
-                color = when { reply?.problem == true -> palette.danger; reply != null -> palette.secondary; else -> palette.muted },
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag(if (sending) "last-turn-sending" else "$tag-reply"),
-            )
+        val reply = round.reply
+        if (round.sentAsMessage && (reply != null || working || (sending && card == null))) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).background(if (working) palette.hot else palette.accent, CircleShape))
+                Spacer(Modifier.size(PhoneTheme.space2))
+                Text(
+                    when {
+                        reply != null -> reply.shown
+                        sending -> PhoneMessages.`phoneCommonSendingEllipsis`()
+                        else -> PhoneMessages.`phoneComposerWorking`()
+                    },
+                    style = PhoneFonts.subheadline,
+                    color = when { reply?.problem == true -> palette.danger; reply != null -> palette.secondary; else -> palette.muted },
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag(if (sending && reply == null) "last-turn-sending" else "$tag-reply"),
+                )
+            }
+        } else if (card == null) {
+            Spacer(Modifier.fillMaxWidth().height(24.dp))
         }
     }
 }
 
+/** The captain's words in the filled bubble: typed words, or Chose “…” for a press of a card's button. */
+@Composable
+private fun Bubble(round: PhoneConversationRound, tag: String) {
+    val palette = LocalPalette.current
+    Text(
+        if (round.kind == PhoneConversationRound.Kind.choice) PhoneMessages.`shellConversationChose`(`label` = round.cue) else round.cue,
+        style = PhoneFonts.subheadline,
+        color = if (round.takenBack) palette.muted else palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.background(palette.raised, RoundedCornerShape(16.dp))
+            .padding(horizontal = PhoneTheme.space3, vertical = 6.dp).testTag("$tag-you"),
+    )
+}
+
+/**
+ * A card round's one row, drawn as the iPhone's `cardRow`: the card mark and title beside the bubble at the row's end.
+ * The row's first 24dp are the first mate's logo column, so the card mark never stands where the mark does; while the
+ * newest card round is worked on, the ember mark stands there with no words, and leaving moves nothing.
+ */
+@Composable
+private fun CardRound(round: PhoneConversationRound, card: PhoneConversationRound.Card, tag: String, working: Boolean) {
+    val palette = LocalPalette.current
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        CardRoundRow(Modifier.fillMaxWidth()) {
+            Row(Modifier.heightIn(min = 28.dp).testTag("$tag-card"), verticalAlignment = Alignment.CenterVertically) {
+                Icon(PhoneIcons.card, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.size(6.dp))
+                Text(card.title, style = PhoneFonts.subheadline, color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Bubble(round, tag)
+        }
+        if (working) {
+            val words = PhoneMessages.`phoneComposerWorking`()
+            Box(Modifier.size(10.dp).background(palette.hot, CircleShape).testTag("$tag-card-working").semantics { contentDescription = words })
+        }
+    }
+}
+
+/** The iPhone's `CardRoundRow` (INF-8555's plan): logo column, then the name and the answer at the end, 8dp apart. */
+private val CARD_LOGO_COLUMN = 24.dp
+private val CARD_GAP = 8.dp
+/** The answer keeps up to this share of the row; the name takes the room left. */
+private const val CARD_ANSWER_SHARE = 0.55f
+
+/**
+ * Lays out a card round's name and bubble at the row's end, clear of the logo column: the bubble first, up to its share
+ * of the row, then the name in what is left after the logo column and the gap. Each cuts its own words. Placed relative,
+ * so a right-to-left language draws the row mirrored.
+ */
+@Composable
+private fun CardRoundRow(modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val bubble = measurables[1].measure(Constraints(maxWidth = (width * CARD_ANSWER_SHARE).toInt()))
+        val room = (width - CARD_LOGO_COLUMN.roundToPx() - CARD_GAP.roundToPx() - bubble.width).coerceAtLeast(0)
+        val name = measurables[0].measure(Constraints(maxWidth = room))
+        val height = maxOf(name.height, bubble.height)
+        layout(width, height) {
+            bubble.placeRelative(width - bubble.width, (height - bubble.height) / 2)
+            name.placeRelative(width - bubble.width - CARD_GAP.roundToPx() - name.width, (height - name.height) / 2)
+        }
+    }
+}
 
 /**
  * The message box's words and photos, kept by the workspace so a draft stays while Tasks or Activity is shown; the

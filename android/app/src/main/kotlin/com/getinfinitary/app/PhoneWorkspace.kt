@@ -180,6 +180,10 @@ fun PhoneWorkspace(
     // Each press of the find key asks the list to open its search and take focus, even when Tasks is already shown.
     var findAsked by remember { mutableIntStateOf(0) }
     val focus = rememberProjectFocus(session)
+    // The message area's rounds are read for the project focus, as the iPhone's `conversationFocus`: a computer that
+    // keeps no board names no project to read for, so the read takes every project's rounds.
+    val conversationFocus = if (focus.board == null) null else focus.focus
+    LaunchedEffect(session, conversationFocus) { session.focusConversation(conversationFocus) }
     val mac by session.mac.collectAsState()
     val worksOwnThemes by session.homeWorksOwnThemes.collectAsState()
     // The person's own themes, worked out on the computer, are read each time it comes into reach, as the iPhone does.

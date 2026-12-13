@@ -175,7 +175,9 @@ The first read after joining or a reload learns the cards without announcing the
 
 ### The message box and the Conversation
 
-The message box floats over Home with the last two rounds above it, the older one dimmed and fading once its reply is complete.
+The message box floats over Home with the last two rounds above it, the older one dimmed and fading once the newest round is complete: a completed reply, or any card round.
+As on the iPhone (`docs/ios.md`, "Talk and tasks"), a round is a message, the captain's press of a card's own button or a line typed under a card: the session reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, when the cards, a card's thread or the last turn change, and when the project focus moves, and takes each message's reply line from the last turn (`PhoneSession.stripRounds`, `PhoneConversation.strip`); a computer that refuses the read gets the last turn's two messages.
+A card round is one row, clear of the first mate's 24 dp mark column: the card mark and title, 8 dp, then Chose “…” or the typed words in the bubble, which keeps up to 55% of the row; while the first mate works on a newest card round that was no message, its ember mark stands in that column with no words.
 It sends the words and up to the picture budget's photos from the system Photo Picker, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
 The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; dictation is the keyboard's own.
 A message is shown at the tap and comes back into the box when the computer refuses it.
@@ -444,7 +446,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
 | `project-filter-cards` | `testProjectFilterCards` | Phase 1, pending INF-11856, INF-11813 |
 | `tasks-rest` | `testTasksRestAtWorkingsEnd` | `TasksRestJourney` |
-| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1, pending INF-11857 |
+| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | `SceneDriftJourney` |
 | `cards-new` | `testNewCardsWalk` | Phase 1, pending INF-11812, INF-11813 |
 | `cards-reader` | `testReaderCardUnsafeLine` | `CardsReaderJourney` |
 | `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |

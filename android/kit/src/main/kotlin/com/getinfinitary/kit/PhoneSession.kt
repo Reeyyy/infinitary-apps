@@ -178,6 +178,28 @@ class PhoneSession(
     val feed: StateFlow<JsonElement?> = _feed.asStateFlow()
     private val _lastTurn = MutableStateFlow<JsonElement?>(null)
     val lastTurn: StateFlow<JsonElement?> = _lastTurn.asStateFlow()
+    /** `lastTurn` read, for the strip; null when the computer holds none or sent a shape this phone cannot read. */
+    private var turn: PhoneLastTurn? = null
+    private val _stripRounds = MutableStateFlow<List<PhoneConversationRound>>(emptyList())
+    /**
+     * INF-6366, the iPhone's `stripRounds`: the message area's rounds, newest first, from the conversation's newest page
+     * with each message's reply taken from the last turn (`PhoneConversation.strip`); the last turn's two messages alone
+     * before the first read and while the computer cannot answer it.
+     */
+    val stripRounds: StateFlow<List<PhoneConversationRound>> = _stripRounds.asStateFlow()
+    /** The conversation's newest rounds as last read; null before the first read and while the computer cannot answer it. */
+    private var stripPage: List<PhoneConversationRound>? = null
+    /** The last turn as `stripPage` was read, which says which of its messages were sent since (`sentSince`). */
+    private var stripReadAt: PhoneLastTurn? = null
+    /** The project `stripPage` was read for. */
+    private var stripFocus: String? = null
+    /** The project the conversation's reads ask for, which the screens set from the phone's focus (`focusConversation`). */
+    private var conversationFocus: String? = null
+    private var stripReading: Job? = null
+    /** Something the strip shows changed while a read was out, so one more read follows it. */
+    private var stripOwed = false
+    /** False once this connection's computer refused the read: an older one, which answers it at no later ask. */
+    private var conversationReadable = true
     private val _shownCard = MutableStateFlow<PhoneShown?>(null)
     /** A card another screen showed, which Home turns to; each show is its own value, so the same card shows again. */
     val shownCard: StateFlow<PhoneShown?> = _shownCard.asStateFlow()
@@ -1001,7 +1023,12 @@ class PhoneSession(
             PhoneRequest.`board`.raw -> { val board = decoded.board(); syncedBoard = board; saw(PhoneSnapshot.Board(board)) }
             PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
             PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
-            PhoneRequest.`lastTurn`.raw -> { _lastTurn.value = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(_lastTurn.value)) }
+            PhoneRequest.`lastTurn`.raw -> {
+                _lastTurn.value = value.takeUnless { it is JsonNull }
+                turn = _lastTurn.value?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() }
+                restrip()
+                saw(PhoneSnapshot.Turn(_lastTurn.value))
+            }
         }
         markReady(channel)
         if (dirty.remove(channel)) refresh(channel, socket)
@@ -1026,6 +1053,7 @@ class PhoneSession(
             wakeReachWaiters()
             readDrafts()
             handUsage()
+            conversationReadable = true; readStrip()
             if (resyncOnReach) { resyncOnReach = false; onPanelResync?.invoke() }
             onReached?.invoke()
             serving?.let { address ->
@@ -1066,6 +1094,7 @@ class PhoneSession(
             observeCards(syncedCards)
         }
         refold()
+        readStrip()
         if (catchUp.panelPushes.isNotEmpty()) onPanelPush?.invoke(catchUp.panelPushes.toList())
     }
 
@@ -1414,6 +1443,8 @@ class PhoneSession(
         syncedBoard = null
         _notice.value = null; unprime()
         _cards.value = emptyList(); _threads.value = emptyMap(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null
+        turn = null; stripPage = null; stripReadAt = null; stripFocus = null; conversationReadable = true
+        restrip()
     }
 
     private fun readDrafts() {
@@ -1455,7 +1486,69 @@ class PhoneSession(
         before.filterNot(after::contains).forEach { restorers.remove(it) }
         _intents.value = ledger.intents
         contradicted.lastOrNull()?.let { _changeNotice.value = PhoneChangeNotice(PhoneError.Unconfirmed.message.orEmpty(), it.place) }
-        if (show) refold()
+        if (!show) return
+        refold()
+        // A card's press, a line under a card or a message each change the rounds; cards and threads push for the first two.
+        if (snapshot is PhoneSnapshot.Cards || snapshot is PhoneSnapshot.Thread || snapshot is PhoneSnapshot.Turn) readStrip()
+    }
+
+    /**
+     * The phone's project focus as the conversation's reads ask for it (docs/project-focus.md): null for All projects and
+     * until the board is read. A focus that moves off the one the strip was read for reads the strip again, and so does
+     * one that moves while a read is out: that read, for the focus left, will not show, and the page it would have
+     * replaced may predate a change it was asked for.
+     */
+    fun focusConversation(project: String?) {
+        val moved = project != conversationFocus
+        conversationFocus = project
+        if (project != stripFocus || (moved && stripReading != null)) readStrip()
+    }
+
+    /** The strip's rounds from the last turn and the page as they stand now. */
+    private fun restrip() {
+        _stripRounds.value = PhoneConversation.strip(turn, stripPage, stripReadAt)
+    }
+
+    /**
+     * Reads the strip's page again, as many rounds as the strip shows; asks made while a read is out are owed one read
+     * after it. A page read across a message sent meanwhile cannot say which messages it holds, and one read for a focus
+     * since left is about another project, so neither shows: the turn's or the focus's change owes the read after it.
+     */
+    private fun readStrip() {
+        if (!conversationReadable || contact != PhoneReach.InReach) return
+        if (stripReading != null) { stripOwed = true; return }
+        val current = generation
+        val asked = turn
+        val focus = conversationFocus
+        val query = buildMap<String, JsonElement> {
+            put("limit", JsonPrimitive(PhoneConversation.roundsAtRest))
+            focus?.let { put("projectId", JsonPrimitive(it)) }
+        }
+        stripReading = scope.launch {
+            try {
+                val page = PhoneConversationPage.read(read(PhoneRequest.`conversation`.raw, listOf(JsonObject(query)))).rounds
+                if (current == generation && PhoneConversation.sentSince(asked, turn) == 0 && focus == conversationFocus) {
+                    stripPage = page; stripReadAt = turn; stripFocus = focus
+                    restrip()
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: PhoneError.Refused) {
+                if (current == generation) unreadable()
+            } catch (_: PhoneError.InvalidReply) {
+                if (current == generation) unreadable()
+            } catch (_: Exception) {
+                // Out of reach or a lost answer: the next reach reads again.
+            }
+            stripReading = null
+            if (stripOwed) { stripOwed = false; readStrip() }
+        }
+    }
+
+    /** An older computer refused the read, so the strip shows the last turn alone until the next reach asks again. */
+    private fun unreadable() {
+        conversationReadable = false; stripPage = null; stripReadAt = null
+        restrip()
     }
 
     private fun refold() {

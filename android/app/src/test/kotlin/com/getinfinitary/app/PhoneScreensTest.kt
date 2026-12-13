@@ -743,6 +743,31 @@ class PhoneScreensTest {
         assertEquals("Check the tide table", sent["args"].list[0]["text"].text)
     }
 
+    /**
+     * INF-11857: a card the captain answered stands as a round in the message area, as on the iPhone (INF-6366), drawn as
+     * INF-8555's plan draws a card round: clear of the first mate's 24dp logo column, the answer at the row's end within
+     * 55% of the row, 8dp after the card's name.
+     */
+    @Test fun aCardTheCaptainAnsweredShowsAsARoundInTheMessageArea() {
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!, PhoneRequest.`conversation`.raw to conversation["pages"].list[0],
+        ))
+        inReach(computer)
+        until { computer.answer(); compose.onAllNodesWithTag("last-turn-older-card", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("last-turn-older").assertTextContains("Usage this week")
+        compose.onNodeWithTag("last-turn-older-you", useUnmergedTree = true).assertTextEquals(PhoneMessages.`shellConversationChose`("Got it"))
+        compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).assertTextEquals(conversation["lastTurn"]["you"].text!!)
+        val bounds = { tag: String -> compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        val row = bounds("last-turn-older")
+        val name = bounds("last-turn-older-card")
+        val answer = bounds("last-turn-older-you")
+        val dp = compose.density.density
+        assertTrue("The card's name clears the logo column: $name in $row", name.left >= row.left + 24 * dp - 1)
+        assertEquals(row.right, answer.right, 1f)
+        assertEquals(8 * dp, answer.left - name.right, 1f)
+        assertTrue("The answer keeps within 55% of the row: $answer in $row", answer.width <= row.width * 0.55f + 1)
+    }
+
     @Test fun theConversationSheetReadsThePagesOldestFirst() {
         val page = conversation["pages"].list[0]
         val computer = StandInComputer(mapOf(
@@ -890,13 +915,14 @@ class PhoneScreensTest {
         picture("activity-focused-$look")
     }
 
-    /** Home's message box with its last two rounds, then the conversation sheet those rounds open. */
+    /** Home's message box with its last two rounds, a message and a card round, then the conversation sheet they open. */
     private fun pictureMessageBoxAndConversation(look: String, dark: Boolean = false) {
         val page = conversation["pages"].list[0]
         val computer = StandInComputer(mapOf(
             PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!, PhoneRequest.`conversation`.raw to page,
         ))
         inReach(computer, dark = dark)
+        until { computer.answer(); compose.onAllNodesWithTag("last-turn-older-card", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(conversation["lastTurn"]["you"].text!!).assertIsDisplayed()
         picture("home-message-box-$look")
         compose.onNodeWithTag("last-turn").performClick()
