@@ -2,6 +2,7 @@ package com.getinfinitary.app.journeys
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import org.json.JSONObject
 import org.junit.Test
@@ -118,9 +119,23 @@ class CardsFilesJourney : TalkJourney() {
         noCopies("The card went and left its copy")
     }
 
-    /** The shown rows' lines, name and size, in their order on the card. */
-    private fun rowLines(): List<String> =
-        device.findObjects(By.res("card-file-row")).sortedBy { it.visibleBounds.top }.map { wordsIn(it.findObject(By.res("card-file-line"))) }
+    /**
+     * The rows' lines, name and size, in their order on the card, read from the card's top and again with the toggle under
+     * them in view, as a person reads down to it: on a small phone five rows run past the card's foot under its bar.
+     */
+    private fun rowLines(): List<String> {
+        runCatching { cardScroller()?.scroll(Direction.UP, 4f) }
+        device.waitForIdle()
+        val lines = shownRowLines().toMutableList()
+        reveal(By.res("card-files-toggle"), "the files' toggle under the rows")
+        for (line in shownRowLines()) if (line !in lines) lines += line
+        return lines
+    }
+
+    /** The lines of the rows in view, top to bottom; a row whose line lies past the card's foot or under its bar reads none. */
+    private fun shownRowLines(): List<String> =
+        device.findObjects(By.res("card-file-row")).sortedBy { it.visibleBounds.top }
+            .mapNotNull { row -> row.findObject(By.res("card-file-line"))?.let(::wordsIn) }
 
     /** The shown rows' file names: a row reading its file names its progress in place of the size. */
     private fun rowNames(): List<String> = rowLines().map { it.substringBefore(" · ") }
