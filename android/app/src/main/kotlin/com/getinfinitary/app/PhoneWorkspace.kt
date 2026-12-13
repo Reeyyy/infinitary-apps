@@ -78,6 +78,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneMessageCard
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneNotice
 import com.getinfinitary.kit.PhoneOwnThemes
@@ -351,10 +352,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, recordShown, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, recordShown, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -476,6 +477,7 @@ private fun HomeColumn(
     bodies: MutableMap<String, Int>,
     scene: CrewSceneHost,
     focus: String?,
+    recordShown: Boolean,
     haze: HazeState,
     frosted: Boolean,
     over: OverScene?,
@@ -483,9 +485,10 @@ private fun HomeColumn(
     openConversation: () -> Unit,
     modifier: Modifier,
 ) {
+    var inView by remember { mutableStateOf<com.getinfinitary.kit.PhoneCard?>(null) }
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys)
-        MessageBox(session, draft, focus, haze, frosted, over, openConversation)
+        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys) { inView = it }
+        MessageBox(session, draft, focus, { PhoneMessageCard.visible(inView, recordShown) }, haze, frosted, over, openConversation)
     }
 }
 

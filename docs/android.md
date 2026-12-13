@@ -193,6 +193,7 @@ Revert sends `inf:conversation:take-back` and the round reads Reverted at the ta
 Edit puts the message's words in the box, in front of anything typed and with the cursor after them, marked Replaces your last message with a cross that drops the mark and keeps the words, so the next send goes as a new message; an emptied box drops the mark too, and a mark already shown stays past the minute until that message is no longer the newest or is taken back (`PhoneTakeBack.replaces`).
 The send carries `replaces` (`PhoneSession.replace`), so the computer takes the old message back as it keeps the new one, and the strip shows the old one Reverted under the new one at the tap.
 A message taken back reads Reverted before its faint bubble, its words struck, on the strip and in the Conversation, where a replacement folds the words it replaced under Edited.
+A message names the computer's card shown on Home as `visibleCardId`, a hint and never its topic, as the iPhone's does (`docs/ios.md`, "Talk and tasks"; `PhoneMessageCard`); a panel's own card names nothing, and while a task's record is open beside Home no card goes.
 On a computer that lets the phone only read, the box sends plain words to a home that hears messages while reading, and stays closed otherwise.
 Pressing the rounds opens the Conversation sheet: Everything reads the computer's pages of 30 rounds oldest first, with day and time marks, and Cards lists the cards waiting on the captain and those they answered.
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
@@ -495,7 +496,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `tailscale` | `testTailscaleInApp` | `TailscaleJourney` |
 | `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11856 |
 | `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
-| `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895, INF-11896, INF-11898 |
+| `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895, INF-11898 |
 | `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

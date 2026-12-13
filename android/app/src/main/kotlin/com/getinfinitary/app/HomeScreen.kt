@@ -129,12 +129,13 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) = PhoneWorkspace(home, se
 /**
  * Home's stage: the row of cards the stage's rule keeps, or the crew when it keeps none. `bodies` holds each kept body's height in pixels, which the
  * workspace reads to keep the frost only while every one fits the GPU's largest texture (`PhoneGpu`). `pagerKeys` is how
- * the workspace's Ctrl+Shift+] and Ctrl+Shift+[ reach the row.
+ * the workspace's Ctrl+Shift+] and Ctrl+Shift+[ reach the row. `inView` hears the card the row shows, and null while no
+ * row shows, for the message box to name.
  */
 @Composable
 fun HomeStage(
     session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, focus: String?, modifier: Modifier,
-    panels: PanelsModel? = null, pagerKeys: PagerKeys? = null,
+    panels: PanelsModel? = null, pagerKeys: PagerKeys? = null, inView: (PhoneCard?) -> Unit = {},
 ) {
     val view = LocalView.current
     LaunchedEffect(session) {
@@ -143,7 +144,7 @@ fun HomeStage(
         }
     }
     // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
-    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier, panels, pagerKeys)
+    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier, panels, pagerKeys, inView)
 }
 
 /** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */
@@ -244,6 +245,7 @@ class PagerKeys {
 @Composable
 private fun CardRow(
     session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier, panels: PanelsModel?, pagerKeys: PagerKeys?,
+    inView: (PhoneCard?) -> Unit,
 ) {
     val palette = LocalPalette.current
     val context = LocalContext.current
@@ -277,6 +279,11 @@ private fun CardRow(
     }
     // Only the shown panel card runs a page; one paged away from is born again from its kept place when it shows again.
     LaunchedEffect(pager.currentPage, stage) { panels?.shownCard = stage.getOrNull(pager.currentPage)?.panelEntryId }
+    val cardInView = stage.getOrNull(pager.currentPage)
+    DisposableEffect(cardInView) {
+        inView(cardInView)
+        onDispose { inView(null) }
+    }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalPager(
             state = pager,
