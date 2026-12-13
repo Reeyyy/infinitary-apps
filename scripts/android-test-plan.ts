@@ -69,6 +69,8 @@ export const ANDROID_PARTS = [
   { name: "sent-rows", test: "com.getinfinitary.app.journeys.SentRowsJourney", iphone: "sent-rows", owns: [TALK_JOURNEY] },
   { name: "panels", test: "com.getinfinitary.app.journeys.PanelsTabJourney", iphone: "panels", owns: [TALK_JOURNEY] },
   { name: "panels-files", test: "com.getinfinitary.app.journeys.PanelFilesJourney", iphone: "panels-files", owns: [TALK_JOURNEY] },
+  // The talk area's question stepper at a card's foot shares `TalkJourney` with them.
+  { name: "card-questions", test: "com.getinfinitary.app.journeys.CardQuestionsJourney", iphone: "card-questions", owns: [TALK_JOURNEY] },
   { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter" },
   { name: "tasks-rest", test: "com.getinfinitary.app.journeys.TasksRestJourney", iphone: "tasks-rest" },
   // Google in Settings (docs/android.md, "Google in Settings"): the sign-in's setup, notice, caught and pasted returns,

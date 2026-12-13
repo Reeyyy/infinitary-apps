@@ -459,14 +459,14 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | `CardsSecretJourney` |
 | `cards-secret-bring` | `testSecretBringFromPhone` | `CardsSecretBringJourney` |
-| `cards-drafts` | `testCardDrafts` | Phase 1, pending INF-11846, INF-11845 |
+| `cards-drafts` | `testCardDrafts` | Phase 1, pending INF-11845 |
 | `cards-run` | `testRunCard` | `CardsRunJourney` |
 | `cards-reads` | `testCardLiveReads` | Phase 1, pending INF-11843 |
 | `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1, pending INF-11880 |
 | `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880, INF-11881 |
 | `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11881, INF-11812 |
 | `body-field` | `testCardBodyFieldKeyboard` | Phase 1, pending INF-11880, INF-11881 |
-| `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
+| `card-questions` | `testCardQuestionSteps` | `CardQuestionsJourney` |
 | `google` | `testGoogleSignInAndOut` | `GoogleJourney` |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
 | `languages` | `testLanguages` | Phase 1, pending INF-11882, INF-11905, INF-11906, INF-11874 |
