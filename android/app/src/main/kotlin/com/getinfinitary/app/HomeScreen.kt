@@ -353,12 +353,18 @@ private fun CardPage(
     val expands: (PhoneCardPlace) -> Unit = { if (front) expansion = it }
     val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
-    // What waits in the card's field besides its words: photos from the library and the notes queued on its body.
-    val photos = if (card.isPast) emptyList() else fieldPhotos[card.id]
-    val carried = if (card.isPast) emptyList() else queued[card.id].orEmpty()
+    // What waits in the card's field besides its words: photos from the library and the notes queued on its body. A
+    // press can run a `choose` kept from an earlier composition, since a skipped `CardChoices` keeps its old callback,
+    // so the presses read the field and the carry through State, never as values captured when they were drawn.
+    val field by rememberUpdatedState(
+        if (card.isPast) CardHeld.empty else CardHeld(fieldPhotos[card.id], queued[card.id].orEmpty()),
+    )
+    val photos = field.photos
     // The iPhone's carry: whatever button is pressed takes them, or, on a computer without `choice-attachments`, every
     // button waits for them to go as a reply first. A past card's field holds neither.
-    val carry = if (card.isPast) PhoneChoiceCarry.None else PhoneChoiceCarry.reading(photos.size, carried.size, takesAttachments)
+    val carry by rememberUpdatedState(
+        if (card.isPast) PhoneChoiceCarry.None else PhoneChoiceCarry.reading(field.photos.size, field.notes.size, takesAttachments),
+    )
     var addingPhotos by remember(card.id) { mutableStateOf(false) }
     var photoProblem by remember(card.id) { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(
@@ -422,7 +428,7 @@ private fun CardPage(
     fun submission(): JsonElement = card.submission(reading, fresh = reading != null)
 
     /** What a press takes from the field: nothing while the computer would refuse it. */
-    fun held(): CardHeld = if (carry.holds) CardHeld.empty else CardHeld(photos, carried)
+    fun held(): CardHeld = if (carry.holds) CardHeld.empty else field
 
     /** The field lets go of what a press took, keeping whatever was added meanwhile. */
     fun letGo(held: CardHeld) {
@@ -557,7 +563,7 @@ private fun CardPage(
     fun send() {
         val text = reply.trim()
         // A reply takes photos and notes on every computer that takes replies, so it is the way out of a held choice.
-        val held = CardHeld(photos, carried)
+        val held = field
         if (!PhoneCard.canSendReply(text, !held.isEmpty) || addingPhotos) return
         val before = PhoneIntentLedger.captainMessages(threads[card.id])
         val payload = JsonObject(buildMap {
@@ -721,7 +727,7 @@ private fun CardPage(
         if (ask == null || chatting) {
             CardField(
                 reply, refusal, photos,
-                canSend = PhoneCard.canSendReply(reply.trim(), photos.isNotEmpty() || carried.isNotEmpty()) && !addingPhotos,
+                canSend = PhoneCard.canSendReply(reply.trim(), !field.isEmpty) && !addingPhotos,
                 onType = { drafts.type(card.id, it) }, onSend = ::send,
                 // A past card's field takes words alone, as the iPhone's does.
                 onAddPhotos = if (card.isPast) null else {
