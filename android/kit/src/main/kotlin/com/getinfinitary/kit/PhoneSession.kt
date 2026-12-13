@@ -248,6 +248,12 @@ class PhoneSession(
      * and Edit while changes are on (docs/android.md, "The message box and the Conversation").
      */
     val homeTakesBack: StateFlow<Boolean> = _homeTakesBack.asStateFlow()
+    private val _homeTakesChoiceAttachments = MutableStateFlow(false)
+    /**
+     * The computer takes a card button's press carrying the field's photos and queued notes (`choice-attachments`); one
+     * without it refuses such a press, so the buttons wait while either waits (`PhoneChoiceCarry`).
+     */
+    val homeTakesChoiceAttachments: StateFlow<Boolean> = _homeTakesChoiceAttachments.asStateFlow()
     private val _homeWorksOwnThemes = MutableStateFlow(false)
     /** The computer works out the person's own themes for the phone (`own-themes-worked`). */
     val homeWorksOwnThemes: StateFlow<Boolean> = _homeWorksOwnThemes.asStateFlow()
@@ -851,6 +857,7 @@ class PhoneSession(
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeTakesBack.value = PhoneContract.takeBackMessage in changes
+        _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         _servesPanels.value = folded || PhonePanelRequest.change in changes
         servesAppPanels = _servesPanels.value && PhonePanelRequest.appPanelsChange in changes

@@ -157,6 +157,8 @@ fun PhoneWorkspace(
     // A card's sound clip pauses when the captain leaves the app, as on the iPhone; their next press plays it on.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
     val bodies = remember { mutableStateMapOf<String, Int>() }
+    val fieldPhotos = remember(session) { CardFieldPhotos() }
+    LaunchedEffect(cards) { fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
     val google = remember(session) { home.google(session) }
@@ -351,10 +353,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, stage, bodies, fieldPhotos, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, fieldPhotos, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -474,6 +476,7 @@ private fun HomeColumn(
     draft: MessageDraft,
     stage: List<com.getinfinitary.kit.PhoneCard>,
     bodies: MutableMap<String, Int>,
+    fieldPhotos: CardFieldPhotos,
     scene: CrewSceneHost,
     focus: String?,
     haze: HazeState,
@@ -484,7 +487,7 @@ private fun HomeColumn(
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys)
+        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys, fieldPhotos)
         MessageBox(session, draft, focus, haze, frosted, over, openConversation)
     }
 }
