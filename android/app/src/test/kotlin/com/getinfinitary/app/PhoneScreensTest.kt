@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -292,6 +293,39 @@ class PhoneScreensTest {
         compose.onNodeWithText("The chart is already published").assertIsDisplayed()
         picture("home-refused")
     }
+
+    /**
+     * INF-11812's steer: a card that comes back under its id opens at its top, not at the place its earlier
+     * opening was scrolled to. The computer opens a card that is off the stack again under a new lifecycle
+     * (docs/card-evidence.md), so the chart leaves the stack scrolled to its last choice and comes back as a new opening.
+     */
+    @Test fun aCardThatComesBackAsANewOpeningOpensAtItsTop() {
+        val computer = StandInComputer()
+        val buoys = StandInComputer.home.list.single { it["id"].text == "c-buoys" }
+        val session = inReach(computer, cards = JsonArray(listOf(tallChart("life-chart-1"), buoys)))
+        val chart = hasTestTag("card-scroll") and hasAnyDescendant(hasText("Chart the northern entrance"))
+        compose.onNode(hasTestTag("card-action-berth-14") and hasAnyAncestor(chart)).performScrollTo()
+        compose.waitForIdle()
+        assertTrue("The chart scrolled to its last choice", scrolled(chart) > 0f)
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(listOf(buoys)))
+        until { session.cards.value.none { it.id == "c-chart" } }
+        computer.frame("t" to "push", "seq" to 2, "channel" to "inf:cards", "payload" to JsonArray(listOf(tallChart("life-chart-2"), buoys)))
+        until { session.cards.value.any { it.id == "c-chart" } }
+        compose.waitForIdle()
+        assertEquals(0f, scrolled(chart))
+    }
+
+    /** The fixture's chart card with a choice for each of fourteen berths, taller than the room under its bar. */
+    private fun tallChart(lifecycle: String): JsonElement {
+        val chart = StandInComputer.home.list.single { it["id"].text == "c-chart" }.jsonObject
+        val berths = (1..14).map { berth -> PhoneJson.obj("id" to JsonPrimitive("berth-$berth"), "label" to JsonPrimitive("Publish the chart for berth $berth")) }
+        return JsonObject(chart + mapOf("lifecycleId" to JsonPrimitive(lifecycle), "actions" to JsonArray(berths)))
+    }
+
+    /** How far the card's scroller is scrolled down from its top, in pixels. */
+    private fun scrolled(scroller: SemanticsMatcher): Float =
+        compose.onNode(scroller).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
 
     // INF-10377's ask: Tasks with search and the task record, Activity, the project filter, the message box with its
     // last two rounds and the conversation sheet, and Settings, each read from the iPhone kit's recorded desktop readings.

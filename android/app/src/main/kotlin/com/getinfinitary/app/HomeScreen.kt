@@ -258,7 +258,11 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         HorizontalPager(
             state = pager,
-            key = { stage[it].id },
+            // The pager keeps each page's saved state, the card's scroll among it, under its key for as long as Home lives.
+            // A card that comes back to the stack under its id is a new opening with a new lifecycle (docs/card-evidence.md),
+            // so keying by the opening too opens it at its top, as the iPhone draws it anew, while a revision in place and a
+            // turn of the phone keep its place.
+            key = { stage[it].let { card -> "${card.id} ${card.lifecycleId.orEmpty()}" } },
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
             pageSpacing = 8.dp,
             beyondViewportPageCount = neighbours,
