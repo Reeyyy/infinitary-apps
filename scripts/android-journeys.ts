@@ -78,13 +78,14 @@ function keepResults(testClass: string) {
   mkdirSync(kept, { recursive: true });
   for (const folder of ["reports/androidTests", "outputs/androidTest-results"])
     if (existsSync(join(build, folder))) cpSync(join(build, folder), join(kept, folder), { recursive: true });
+  spawnSync("adb", ["pull", `/sdcard/Android/data/${PACKAGE}/files/journey-pictures`, join(kept, "pictures")], { encoding: "utf8", stdio: "inherit" });
 }
 
 function gradle(testClass: string, link: string, control: string): Promise<number> {
   const prefix = "-Pandroid.testInstrumentationRunnerArguments";
   const child = spawn(
     "./gradlew",
-    ["--stacktrace", ":app:connectedDebugAndroidTest", `${prefix}.class=${testClass}`, `${prefix}.joinLink=${link}`, `${prefix}.control=${control}`],
+    ["--stacktrace", "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true", ":app:connectedDebugAndroidTest", `${prefix}.class=${testClass}`, `${prefix}.joinLink=${link}`, `${prefix}.control=${control}`],
     { cwd: join(REPO, "android"), stdio: "inherit" },
   );
   return new Promise((done) => {
