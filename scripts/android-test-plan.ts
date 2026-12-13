@@ -23,6 +23,7 @@ export type AndroidPartRow = {
 };
 
 const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
+const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 
 export const ANDROID_PARTS = [
@@ -62,6 +63,8 @@ export const ANDROID_PARTS = [
   // home through `Journey` and reads a card body's page through `CardNodes`, beside them.
   { name: "cards-diagram", test: "com.getinfinitary.app.journeys.CardsDiagramJourney", iphone: "cards-diagram" },
   { name: "cards-run", test: "com.getinfinitary.app.journeys.CardsRunJourney", iphone: "cards-run" },
+  // A card's live reads: it reads the shown card's body through `CardBodyJourney`, which only it reads.
+  { name: "cards-reads", test: "com.getinfinitary.app.journeys.CardsReadsJourney", iphone: "cards-reads", owns: [CARD_BODY] },
   // The iPhone's file parts: they share `TalkJourney`, which stands the emulator's night mode, rotation and app language
   // in for the simulator controls, so a change to it reaches these parts alone.
   { name: "cards-files", test: "com.getinfinitary.app.journeys.CardsFilesJourney", iphone: "cards-files", owns: [TALK_JOURNEY] },
