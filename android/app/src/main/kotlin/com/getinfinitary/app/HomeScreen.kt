@@ -11,6 +11,7 @@ import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,10 +19,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -69,6 +72,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -292,6 +296,7 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
  * One card: the Mac's raised surface with its head, its body in a sandboxed WebView, its choices, the reply row and the
  * thread. A choice, a reply and putting the card aside show at the tap; a refusal takes them back with the computer's words.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>) {
     val palette = LocalPalette.current
@@ -518,14 +523,28 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
 
     val shape = RoundedCornerShape(PhoneTheme.cardRadius)
     val shadow = PhoneTheme.cardShadows(dark).firstOrNull()
+    val scroll = rememberScrollState()
+    val keyboardUp = WindowInsets.isImeVisible
+    val up by rememberUpdatedState(keyboardUp)
+    val keyboardDown = rememberKeyboardDown()
+    // INF-2568, the captain: "scrolling a card should dismiss the keyboard if keyboard is up". Only a finger's drag starts
+    // this; the scroller following the caret never does.
+    LaunchedEffect(scroll, keyboardDown) {
+        scroll.interactionSource.interactions.collect { if (it is DragInteraction.Start && up) keyboardDown() }
+    }
     Column(
         Modifier.fillMaxSize().padding(vertical = PhoneTheme.space2)
             .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
             .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
-            .verticalScroll(rememberScrollState()).testTag("card-${card.id}"),
+            .dragPutsKeyboardDown({ up }, keyboardDown)
+            .verticalScroll(scroll).testTag("card-${card.id}"),
     ) {
         Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
-        Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space3), verticalAlignment = Alignment.Top) {
+        Row(
+            Modifier.fillMaxWidth().then(if (keyboardUp) Modifier.tapPutsKeyboardDown(keyboardDown) else Modifier)
+                .padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space3),
+            verticalAlignment = Alignment.Top,
+        ) {
             Column(Modifier.weight(1f).padding(top = 6.dp)) {
                 card.value["taskKey"].text?.let { Text(it, style = PhoneFonts.micro, color = palette.secondary) }
                 Text(card.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.testTag("card-title"))
@@ -662,25 +681,37 @@ internal fun CardChoices(
     }
 }
 
-/** The reply row: one capsule with the send circle inside at its trailing edge, muted until it holds words. */
+/**
+ * The reply row: one capsule with the send circle inside at its trailing edge, muted until it holds words. While the
+ * reply holds the software keyboard, the keyboard-down button sits just before send, the two on one center line however
+ * many lines the reply grows to.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReplyRow(words: String, refusal: String?, onType: (String) -> Unit, onSend: () -> Unit, focus: FocusRequester? = null) {
     val palette = LocalPalette.current
+    var focused by remember { mutableStateOf(false) }
+    val hides = focused && WindowInsets.isImeVisible
     Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
         Box(Modifier.alpha(if (refusal == null) 1f else 0.5f)) {
             PhoneField(
                 words, onType, PhoneMessages.`cardReplyHint`(), tag = "card-reply", enabled = refusal == null, shape = RoundedCornerShape(22.dp),
-                modifier = Modifier.padding(end = 0.dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
+                trailing = if (hides) 92.dp else 48.dp,
+                modifier = Modifier.padding(end = 0.dp).onFocusChanged { focused = it.isFocused }
+                    .then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
             )
-            IconButton(
-                onClick = onSend, enabled = refusal == null && words.isNotBlank(),
-                modifier = Modifier.align(Alignment.CenterEnd).size(48.dp).testTag("card-send")
-                    .semantics { contentDescription = PhoneMessages.`phoneCardsSendReply`() },
-            ) {
-                Box(
-                    Modifier.size(32.dp).background(if (words.isNotBlank()) palette.accent else palette.line, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(PhoneIcons.send, contentDescription = null, tint = if (words.isNotBlank()) palette.onAccent else palette.muted, modifier = Modifier.size(16.dp)) }
+            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+                if (hides) HideKeyboardButton(circle = 32.dp, width = 44.dp, height = 48.dp)
+                IconButton(
+                    onClick = onSend, enabled = refusal == null && words.isNotBlank(),
+                    modifier = Modifier.size(48.dp).testTag("card-send")
+                        .semantics { contentDescription = PhoneMessages.`phoneCardsSendReply`() },
+                ) {
+                    Box(
+                        Modifier.size(32.dp).background(if (words.isNotBlank()) palette.accent else palette.line, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(PhoneIcons.send, contentDescription = null, tint = if (words.isNotBlank()) palette.onAccent else palette.muted, modifier = Modifier.size(16.dp)) }
+                }
             }
         }
         refusal?.let { Text(it, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("changes-off")) }

@@ -10,10 +10,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -37,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -76,8 +80,10 @@ private const val READING_MS = 15_000L
  * The message box, the iPhone's `MessageComposer`: the last two rounds above it, the newer in full and the older at half
  * strength, then the box with Photos and Send. Each round's press opens the Conversation. The box clears at the tap and
  * the message stands as the newest round marked sending; a refusal puts the words and photos back. Ctrl or Meta with
- * Enter sends from a keyboard; dictation is the keyboard's own.
+ * Enter sends from a keyboard; dictation is the keyboard's own. While the box holds the software keyboard, the
+ * keyboard-down button sits just before send, on send's center line.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
     val palette = LocalPalette.current
@@ -95,6 +101,8 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
     var problem by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf<String?>(null) }
+    var focused by remember { mutableStateOf(false) }
+    val hides = focused && WindowInsets.isImeVisible
 
     val turn = remember(lastTurn) { lastTurn?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
     // The sent words stand as the newest round until the computer's own last turn moves past the mark taken at the tap.
@@ -186,13 +194,15 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
                         value = text, onValueChange = { text = it; problem = null },
                         textStyle = PhoneFonts.body.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
                         maxLines = 6,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).testTag("message-input").onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
-                                send(); true
-                            } else false
-                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).testTag("message-input").onFocusChanged { focused = it.isFocused }
+                            .onPreviewKeyEvent { event ->
+                                if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
+                                    send(); true
+                                } else false
+                            },
                     )
                 }
+                if (hides) HideKeyboardButton(circle = 40.dp, width = 44.dp, height = 40.dp)
                 IconButton(
                     onClick = ::send, enabled = canSend,
                     modifier = Modifier.size(40.dp).background(if (canSend) palette.accent else palette.raised, CircleShape)

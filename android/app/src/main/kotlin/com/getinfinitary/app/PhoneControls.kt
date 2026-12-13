@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.app.scene.sceneFrost
 import dev.chrisbanes.haze.HazeInput
@@ -101,6 +102,8 @@ fun PhoneField(
     actions: KeyboardActions = KeyboardActions.Default,
     /** What a screen reader names the field by, where its placeholder alone does not say it. */
     label: String? = null,
+    /** The room at the field's end that controls drawn over it take, such as a reply's send, so the words stop before them. */
+    trailing: Dp = 0.dp,
 ) {
     val palette = LocalPalette.current
     BasicTextField(
@@ -114,7 +117,7 @@ fun PhoneField(
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().background(palette.panel, shape).border(1.dp, palette.line, shape)
-                    .padding(horizontal = PhoneTheme.space3, vertical = 13.dp),
+                    .padding(start = PhoneTheme.space3, end = maxOf(PhoneTheme.space3, trailing), top = 13.dp, bottom = 13.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (value.isEmpty()) Text(placeholder, style = PhoneFonts.callout, color = palette.muted)

@@ -134,6 +134,9 @@ A choice, a note's button, a reply and Put aside are shown at the tap, as on the
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the choice with no intent (`PhoneSession.pressInPlace`), so the card stays on the row and the computer redraws it in place, and a refusal shows in the change notice.
 Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
+While a card's reply or the message box holds the software keyboard, a keyboard-down button sits inside the field just before send, on send's center line, as the iPhone's does (`PhoneHideKeyboard.swift`, INF-3106).
+That button, a flick or pull down anywhere on the card, a tap on the card's head and Back each put the keyboard down and keep the typed words; only a finger's drag counts, never the card following the caret, and a press held for text selection or a sideways swipe to the next card is no pull (`KeyboardDown.kt`).
+The focus then returns to the workspace, so its keys keep working.
 The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
 A card's pictures, project fonts, recordings, sound clips and proof logs come through the pinned connection by their minted names alone, as the iPhone's `CardAssets` reads them (`PhoneCardAssets`); any other address a body asks for loads nothing.
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
@@ -458,9 +461,9 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `cards-run` | `testRunCard` | `CardsRunJourney` |
 | `cards-reads` | `testCardLiveReads` | Phase 1, pending INF-11843 |
 | `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1, pending INF-11880 |
-| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880, INF-11881 |
-| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11881, INF-11812 |
-| `body-field` | `testCardBodyFieldKeyboard` | Phase 1, pending INF-11880, INF-11881 |
+| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880 |
+| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11812 |
+| `body-field` | `testCardBodyFieldKeyboard` | Phase 1, pending INF-11880 |
 | `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
 | `google` | `testGoogleSignInAndOut` | `GoogleJourney` |
 | `settings-pages` | `testSettingsPages` | Phase 3 |

@@ -33,6 +33,12 @@ object PhoneIcons {
     val plus = lucide("plus", "M5 12h14", "M12 5v14")
     val plug = lucide("plug", "M12 22v-5", "M9 8V2", "M15 8V2", "M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z")
     val send = lucide("arrow-up", "m5 12 7-7 7 7", "M12 19V5")
+    // Lucide has no keyboard-down symbol: its keyboard, shortened to leave room under it for its chevron-down, stands in
+    // for the iPhone's keyboard.chevron.compact.down.
+    val keyboardDown = lucide(
+        "keyboard-down", "M4 2h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z",
+        "M6 6h.01", "M10 6h.01", "M14 6h.01", "M18 6h.01", "M8 11h8", "m8 19 4 3 4-3",
+    )
     val play = lucide("play", "M6 3l14 9-14 9V3z")
     val pause = lucide("pause", "M6 4h4v16H6z", "M14 4h4v16h-4z")
     val replay = lucide("rotate-ccw", "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5")
