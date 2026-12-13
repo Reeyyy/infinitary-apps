@@ -19,10 +19,13 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.getinfinitary.kit.PhoneMessages
 import kotlin.math.abs
 
@@ -48,6 +51,17 @@ internal fun rememberKeyboardDown(): () -> Unit {
             if (workspace == null || runCatching { workspace.requestFocus() }.isFailure) focus.clearFocus()
         }
     }
+}
+
+/**
+ * Whether the software keyboard is up at this moment, read from the window's own insets when a gesture asks. Compose's
+ * `isImeVisible` reaches the composition a frame or more after the window's insets already hold the keyboard, and on a
+ * phone with animations off only once the keyboard is wholly up, so a tap or flick in that moment would miss it.
+ */
+@Composable
+internal fun rememberKeyboardUp(): () -> Boolean {
+    val view = LocalView.current
+    return remember(view) { { ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true } }
 }
 
 /**
@@ -79,7 +93,7 @@ internal fun HideKeyboardButton(circle: Dp, width: Dp, height: Dp) {
  * A finger held still past the long-press time before it moves is a long press, such as one choosing words in the reply,
  * never a pull. A sideways drag pages the row and leaves the keyboard up.
  */
-internal fun Modifier.dragPutsKeyboardDown(up: () -> Boolean, down: () -> Unit): Modifier = pointerInput(Unit) {
+internal fun Modifier.dragPutsKeyboardDown(up: () -> Boolean, down: () -> Unit): Modifier = pointerInput(up, down) {
     awaitEachGesture {
         val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         val slop = viewConfiguration.touchSlop
@@ -97,5 +111,10 @@ internal fun Modifier.dragPutsKeyboardDown(up: () -> Boolean, down: () -> Unit):
     }
 }
 
-/** A tap on this element puts the keyboard down; a button inside it keeps its own tap, which it takes first. */
-internal fun Modifier.tapPutsKeyboardDown(down: () -> Unit): Modifier = pointerInput(down) { detectTapGestures { down() } }
+/**
+ * A tap on this element while `up()` reads the keyboard up puts it down; a button inside it keeps its own tap, which it
+ * takes first. The detector stays on with the keyboard down too, since adding it only once the composition hears the
+ * keyboard is up would miss a tap in the moment before.
+ */
+internal fun Modifier.tapPutsKeyboardDown(up: () -> Boolean, down: () -> Unit): Modifier =
+    pointerInput(up, down) { detectTapGestures { if (up()) down() } }

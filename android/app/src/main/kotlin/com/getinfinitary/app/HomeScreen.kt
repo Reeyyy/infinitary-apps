@@ -296,7 +296,6 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
  * One card: the Mac's raised surface with its head, its body in a sandboxed WebView, its choices, the reply row and the
  * thread. A choice, a reply and putting the card aside show at the tap; a refusal takes them back with the computer's words.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>) {
     val palette = LocalPalette.current
@@ -524,24 +523,23 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     val shape = RoundedCornerShape(PhoneTheme.cardRadius)
     val shadow = PhoneTheme.cardShadows(dark).firstOrNull()
     val scroll = rememberScrollState()
-    val keyboardUp = WindowInsets.isImeVisible
-    val up by rememberUpdatedState(keyboardUp)
+    val keyboardUp = rememberKeyboardUp()
     val keyboardDown = rememberKeyboardDown()
     // INF-2568, the captain: "scrolling a card should dismiss the keyboard if keyboard is up". Only a finger's drag starts
     // this; the scroller following the caret never does.
-    LaunchedEffect(scroll, keyboardDown) {
-        scroll.interactionSource.interactions.collect { if (it is DragInteraction.Start && up) keyboardDown() }
+    LaunchedEffect(scroll, keyboardUp, keyboardDown) {
+        scroll.interactionSource.interactions.collect { if (it is DragInteraction.Start && keyboardUp()) keyboardDown() }
     }
     Column(
         Modifier.fillMaxSize().padding(vertical = PhoneTheme.space2)
             .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
             .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
-            .dragPutsKeyboardDown({ up }, keyboardDown)
+            .dragPutsKeyboardDown(keyboardUp, keyboardDown)
             .verticalScroll(scroll).testTag("card-${card.id}"),
     ) {
         Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
         Row(
-            Modifier.fillMaxWidth().then(if (keyboardUp) Modifier.tapPutsKeyboardDown(keyboardDown) else Modifier)
+            Modifier.fillMaxWidth().tapPutsKeyboardDown(keyboardUp, keyboardDown)
                 .padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space3),
             verticalAlignment = Alignment.Top,
         ) {
