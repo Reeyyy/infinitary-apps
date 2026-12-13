@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -548,6 +549,68 @@ class PhoneScreensTest {
         key(android.view.KeyEvent.KEYCODE_BACK)
         compose.waitForIdle()
         assertTrue("Back on Home reaches the system", activity.isFinishing)
+    }
+
+    /**
+     * INF-11894's ask: Backlog opened on Tasks is still open, where it was, once a record one of its rows opened closes,
+     * as on the iPhone, whose record covers the list rather than taking its place.
+     */
+    @Test fun aRecordLeavesBacklogOpen() = backlogAfterARecord("compact")
+
+    @Test @Config(qualifiers = WIDE) fun aRecordInTheSidebarLeavesBacklogOpen() = backlogAfterARecord("wide")
+
+    private fun backlogAfterARecord(look: String) {
+        val several = reading("several projects")
+        val board = several["board"]!!
+        val backlog = several["sections"].list.single { it["section"].text == "backlog" }["rows"].list.map { idOf(board, it["key"].text!!) }
+        val task = board["tasks"].list.first { it["id"].text in backlog && it["waitingCardId"].text == null && it["parentId"].text == null }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        openSide("tab-tasks")
+        val row = "task-${task["id"].text}"
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("group-backlog"))
+        compose.onNodeWithTag("group-backlog").performClick()
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag(row))
+        compose.onNodeWithTag(row).performClick()
+        compose.onNodeWithTag("task-record").assertIsDisplayed()
+        compose.onNodeWithTag("record-back").performClick()
+        compose.onNodeWithTag("tasks-list").assertIsDisplayed()
+        picture("tasks-after-record-$look")
+        compose.onNodeWithTag(row).assertIsDisplayed()
+        compose.onNodeWithTag("group-backlog").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, PhoneMessages.`phoneTasksGroupExpanded`()))
+    }
+
+    /**
+     * INF-11894's ask, for the search: its words and the rows they find are still there once a record a found row opened
+     * closes, and a search closed before a record stays closed, though the find key opened it.
+     */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test fun aRecordLeavesTheSearchAsItWas() {
+        val all = reading("several projects")
+        val search = reading("a search")
+        val board = all["board"]!!
+        val task = board["tasks"].list.first { it["key"].text in keys(search) && it["waitingCardId"].text == null && it["parentId"].text == null }
+        val left = "task-${idOf(board, keys(all).first { it !in keys(search) })}"
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.F) } } }
+        compose.onNodeWithTag("tasks-search").performTextInput(search["query"].text!!)
+        val row = "task-${task["id"].text}"
+        compose.onNodeWithTag(left).assertDoesNotExist()
+        fun throughARecord() {
+            compose.onNodeWithTag(row).performClick()
+            compose.onNodeWithTag("task-record").assertIsDisplayed()
+            compose.onNodeWithTag("record-back").performClick()
+            compose.onNodeWithTag("tasks-list").assertIsDisplayed()
+        }
+        throughARecord()
+        picture("tasks-search-after-record")
+        compose.onNodeWithTag("tasks-search").assertTextEquals(search["query"].text!!)
+        compose.onNodeWithTag(row).assertIsDisplayed()
+        compose.onNodeWithTag(left).assertDoesNotExist()
+        compose.onNodeWithTag("tasks-search-close").performClick()
+        throughARecord()
+        compose.onNodeWithTag("tasks-search").assertDoesNotExist()
+        compose.onNodeWithTag(left).assertIsDisplayed()
     }
 
     /**

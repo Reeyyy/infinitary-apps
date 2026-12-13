@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -95,10 +96,11 @@ private const val SEARCH_MOST = 200
  * project focus, with a search that also finds older closed work and a tag row. Backlog and Done fold; the rest always
  * show their rows. A row's press follows the Mac's order (`PhoneBoard.opening`): a card on Home, or the task's record.
  * A long press, or the context-menu key, offers Open record and Pin. Ctrl+Shift+F opens the search from anywhere.
+ * What it remembers, its open groups, search, tag and place, the workspace keeps while a record or another tab shows.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTask: (String) -> Unit, modifier: Modifier) {
+fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, found: () -> Unit, openTask: (String) -> Unit, modifier: Modifier) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
     val board by session.taskBoard.collectAsState()
@@ -114,12 +116,17 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
     var earlier by remember { mutableStateOf(emptyList<PhoneTask>()) }
     var problem by remember { mutableStateOf<String?>(null) }
     val searchFocus = remember { FocusRequester() }
+    // Only an ask, the search button or the find key, moves the focus to the search: the list shown again after a record
+    // keeps its search as it was without raising the keyboard over it, as the iPhone's does.
+    var focusAsked by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(findAsked) {
-        if (findAsked == 0) return@LaunchedEffect
+        if (!findAsked) return@LaunchedEffect
         searchOpen = true
+        focusAsked += 1
+        found()
     }
-    LaunchedEffect(searchOpen, findAsked) { if (searchOpen) runCatching { searchFocus.requestFocus() } }
+    LaunchedEffect(focusAsked) { if (focusAsked > 0) runCatching { searchFocus.requestFocus() } }
     // A search also reads older closed work the board does not carry, once the computer is in reach.
     LaunchedEffect(query, reach) {
         earlier = emptyList(); problem = null
@@ -261,7 +268,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Int, openTa
         } else {
             Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space2), horizontalArrangement = Arrangement.End) {
                 IconButton(
-                    onClick = { searchOpen = true },
+                    onClick = { searchOpen = true; focusAsked += 1 },
                     modifier = Modifier.size(44.dp).testTag("tasks-search-open").semantics { contentDescription = PhoneMessages.`phoneTasksFind`() },
                 ) { Icon(PhoneIcons.search, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp)) }
             }

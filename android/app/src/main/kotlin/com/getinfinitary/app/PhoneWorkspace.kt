@@ -41,13 +41,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -177,8 +177,12 @@ fun PhoneWorkspace(
     var filterFromKeys by remember { mutableStateOf(false) }
     fun openFilter(fromKeys: Boolean) { filterFromKeys = fromKeys; sheet = PhoneSheet.Filter }
     val draft = rememberMessageDraft()
-    // Each press of the find key asks the list to open its search and take focus, even when Tasks is already shown.
-    var findAsked by remember { mutableIntStateOf(0) }
+    // A press of the find key asks the list to open its search and take focus, even when Tasks is already shown; the list
+    // answers the ask once, so Tasks shown again later does not open a search closed since.
+    var findAsked by remember { mutableStateOf(false) }
+    // Tasks keeps its open groups, search, tag and place while a record or another tab takes its place, as the iPhone's
+    // list does under its record: leaving the layout would otherwise drop what it remembers.
+    val panes = rememberSaveableStateHolder()
     val focus = rememberProjectFocus(session)
     val mac by session.mac.collectAsState()
     val worksOwnThemes by session.homeWorksOwnThemes.collectAsState()
@@ -252,7 +256,7 @@ fun PhoneWorkspace(
     fun find() {
         record = null
         tab = PhoneTab.Tasks; rail = PhoneTab.Tasks
-        findAsked += 1
+        findAsked = true
     }
 
     BoxWithConstraints(
@@ -303,7 +307,9 @@ fun PhoneWorkspace(
             if (open != null && (wide || which == PhoneTab.Tasks || which == PhoneTab.Activity)) {
                 RecordPane(session, open, focus, onClose = { record = null }, modifier)
             } else when (which) {
-                PhoneTab.Tasks -> TasksPane(session, focus, findAsked, ::openTask, modifier)
+                PhoneTab.Tasks -> panes.SaveableStateProvider(PhoneTab.Tasks.name) {
+                    TasksPane(session, focus, findAsked, { findAsked = false }, ::openTask, modifier)
+                }
                 PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier)
                 PhoneTab.Panels -> PanelsColumn(panels, modifier)
                 PhoneTab.Home -> {}
