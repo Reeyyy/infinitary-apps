@@ -202,8 +202,9 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
                             },
                     )
                 }
-                // Send's circle fills its own touch area here, so the button keeps a gap on each side of its circle.
-                if (hides) HideKeyboardButton(circle = 40.dp, width = 40.dp + PhoneTheme.space2 * 2, height = 40.dp)
+                // Send's circle is drawn 48 dp wide, Material's minimum touch size, 4 dp past each side of its 40 dp box, so 12 dp
+                // of room beside this circle leaves 8 dp between the two circles.
+                if (hides) HideKeyboardButton(circle = 40.dp, width = 40.dp + PhoneTheme.space3 * 2, height = 40.dp)
                 IconButton(
                     onClick = ::send, enabled = canSend,
                     modifier = Modifier.size(40.dp).background(if (canSend) palette.accent else palette.raised, CircleShape)
