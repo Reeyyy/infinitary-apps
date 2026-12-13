@@ -181,6 +181,7 @@ The first read after joining or a reload learns the cards without announcing the
 ### The message box and the Conversation
 
 The message box floats over Home with the last two rounds above it, the older one dimmed and fading once its reply is complete.
+A round's bubble reads as the iPhone's and the Mac's (`docs/composer.md`, "The last turn"): a message that sent only pictures reads "A picture", and one that sent only files names its first file.
 It sends the words and up to the picture budget's photos from the system Photo Picker, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
 The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; dictation is the keyboard's own.
 A message is shown at the tap and comes back into the box when the computer refuses it.
@@ -492,7 +493,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `tailscale` | `testTailscaleInApp` | `TailscaleJourney` |
 | `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11933, INF-11856 |
 | `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
-| `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895, INF-11896, INF-11898 |
+| `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895, INF-11896 |
 | `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

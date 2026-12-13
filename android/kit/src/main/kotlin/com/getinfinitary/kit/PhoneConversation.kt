@@ -101,11 +101,7 @@ data class PhoneConversationRound(
     val shown: String get() = words ?: you
 
     /** One line for the round where it has no room for its rows: the words, or what it sent when it sent nothing else. */
-    val cue: String
-        get() {
-            if (shown.isNotBlank()) return shown
-            return files.firstOrNull()?.shownName ?: PhoneMessages.phoneComposerPictureOnly()
-        }
+    val cue: String get() = cueOf(shown, files)
 
     /**
      * The same round with what the last turn holds of it: the reply line, which a live reply reaches first, the id and
@@ -120,6 +116,15 @@ data class PhoneConversationRound(
     val sentAsMessage: Boolean get() = kind == Kind.message || typedAsMessage
 
     companion object {
+        /**
+         * A message's one line, as the Mac's strip draws it (`LastTurn.tsx`): its words, or the first file it sent, or
+         * the picture words for a message that sent only pictures.
+         */
+        internal fun cueOf(shown: String, files: List<PhoneSentFile>): String {
+            if (shown.isNotBlank()) return shown
+            return files.firstOrNull()?.shownName ?: PhoneMessages.phoneComposerPictureOnly()
+        }
+
         fun read(value: JsonElement): PhoneConversationRound {
             val f = PhoneFields.of(value)
             val kind = Kind.of(f.string("kind")) ?: PhoneFields.refuse()

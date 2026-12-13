@@ -73,6 +73,9 @@ data class PhoneLastRound(
     val words: String? = null,
     val files: List<PhoneSentFile>? = null,
 ) {
+    /** The strip's line for the message, by the Conversation's rule (`PhoneConversationRound.cue`). */
+    val cue: String get() = PhoneConversationRound.cueOf(words ?: you, files.orEmpty())
+
     companion object {
         fun read(value: JsonElement): PhoneLastRound {
             val f = PhoneFields.of(value)

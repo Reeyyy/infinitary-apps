@@ -411,7 +411,7 @@ private fun Bubble(round: PhoneLastRound, tag: String, struck: Boolean, open: ((
         .pointerInput(Unit) { detectTapGestures(onTap = { tap?.invoke() }, onLongPress = { hold?.invoke() }) }
         .semantics { onLongClick { hold?.invoke(); true } }
     Text(
-        round.words ?: round.you,
+        round.cue,
         style = PhoneFonts.subheadline.copy(textDecoration = if (struck) TextDecoration.LineThrough else null),
         color = if (struck) palette.muted else palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.background(if (struck) palette.background else palette.raised, shape)
