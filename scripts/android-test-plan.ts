@@ -23,6 +23,8 @@ export type AndroidPartRow = {
 };
 
 const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
+const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
+const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
 
 export const ANDROID_PARTS = [
@@ -83,6 +85,10 @@ export const ANDROID_PARTS = [
   { name: "cards-secret-bring", test: "com.getinfinitary.app.journeys.CardsSecretBringJourney", iphone: "cards-secret-bring" },
   { name: "secrets-approvals", test: "com.getinfinitary.app.journeys.SecretsApprovalsJourney" },
   { name: "take-over", test: "com.getinfinitary.app.journeys.TakeOverJourney", iphone: "take-over", standby: true },
+  // The keyboard's room over a card (docs/android.md, "Home cards"): both parts read the screen through `KeyboardJourney`
+  // and the card's body through `CardBodyJourney`; only they read those.
+  { name: "keyboard-pinned", test: "com.getinfinitary.app.journeys.KeyboardPinnedJourney", iphone: "keyboard-pinned", owns: [KEYBOARD_PROBE, CARD_BODY] },
+  { name: "body-field", test: "com.getinfinitary.app.journeys.BodyFieldJourney", iphone: "body-field", owns: [KEYBOARD_PROBE, CARD_BODY] },
   // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
   { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample" },
 ] as const satisfies readonly AndroidPartRow[];

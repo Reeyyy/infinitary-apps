@@ -96,9 +96,15 @@ private const val READING_MS = 15_000L
  * Enter sends from a keyboard; dictation is the keyboard's own. For a minute after the computer names the newest
  * message, a revert icon beside it takes it back, and a long press on it (or the context-menu key) offers Revert and
  * Edit, whose send replaces it (docs/android.md, "The message box and the Conversation").
+ *
+ * `short` is a phone on its side with the keyboard up, which leaves about two lines of room: the box drops its last rounds
+ * and the update controls and grows to two lines at most.
  */
 @Composable
-fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
+fun MessageBox(
+    session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit,
+    short: Boolean = false,
+) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -223,7 +229,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space2),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
-        LastRounds(turn, sending, busy, openConversation, revertible, revert = { ask -> session.launch { takeBack(ask) } }, edit = ::edit)
+        if (!short) LastRounds(turn, sending, busy, openConversation, revertible, revert = { ask -> session.launch { takeBack(ask) } }, edit = ::edit)
         // The Mac's mark on a recalled draft: an Edit put the newest message's words back, and the next send replaces it;
         // the cross drops the mark and keeps the words, so the next send goes as a new message.
         if (replaces != null) {
@@ -267,7 +273,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
                             if (it.text.isEmpty() && photos.isEmpty()) replacing = null
                         },
                         textStyle = PhoneFonts.body.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
-                        maxLines = 6,
+                        maxLines = if (short) 2 else 6,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).focusRequester(input).testTag("message-input").onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
                                 send(); true
@@ -290,7 +296,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         }
         line?.let { Text(it, style = PhoneFonts.caption, color = if (problem != null) palette.warning else palette.secondary, modifier = Modifier.testTag("message-line")) }
         // The computer's own update, while the versions differ or it moves on (docs/android.md, "Updating the computer").
-        if (!session.isSample) HomeUpdateControls(session)
+        if (!session.isSample && !short) HomeUpdateControls(session)
     }
 }
 
