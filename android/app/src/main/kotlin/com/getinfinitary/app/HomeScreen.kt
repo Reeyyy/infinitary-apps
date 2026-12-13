@@ -364,16 +364,15 @@ private fun CardPage(
     val refusal by session.changesOff.collectAsState()
     // What waits in the card's field besides its words: photos from the library and the notes queued on its body. A
     // press can run a `choose` kept from an earlier composition, since a skipped `CardChoices` keeps its old callback,
-    // so the presses read the field and the carry through State, never as values captured when they were drawn.
-    val field by rememberUpdatedState(
-        if (card.isPast) CardHeld.empty else CardHeld(fieldPhotos[card.id], queued[card.id].orEmpty()),
-    )
-    val photos = field.photos
+    // so a press calls `fieldNow` to read the field's state when pressed, never a value captured when it was drawn.
+    fun fieldNow(): CardHeld = if (card.isPast) CardHeld.empty else CardHeld(fieldPhotos[card.id], queued[card.id].orEmpty())
     // The iPhone's carry: whatever button is pressed takes them, or, on a computer without `choice-attachments`, every
     // button waits for them to go as a reply first. A past card's field holds neither.
-    val carry by rememberUpdatedState(
-        if (card.isPast) PhoneChoiceCarry.None else PhoneChoiceCarry.reading(field.photos.size, field.notes.size, takesAttachments),
-    )
+    fun carryOf(field: CardHeld): PhoneChoiceCarry =
+        if (card.isPast) PhoneChoiceCarry.None else PhoneChoiceCarry.reading(field.photos.size, field.notes.size, takesAttachments)
+    val field = fieldNow()
+    val photos = field.photos
+    val carry = carryOf(field)
     var addingPhotos by remember(card.id) { mutableStateOf(false) }
     var photoProblem by remember(card.id) { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(
@@ -419,8 +418,8 @@ private fun CardPage(
 
     fun submission(): JsonElement = card.submission(reading, fresh = reading != null)
 
-    /** What a press takes from the field: nothing while the computer would refuse it. */
-    fun held(): CardHeld = if (carry.holds) CardHeld.empty else field
+    /** What a press takes from the field now, or null while the computer would refuse a press that took it. */
+    fun held(): CardHeld? = fieldNow().takeUnless { carryOf(it).holds }
 
     /** The field lets go of what a press took, keeping whatever was added meanwhile. */
     fun letGo(held: CardHeld) {
@@ -507,10 +506,9 @@ private fun CardPage(
         if (action["default"].flag && card.waitsOnAnswers(reading)) {
             session.say(PhoneMessages.`phoneCardsAnswerRequiredFirst`(), card.id); return
         }
-        if (carry.holds) return
+        val held = held() ?: return
         busy = true
         val words = reply
-        val held = held()
         CharacterReactions.pressed(card.id)
         // The field's photos and queued notes go in the same press, beside its answers (`choice-attachments`).
         val args = listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"), held.value(answers()), submission())
@@ -530,10 +528,9 @@ private fun CardPage(
 
     /** A live note's one button, Done or Got it: words, photos and notes in the field go with it, as on the iPhone. */
     fun noteDone() {
-        if (carry.holds) return
+        val held = held() ?: return
         busy = true
         val words = reply
-        val held = held()
         val args = mutableListOf<JsonElement>(JsonPrimitive(card.id), submission())
         if (words.isNotEmpty() || !held.isEmpty) args += held.value(if (words.isEmpty()) emptyList() else listOf(PhoneJson.obj(
             "name" to JsonPrimitive(PhoneCardWords.anythingElse), "values" to JsonArray(emptyList()),
@@ -555,7 +552,7 @@ private fun CardPage(
     fun send() {
         val text = reply.trim()
         // A reply takes photos and notes on every computer that takes replies, so it is the way out of a held choice.
-        val held = field
+        val held = fieldNow()
         if (!PhoneCard.canSendReply(text, !held.isEmpty) || addingPhotos) return
         val before = PhoneIntentLedger.captainMessages(threads[card.id])
         val payload = JsonObject(buildMap {
