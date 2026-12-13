@@ -128,12 +128,14 @@ The `sample` part (`SampleJourney`) drives it from the first screen, by keys, th
 
 Home is the row of cards: one card shown with its neighbours' edges beside it and a pager under it.
 Each card's body runs the generated card runtime in its own Android System WebView page, served from the app's assets with no network; the card shown keeps its page, and its neighbours keep theirs only on a phone whose memory class is 192 MB or more.
+A card keeps one 48 dp bar in place, as the iPhone does (INF-6136, `CardBar`): its kind, a review finding, the quick mark, its task's key, where its crewmate runs and the minus that puts it aside, all centred on one line.
+The title, body, sound, files, secret fields, thread, reply row and choices scroll under the bar in the card's one scroller (`card-scroll`), in the iPhone's foot order with the choices last; on a phone on its side, a window shorter than 480 dp, the bar scrolls with them so the card's words keep the room.
 A card's choices sit at its foot in the iPhone's footer order, quiet ones such as the app's Decline first and the default last at the trailing edge, wrapping onto another line when they do not fit, and a label wider than the row wraps inside its button; a live note has only its one button, Done or Got it.
 While a required question in the body has no answer, the default is drawn muted, a faint hairline with muted words, and a press on it says to answer each required question first.
 A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the choice with no intent (`PhoneSession.pressInPlace`), so the card stays on the row and the computer redraws it in place, and a refusal shows in the change notice.
-Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
+Replies keep their drafts per card, a card's thread shows above its reply row, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
 A card's pictures, project fonts, recordings, sound clips and proof logs come through the pinned connection by their minted names alone, as the iPhone's `CardAssets` reads them (`PhoneCardAssets`); any other address a body asks for loads nothing.
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
@@ -439,7 +441,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `address` | `testJoinByAddress` | `AddressJourney` |
 | `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
 | `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1, pending INF-11812, INF-11813 |
-| `cards-top-bar` | `testCardTopBar` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-top-bar` | `testCardTopBar` | `CardsTopBarJourney` |
 | `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | `CardsRevisedScrollJourney` |
 | `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
 | `project-filter-cards` | `testProjectFilterCards` | Phase 1, pending INF-11856, INF-11813 |

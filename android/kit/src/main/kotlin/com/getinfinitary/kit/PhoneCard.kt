@@ -24,6 +24,8 @@ class PhoneCard private constructor(val value: JsonObject) {
     val body: String get() = value["body"].text!!
     val taskId: String? get() = value["taskId"].text
     val reviewTaskId: String? get() = value["reviewTaskId"].text
+    /** The task the card is about, as the iPhone's `PhoneCardTask.taskID`: its own, or the one a review finding is about. */
+    val aboutTaskId: String? get() = if (isFirstmateOwn) null else taskId ?: reviewTaskId
     val awaiting: String? get() = value["awaiting"].text
     val sentBackAt: Double? get() = value["sentBackAt"].numeric
     val offerId: String? get() = value["offerId"].text

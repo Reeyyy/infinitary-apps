@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-card-top-bar",
+      "reason": "Keeps only an Android card's 48 dp bar in place while its words, thread, reply row and choices scroll under it, as the iPhone does; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}
