@@ -1,6 +1,7 @@
 package com.getinfinitary.app
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,6 +55,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.focusable
@@ -299,6 +303,18 @@ fun PhoneWorkspace(
         // and the reach line and the focus row under it, step aside for the field and come back as it closes.
         val onItsSide = maxHeight < PhoneLayout.REGULAR_HEIGHT.dp
         val barAside = onItsSide && shown == PhoneTab.Home && WindowInsets.isImeVisible
+        // The status bar steps aside with it, as an iPhone on its side shows none, which leaves a three-line reply room
+        // above the keyboard; a swipe from the screen's edge shows it for a moment.
+        val activity = LocalActivity.current
+        DisposableEffect(barAside, activity) {
+            val bars = activity?.window?.takeIf { barAside }?.let { WindowCompat.getInsetsController(it, it.decorView) }
+            bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            bars?.hide(WindowInsetsCompat.Type.statusBars())
+            onDispose {
+                bars?.show(WindowInsetsCompat.Type.statusBars())
+                bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+            }
+        }
         SideEffect {
             wideWindow = wide
             panels.visible = if (wide) rail == PhoneTab.Panels && record == null else shown == PhoneTab.Panels
@@ -504,7 +520,7 @@ private fun HomeColumn(
     Column(modifier.fillMaxHeight().imePadding()) {
         HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys, typing, pagerAside = cardTyping || (keyboardUp && onItsSide))
         Box(Modifier.stepAside(cardTyping)) {
-            MessageBox(session, draft, focus, haze, frosted, over, openConversation, short = keyboardUp && onItsSide)
+            MessageBox(session, draft, focus, haze, frosted, over, openConversation, short = keyboardUp && onItsSide, aside = cardTyping)
         }
     }
 }

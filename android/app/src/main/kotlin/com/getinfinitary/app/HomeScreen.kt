@@ -61,6 +61,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,6 +88,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.getinfinitary.kit.PhoneCard
@@ -406,7 +408,9 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         onDispose { if (typing.card == card.id) typing.card = null }
     }
     // Turning the phone makes the activity again, which drops the focus: a reply that held the keyboard as the window went
-    // takes it back once the new window holds the focus.
+    // takes it back. The focus comes before the new window holds the window's focus: a window that gains it with no text
+    // field focused has the system put the keyboard down, and a show asked before the field's input reaches the system
+    // is dropped, so the keyboard is asked for a frame after the window holds the focus.
     var replyHeld by rememberSaveable { mutableStateOf(false) }
     val replyResumes = remember { replyHeld }
     SideEffect { replyHeld = replyFocused && keyboardUp }
@@ -414,8 +418,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     val softKeyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) {
         if (!replyResumes) return@LaunchedEffect
-        snapshotFlow { front && window.isWindowFocused }.first { it }
-        if (runCatching { chatFocus.requestFocus() }.isSuccess) softKeyboard?.show()
+        snapshotFlow { front }.first { it }
+        if (runCatching { chatFocus.requestFocus() }.isFailure) return@LaunchedEffect
+        snapshotFlow { window.isWindowFocused }.first { it }
+        withFrameNanos {}
+        softKeyboard?.show()
     }
     val scroll = rememberScrollState()
     // The card's content as its scroller lays it out, which the reply's and the body's places are read against.
@@ -445,6 +452,9 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     val further = remember { intArrayOf(0) }
     val runsFurther = typed != null && scroll.maxValue - further[0] > 0
     SideEffect { further[0] = if (runsFurther) margin else 0 }
+    // A reply holding the keyboard grows no taller than the card shows, scrolling its own lines past that, so it stays
+    // wholly in view however many lines it holds.
+    val replyRoom = with(LocalDensity.current) { if (replyFocused && typed != null && scroll.viewportSize > 0) scroll.viewportSize.toDp() else Dp.Infinity }
 
     val inReach = session.reach.collectAsState().value == PhoneReach.InReach
     // Its sound clip stops when the card leaves the front, ends or goes.
@@ -715,7 +725,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         if (ask == null || chatting) {
             ReplyRow(
                 reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send, focus = chatFocus,
-                onFocus = { replyFocused = it }, onPlaced = { placed -> placedIn(placed)?.let { replyAt = it } },
+                onFocus = { replyFocused = it }, onPlaced = { placed -> placedIn(placed)?.let { replyAt = it } }, room = replyRoom,
             )
             if (ask != null) LaunchedEffect(Unit) { chatFocus.requestFocus() }
         }
@@ -779,14 +789,14 @@ internal fun CardChoices(
 @Composable
 private fun ReplyRow(
     words: String, refusal: String?, onType: (String) -> Unit, onSend: () -> Unit, focus: FocusRequester,
-    onFocus: (Boolean) -> Unit, onPlaced: (LayoutCoordinates) -> Unit,
+    onFocus: (Boolean) -> Unit, onPlaced: (LayoutCoordinates) -> Unit, room: Dp,
 ) {
     val palette = LocalPalette.current
     Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
         Box(Modifier.alpha(if (refusal == null) 1f else 0.5f).onGloballyPositioned(onPlaced)) {
             PhoneField(
                 words, onType, PhoneMessages.`cardReplyHint`(), tag = "card-reply", enabled = refusal == null, shape = RoundedCornerShape(22.dp),
-                modifier = Modifier.padding(end = 0.dp).focusRequester(focus).onFocusChanged { onFocus(it.isFocused) },
+                modifier = Modifier.padding(end = 0.dp).heightIn(max = room).focusRequester(focus).onFocusChanged { onFocus(it.isFocused) },
             )
             IconButton(
                 onClick = onSend, enabled = refusal == null && words.isNotBlank(),
