@@ -222,13 +222,19 @@ fun PhoneWorkspace(
         if (ask.id != turnedFor) { turnedFor = ask.id; tab = PhoneTab.Home }
     }
     // A closed card the computer opened again stands alone on Home, read-only, until it is hidden, another card is shown or
-    // the stage holds it again (the iPhone's `past`). The session reads it before it shows it.
-    var past by remember(session) { mutableStateOf<PhoneCard?>(null) }
+    // the stage holds it again (the iPhone's `past`). The session reads it before it shows it. Like the tab, each ask is
+    // answered once, so a window made again for a new appearance or language keeps the past card, or keeps it hidden.
+    val pastCards by session.pastCards.collectAsState()
+    var pastId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pastFor by rememberSaveable { mutableLongStateOf(0L) }
     LaunchedEffect(shownCard) {
-        val id = shownCard?.card ?: return@LaunchedEffect
-        past = if (id in stageIds) null else session.pastCards.value.firstOrNull { it.id == id }
+        val ask = shownCard ?: return@LaunchedEffect
+        if (ask.id == pastFor) return@LaunchedEffect
+        pastFor = ask.id
+        pastId = ask.card.takeIf { id -> id !in stageIds && session.pastCards.value.any { it.id == id } }
     }
-    LaunchedEffect(stageIds) { past?.let { if (it.id in stageIds) past = null } }
+    LaunchedEffect(stageIds) { pastId?.let { if (it in stageIds) pastId = null } }
+    val past = pastId?.let { id -> pastCards.firstOrNull { it.id == id } }
     val homeStage = past?.let(::listOf) ?: stage
     // A panel's pointing, from the captain's own tap in its page (docs/android.md, "Panels").
     panels.onDraft = { words ->
@@ -361,10 +367,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, panels, draft, homeStage, past?.id, { past = null }, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, homeStage, past?.id, { pastId = null }, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, panels, draft, homeStage, past?.id, { past = null }, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, homeStage, past?.id, { pastId = null }, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
