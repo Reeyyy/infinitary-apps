@@ -430,41 +430,41 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | `TaskListOpensDoneAtBottomJourney` |
 | `task-updates-short` | `testTaskListShortListKeepsPosition` | `TaskListShortListKeepsPositionJourney` |
 | `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | `TaskListFamilyFinishesToFitJourney` |
-| `talk-drafts` | `testDraftsAcrossHomes` | `TalkDraftsJourney` |
-| `cards-merge` | `testMergeCard` | `CardsMergeJourney` |
+| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1, pending INF-11900 |
+| `cards-merge` | `testMergeCard` | Phase 1, pending INF-11812 |
 | `cards-files` | `testCardFiles` | `CardsFilesJourney` |
 | `task-files` | `testTaskFiles` | `TaskFilesJourney` |
-| `cards-form` | `testCardForm` | `CardsFormJourney` |
-| `cards-media` | `testCardMediaAndBody` | `CardsMediaJourney` |
+| `cards-form` | `testCardForm` | Phase 1, pending INF-11855 |
+| `cards-media` | `testCardMediaAndBody` | Phase 1, pending INF-11839 |
 | `address` | `testJoinByAddress` | `AddressJourney` |
 | `pick` | `testMenuPickSurvivesAWorkspaceRedraw` | `PickJourney` |
-| `cards-revise` | `testRevisionKeepsTheThreadShowing` | `CardsReviseJourney` |
-| `cards-top-bar` | `testCardTopBar` | `CardsTopBarJourney` |
+| `cards-revise` | `testRevisionKeepsTheThreadShowing` | Phase 1, pending INF-11812, INF-11813 |
+| `cards-top-bar` | `testCardTopBar` | Phase 1, pending INF-11812, INF-11813 |
 | `cards-revised-scroll` | `testRevisedCardScrollsToItsChoices` | `CardsRevisedScrollJourney` |
 | `project-filter` | `testProjectFilter` | `ProjectFilterJourney` |
-| `project-filter-cards` | `testProjectFilterCards` | `ProjectFilterCardsJourney` |
+| `project-filter-cards` | `testProjectFilterCards` | Phase 1, pending INF-11856, INF-11813 |
 | `tasks-rest` | `testTasksRestAtWorkingsEnd` | `TasksRestJourney` |
-| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | `SceneDriftJourney` |
-| `cards-new` | `testNewCardsWalk` | `CardsNewJourney` |
+| `scene-drift` | `testFirstMateStaysWhereDraggedAfterCards` | Phase 1, pending INF-11857 |
+| `cards-new` | `testNewCardsWalk` | Phase 1, pending INF-11812, INF-11813 |
 | `cards-reader` | `testReaderCardUnsafeLine` | `CardsReaderJourney` |
 | `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |
 | `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
-| `cards-place` | `testThreadKeepsItsPlace` | `CardsPlaceJourney` |
-| `cards-notes` | `testCardNotes` | `CardsNotesJourney` |
+| `cards-place` | `testThreadKeepsItsPlace` | Phase 1, pending INF-11844 |
+| `cards-notes` | `testCardNotes` | Phase 1, pending INF-11845 |
 | `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | `CardsSecretJourney` |
 | `cards-secret-bring` | `testSecretBringFromPhone` | `CardsSecretBringJourney` |
-| `cards-drafts` | `testCardDrafts` | `CardsDraftsJourney` |
+| `cards-drafts` | `testCardDrafts` | Phase 1, pending INF-11846, INF-11845 |
 | `cards-run` | `testRunCard` | `CardsRunJourney` |
-| `cards-reads` | `testCardLiveReads` | `CardsReadsJourney` |
-| `keyboard-pinned` | `testKeyboardOverPinnedCard` | `KeyboardPinnedJourney` |
-| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | `KeyboardScrollingJourney` |
-| `keyboard-ways-out` | `testKeyboardWaysOut` | `KeyboardWaysOutJourney` |
-| `body-field` | `testCardBodyFieldKeyboard` | `BodyFieldJourney` |
-| `card-questions` | `testCardQuestionSteps` | `CardQuestionsJourney` |
+| `cards-reads` | `testCardLiveReads` | Phase 1, pending INF-11843 |
+| `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1, pending INF-11880 |
+| `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880, INF-11881 |
+| `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11881, INF-11812 |
+| `body-field` | `testCardBodyFieldKeyboard` | Phase 1, pending INF-11880, INF-11881 |
+| `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
 | `google` | `testGoogleSignInAndOut` | `GoogleJourney` |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
-| `languages` | `testLanguages` | `LanguagesJourney` |
+| `languages` | `testLanguages` | Phase 1, pending INF-11882, INF-11905, INF-11906, INF-11874 |
 | `sample` | `testSample` | `SampleJourney` |
 | `panels-files` | `testPanelFiles` | `PanelFilesJourney` |
 | `panels` | `testPanelsTab` | `PanelsTabJourney` |
@@ -476,9 +476,9 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `weak-link` | `PhoneWeakLinkTests` (kit tests) | Phase 1, as JVM kit tests |
 | `sent-rows` | `testSentPicturesAndFiles` | `SentRowsJourney` |
 | `tailscale` | `testTailscaleInApp` | `TailscaleJourney` |
-| `talk-tasks` | `testTasksAndSteer` | `TalkTasksJourney` |
-| `cards-carried` | `testCardChoiceCarries` | `CardsCarriedJourney` |
-| `talk-compose` | `testComposeAndSend` | `TalkComposeJourney` |
-| `rest` | `testCharacterAndPastChoices` | `CharacterAndPastChoicesJourney` |
+| `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11932, INF-11933, INF-11856 |
+| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
+| `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895 to INF-11898 |
+| `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

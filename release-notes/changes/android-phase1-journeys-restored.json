@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "android-phase1-journeys-restored",
-      "reason": "Adds Android emulator journeys back for features that are built; they change only how the Android app is checked, and the app is not published yet."
-    }
-  ]
-}
