@@ -19,7 +19,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
@@ -231,7 +233,9 @@ class CardFieldTest {
         }
     }
 
-    private fun take(name: String, dark: Boolean, carry: PhoneChoiceCarry, photos: List<PhonePhoto>) {
+    /** The foot in light and then dark: a test sets its content once, so the look switches in place. */
+    private fun take(name: String, carry: PhoneChoiceCarry, photos: List<PhonePhoto>) {
+        var dark by mutableStateOf(false)
         compose.setContent {
             Foot(dark) {
                 CarriedLine(carry)
@@ -242,20 +246,18 @@ class CardFieldTest {
                 )
             }
         }
-        compose.onNodeWithTag("card-foot-picture").captureRoboImage(File(pictures, "card-foot-$name-${if (dark) "dark" else "light"}.png").path)
+        for (look in listOf("light", "dark")) {
+            dark = look == "dark"
+            compose.waitForIdle()
+            compose.onNodeWithTag("card-foot-picture").captureRoboImage(File(pictures, "card-foot-$name-$look.png").path)
+        }
     }
 
-    @Test fun pictureOfAnEmptyField() { take("after", false, PhoneChoiceCarry.None, emptyList()); take("after", true, PhoneChoiceCarry.None, emptyList()) }
+    @Test fun pictureOfAnEmptyField() = take("after", PhoneChoiceCarry.None, emptyList())
 
-    @Test fun pictureOfAPhotoAndNoteGoingWithTheChoice() {
-        val photo = photo()
-        val carry = PhoneChoiceCarry.reading(photos = 1, notes = 1, homeTakes = true)
-        take("carries", false, carry, listOf(photo)); take("carries", true, carry, listOf(photo))
-    }
+    @Test fun pictureOfAPhotoAndNoteGoingWithTheChoice() =
+        take("carries", PhoneChoiceCarry.reading(photos = 1, notes = 1, homeTakes = true), listOf(photo()))
 
-    @Test fun pictureOfAnOlderComputerHoldingTheChoices() {
-        val photo = photo()
-        val carry = PhoneChoiceCarry.reading(photos = 1, notes = 0, homeTakes = false)
-        take("holds", false, carry, listOf(photo)); take("holds", true, carry, listOf(photo))
-    }
+    @Test fun pictureOfAnOlderComputerHoldingTheChoices() =
+        take("holds", PhoneChoiceCarry.reading(photos = 1, notes = 0, homeTakes = false), listOf(photo()))
 }
