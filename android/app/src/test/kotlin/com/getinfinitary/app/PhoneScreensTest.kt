@@ -2,10 +2,10 @@ package com.getinfinitary.app
 
 import android.app.Application
 import android.content.ClipData
-import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.graphics.Bitmap
-import android.net.Uri
+import android.provider.MediaStore
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -92,13 +92,10 @@ import androidx.compose.ui.Modifier
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
 
 /**
@@ -980,14 +977,15 @@ class PhoneScreensTest {
     @Test fun aCopiedPicturePastesIntoTheMessageBoxAsAPhoto() {
         val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!))
         inReach(computer)
-        // A screenshot of this screen, copied from the phone's photos, as a gallery's copy names it.
-        val screenshot = ByteArrayOutputStream().also {
-            compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
-        }.toByteArray()
-        val copied = Uri.parse("content://media/external/images/media/1000")
-        shadowOf(context.contentResolver).registerInputStreamSupplier(copied) { ByteArrayInputStream(screenshot) }
-        context.getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData(ClipDescription("Screenshot", arrayOf("image/png")), ClipData.Item(copied)))
+        // A screenshot of this screen in the phone's photos, copied as a gallery copies one: by its address in the library.
+        val resolver = context.contentResolver
+        val screenshot = requireNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "Screenshot_20261213_101800.png")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Screenshots")
+        }))
+        resolver.openOutputStream(screenshot)!!.use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newUri(resolver, "Screenshot", screenshot))
 
         compose.onNodeWithTag("message-input").performTextInput("What does this say?")
         compose.onNodeWithTag("message-input").performSemanticsAction(SemanticsActions.PasteText)
