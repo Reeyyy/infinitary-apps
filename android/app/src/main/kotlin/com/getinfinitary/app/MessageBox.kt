@@ -1,12 +1,19 @@
 package com.getinfinitary.app
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.content.MediaType
+import androidx.compose.foundation.content.TransferableContent
+import androidx.compose.foundation.content.consume
+import androidx.compose.foundation.content.contentReceiver
+import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +28,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -37,8 +49,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,8 +77,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,11 +93,13 @@ import com.getinfinitary.kit.PhoneTakeBack
 import com.getinfinitary.kit.TurnMark
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.lang.ref.Reference
 
 /** The Mac's reading time for a finished round before the older one dissolves (src/renderer/src/app/lastTurnFade.ts). */
 private const val READING_MS = 15_000L
@@ -93,10 +108,12 @@ private const val READING_MS = 15_000L
  * The message box, the iPhone's `MessageComposer`: the last two rounds above it, the newer in full and the older at half
  * strength, then the box with Photos and Send. Each round's press opens the Conversation. The box clears at the tap and
  * the message stands as the newest round marked sending; a refusal puts the words and photos back. Ctrl or Meta with
- * Enter sends from a keyboard; dictation is the keyboard's own. For a minute after the computer names the newest
- * message, a revert icon beside it takes it back, and a long press on it (or the context-menu key) offers Revert and
- * Edit, whose send replaces it (docs/android.md, "The message box and the Conversation").
+ * Enter sends from a keyboard; dictation is the keyboard's own. A copied picture pastes in as one more photo. For a
+ * minute after the computer names the newest message, a revert icon beside it takes it back, and a long press on it
+ * (or the context-menu key) offers Revert and Edit, whose send replaces it (docs/android.md, "The message box and the
+ * Conversation").
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
     val palette = LocalPalette.current
@@ -110,11 +127,14 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
     val messageLine by session.messageLine.collectAsState()
     val intents by session.intents.collectAsState()
     val takesBack by session.homeTakesBack.collectAsState()
-    var text by draft.text
+    val field = draft.text
+    val text = field.text.toString()
     var replacing by draft.replacing
     val photos = draft.photos
     var problem by remember { mutableStateOf<String?>(null) }
-    var loading by remember { mutableStateOf(false) }
+    // Photos still being read, from the picker and pastes alike: Send waits for every one of them.
+    var adding by remember { mutableIntStateOf(0) }
+    val loading = adding > 0
     var sending by remember { mutableStateOf<String?>(null) }
 
     val turn = remember(lastTurn) { lastTurn?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
@@ -126,22 +146,42 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
     LaunchedEffect(lastTurn) { if (sending != null && TurnMark.of(lastTurn) != sentFrom) sending = null }
     LaunchedEffect(intents, lost) { if (lost && intents.none { it.kind is PhoneIntent.Kind.Send }) { lost = false; sending = null } }
 
+    /**
+     * Reads the photos into the box. A picture a keyboard hands over can be read only until the InputContentInfo inside
+     * `grant` is collected, so the read holds `grant` until it ends.
+     */
+    fun addPhotos(picked: List<Uri>, grant: Any? = null) {
+        scope.launch {
+            adding++
+            try {
+                problem = addPickedPhotos(context.contentResolver, picked, { photos }, { photos.add(it) }, sets, PhoneMessages.`phoneComposerPhotoFailed`())
+            } finally {
+                adding--
+                Reference.reachabilityFence(grant)
+            }
+        }
+    }
+
     val picker = rememberLauncherForActivityResult(
         // The picker takes no fewer than two; one more than the room left is weighed and refused like any other.
         PhonePictureBudget.selectionLimit(photos.map { it.data.size }, sets)
             ?.let { ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, it)) } ?: ActivityResultContracts.PickMultipleVisualMedia(),
     ) { picked ->
-        if (picked.isEmpty()) return@rememberLauncherForActivityResult
-        scope.launch {
-            loading = true
-            problem = addPickedPhotos(context.contentResolver, picked, { photos }, { photos.add(it) }, sets, PhoneMessages.`phoneComposerPhotoFailed`())
-            loading = false
-        }
+        if (picked.isNotEmpty()) addPhotos(picked)
     }
 
-    // The cursor goes to the end of words put in the box from outside it: Edit's, and a refusal's put back.
-    var field by remember { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
-    val shownField = if (field.text == text) field else TextFieldValue(text, TextRange(text.length))
+    /**
+     * What the box's field is handed by Paste, from its menu or Ctrl+V, by a drop or by the keyboard: each item of a clip
+     * that names a picture and holds no words joins the photos as the Photos button's do, weighed by the same budget, and
+     * the rest pastes as words, as the iPhone's box takes a paste.
+     */
+    fun takePictures(content: TransferableContent): TransferableContent? {
+        if (!content.hasMediaType(MediaType.Image)) return content
+        val pictures = mutableListOf<Uri>()
+        val rest = content.consume { item -> item.text == null && item.uri?.also(pictures::add) != null }
+        if (pictures.isNotEmpty()) addPhotos(pictures, grant = content)
+        return rest
+    }
 
     val canChange = changesOff == null
     // The revert icon and Edit stand beside the newest message the computer named, not one still sending, for the minute
@@ -158,6 +198,14 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
     }
     // The message the Edit draft still replaces, past the minute too.
     val replaces = if (canTakeBack) PhoneTakeBack.replaces(replacing, turn?.round) else null
+    // Words changed in the box end the problem shown, and an emptied box replaces nothing: the next words are a new
+    // message, as on the Mac. The words held when the box comes back on screen are not a change.
+    LaunchedEffect(field) {
+        snapshotFlow { field.text.toString() }.drop(1).collect { words ->
+            problem = null
+            if (words.isEmpty() && photos.isEmpty()) replacing = null
+        }
+    }
     val input = remember { FocusRequester() }
     var edits by remember { mutableIntStateOf(0) }
     LaunchedEffect(edits) {
@@ -167,10 +215,13 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         input.requestFocus()
     }
 
-    /** Edit on the newest message: its words come back to the box, in front of anything typed, marked as replacing it. */
+    /**
+     * Edit on the newest message: its words come back to the box, in front of anything typed, marked as replacing it,
+     * with the cursor at their end.
+     */
     fun edit(round: PhoneLastRound, ask: String) {
         val shown = round.words ?: round.you
-        text = if (text.isEmpty()) shown else shown + "\n" + text
+        field.setTextAndPlaceCursorAtEnd(if (field.text.isEmpty()) shown else shown + "\n" + field.text)
         replacing = ask
         problem = null
         edits++
@@ -197,7 +248,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
             }),
         )
         val mark = TurnMark.of(lastTurn)
-        text = ""; photos.clear(); problem = null; replacing = null
+        field.clearText(); photos.clear(); problem = null; replacing = null
         sending = words.trim().ifEmpty { PhoneMessages.`phoneComposerPictureOnly`() }
         sentFrom = mark
         lost = false
@@ -205,7 +256,7 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
             try {
                 val intent = PhoneIntent.Kind.Send(words.trim(), mark)
                 val restore: () -> Unit = {
-                    text = if (text.isEmpty()) words else words + "\n" + text
+                    field.setTextAndPlaceCursorAtEnd(if (field.text.isEmpty()) words else words + "\n" + field.text)
                     val kept = PhonePictureBudget.kept(pictures + photos, sets) { it.data.size }
                     photos.clear(); photos.addAll(kept)
                 }
@@ -260,19 +311,16 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
                     if (text.isEmpty()) Text(PhoneMessages.`phoneComposerPlaceholder`(), style = PhoneFonts.body, color = palette.muted, maxLines = 1,
                         overflow = TextOverflow.Ellipsis)
                     BasicTextField(
-                        value = shownField,
-                        onValueChange = {
-                            field = it; text = it.text; problem = null
-                            // An emptied box replaces nothing: the next words are a new message, as on the Mac.
-                            if (it.text.isEmpty() && photos.isEmpty()) replacing = null
-                        },
+                        state = field,
                         textStyle = PhoneFonts.body.copy(color = palette.text), cursorBrush = SolidColor(palette.accent),
-                        maxLines = 6,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).focusRequester(input).testTag("message-input").onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
-                                send(); true
-                            } else false
-                        },
+                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 6),
+                        // A computer that lets the phone only read takes words alone, so there a copied picture offers no Paste.
+                        modifier = (if (canChange) Modifier.contentReceiver { takePictures(it) } else Modifier)
+                            .fillMaxWidth().heightIn(min = 32.dp).focusRequester(input).testTag("message-input").onPreviewKeyEvent { event ->
+                                if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
+                                    send(); true
+                                } else false
+                            },
                     )
                 }
                 IconButton(
@@ -442,17 +490,18 @@ private fun TakeBackMenu(open: Boolean, close: () -> Unit, moves: TakeBackMoves)
 }
 
 /**
- * The message box's words and photos, kept by the workspace so a draft stays while Tasks or Activity is shown; the
- * words, and the message they replace, also stay across the activity being recreated.
+ * The message box's words and photos, kept by the workspace so a draft stays while Tasks or Activity is shown, and
+ * across the activity being made again for a turn on its side, a new appearance or a new language. The words, and the
+ * message they replace, go in the activity's saved state; a photo can pass the size Android lets that state hold, so the
+ * photos are retained in memory instead and go with the process.
  */
-class MessageDraft(val text: MutableState<String>, val replacing: MutableState<String?>) {
-    val photos = mutableStateListOf<PhonePhoto>()
-}
+class MessageDraft(val text: TextFieldState, val replacing: MutableState<String?>, val photos: SnapshotStateList<PhonePhoto>)
 
 @Composable
 fun rememberMessageDraft(): MessageDraft {
-    val text = rememberSaveable { mutableStateOf("") }
+    val text = rememberTextFieldState()
     // The message an Edit put back in the box, which the next send replaces.
     val replacing = rememberSaveable { mutableStateOf<String?>(null) }
-    return remember(text, replacing) { MessageDraft(text, replacing) }
+    val photos = retain { mutableStateListOf<PhonePhoto>() }
+    return remember(text, replacing, photos) { MessageDraft(text, replacing, photos) }
 }

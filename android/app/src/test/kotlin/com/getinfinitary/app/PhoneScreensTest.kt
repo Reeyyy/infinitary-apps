@@ -1,6 +1,12 @@
 package com.getinfinitary.app
 
 import android.app.Application
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -14,6 +20,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -34,6 +41,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.input.key.Key
@@ -84,10 +92,13 @@ import androidx.compose.ui.Modifier
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.util.concurrent.TimeUnit
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 /**
@@ -960,6 +971,35 @@ class PhoneScreensTest {
         compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).performTouchInput { longClick() }
         compose.waitForIdle()
         compose.onNodeWithTag("last-turn-menu-edit").assertDoesNotExist()
+    }
+
+    /**
+     * INF-11895, as the iPhone's talk-compose part takes a paste: a picture copied to the clipboard pastes into the
+     * message box as one more photo, the words already typed stay as they are, and the message carries both.
+     */
+    @Test fun aCopiedPicturePastesIntoTheMessageBoxAsAPhoto() {
+        val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to conversation["lastTurn"]!!))
+        inReach(computer)
+        // A screenshot of this screen, copied from the phone's photos, as a gallery's copy names it.
+        val screenshot = ByteArrayOutputStream().also {
+            compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+        }.toByteArray()
+        val copied = Uri.parse("content://media/external/images/media/1000")
+        shadowOf(context.contentResolver).registerInputStreamSupplier(copied) { ByteArrayInputStream(screenshot) }
+        context.getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(ClipData(ClipDescription("Screenshot", arrayOf("image/png")), ClipData.Item(copied)))
+
+        compose.onNodeWithTag("message-input").performTextInput("What does this say?")
+        compose.onNodeWithTag("message-input").performSemanticsAction(SemanticsActions.PasteText)
+        until { compose.onAllNodesWithTag("photo-chip").fetchSemanticsNodes().size == 1 }
+        compose.onNodeWithTag("message-input").assertTextEquals("What does this say?")
+
+        val before = computer.invokes.size
+        compose.onNodeWithTag("send-button").performClick()
+        until { computer.invokes.drop(before).any { it["channel"].text == PhoneRequest.`converse`.raw } }
+        val sent = computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]
+        assertEquals("What does this say?", sent["text"].text)
+        assertEquals(1, sent["images"].list.size)
     }
 
     @Test fun theConversationSheetReadsThePagesOldestFirst() {
