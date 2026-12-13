@@ -58,6 +58,9 @@ import java.util.Base64
  *
  * The body's own script reads live what its open card declared (`PhoneCardReads`), asking `session` on a read's channel
  * and hearing its pushes and reloads while the card grants any; a cover reads nothing live.
+ *
+ * Out of sight with its card still on Home's row, as while another tab shows, the body parks: it keeps its page, its
+ * drawing and its live reads, tells nobody, and tells the card page it returns to what it drew meanwhile (`CardBodyKeeper`).
  */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 class CardBody(
@@ -67,8 +70,8 @@ class CardBody(
     /** A built-in theme's id, an own theme's tokens, or null for the plain look (`colorTheme` on the card page). */
     private val colorTheme: JsonElement,
     private var fill: JsonElement,
-    private val events: Events,
-    private val scope: CoroutineScope,
+    private var events: Events,
+    private var scope: CoroutineScope,
     private val assets: PhoneCardAssets,
     private val session: PhoneSession,
     private val covering: PhoneCardPlace? = null,
@@ -101,6 +104,9 @@ class CardBody(
     /** The reads and views the body's script may subscribe to now, and the session's pushes it hears while it grants any. */
     private var granted = PhoneCardReads.granted(card, cover = covering != null)
     private var hearing: Any? = null
+    /** What the body last told its card page, told again to the page it returns to after it parked. */
+    private var drawnHeight: Int? = null
+    private var lastReading: JsonElement? = null
 
     init {
         settings.javaScriptEnabled = true
@@ -135,6 +141,20 @@ class CardBody(
         main.removeCallbacksAndMessages(null)
         stopLoading()
         destroy()
+    }
+
+    /** Parks the body out of sight: it keeps running and drawing, and its card page hears nothing until `rebind`. */
+    fun park() {
+        events = Parked
+    }
+
+    /** Puts a parked body on the card page that now shows it, with what it drew and read while it was parked. */
+    fun rebind(events: Events, scope: CoroutineScope) {
+        (parent as? android.view.ViewGroup)?.removeView(this)
+        this.events = events
+        this.scope = scope
+        drawnHeight?.let(events::drawn)
+        lastReading?.let(events::answers)
     }
 
     /** Lets the card's draft go of this body; set by whoever attached it. */
@@ -235,10 +255,14 @@ class CardBody(
                 val digest = { text: String -> "sha256-" + Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))) }
                 answer(JsonArray(scripts.map { JsonPrimitive(digest(it)) }))
             }
-            "answers" -> { payload["reading"]?.let(events::answers); answer(null) }
+            "answers" -> {
+                payload["reading"]?.let { reading -> lastReading = reading; events.answers(reading) }
+                answer(null)
+            }
             "drawn" -> {
-                val height = (payload["height"].numeric ?: 48.0).coerceIn(48.0, 100_000.0)
-                events.drawn(height.toInt())
+                val height = (payload["height"].numeric ?: 48.0).coerceIn(48.0, 100_000.0).toInt()
+                drawnHeight = height
+                events.drawn(height)
                 answer(null)
             }
             "link" -> {
@@ -325,6 +349,19 @@ class CardBody(
             main.post { WebRenderer.gone() }
             return true
         }
+    }
+
+    /** A parked body's card page: nobody, so what the body says while out of sight reaches only its own record. */
+    private object Parked : Events {
+        override fun drawn(height: Int) {}
+        override fun answers(reading: JsonElement) {}
+        override fun draft(text: String) {}
+        override fun link(uri: Uri) {}
+        override fun notice(words: String) {}
+        override fun present(presentation: JsonElement) {}
+        override fun sound(clip: JsonElement) {}
+        override fun expand(place: PhoneCardPlace) {}
+        override suspend fun action(id: String, value: JsonElement): JsonElement = throw IllegalStateException(PhoneMessages.`phoneCardWebCannotDo`())
     }
 
     companion object {
