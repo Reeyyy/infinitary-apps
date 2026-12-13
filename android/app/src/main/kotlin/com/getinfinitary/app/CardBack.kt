@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -53,6 +55,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -145,9 +149,10 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
 
 /**
  * INF-1919, the card's back: Card turns it over again, then the thread's count and the face's own minus, the card's title in
- * one muted line, the thread, and the same field and choices at its foot ([foot]). When the keyboard leaves less room than
- * the head and foot take, the foot, with the field, stays in view and the head goes above the card's top edge, as INF-2568
- * keeps it on the iPhone.
+ * one muted line, the thread, and the same field and choices at its foot ([foot]). When the room left between the head and
+ * the foot is shorter than [threadFloor], as on a small phone under its last turn or with the keyboard up, the foot, with
+ * the field, stays in view and the head goes above the card's top edge, as INF-2568 keeps it on the iPhone; here the back
+ * then scrolls as a whole, so the head comes back down.
  */
 @Composable
 internal fun CardBack(
@@ -164,61 +169,73 @@ internal fun CardBack(
 ) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
-    Layout(
-        modifier = modifier
+    val floor = with(LocalDensity.current) { threadFloor.roundToPx() }
+    // Read from its end, so the foot stays in view however the room or the content changes.
+    val whole = rememberScrollState()
+    BoxWithConstraints(
+        modifier
             // A press on the back never reaches the face turned away under it.
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
             .testTag("card-back"),
-        content = {
-            Column(Modifier.fillMaxWidth()) {
-                Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
-                Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space2, end = PhoneTheme.space2, top = PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
-                            .clickable(role = Role.Button, onClick = onReturn)
-                            .semantics { if (updated) stateDescription = PhoneCardWords.threadCardUpdated }
-                            .padding(horizontal = PhoneTheme.space2).testTag("thread-return"),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // The latest line's own mark: a dot on the chevron, here for a revision behind the thread.
-                        Box {
-                            Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(16.dp))
-                            if (updated) Box(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(6.dp).background(palette.accent, CircleShape))
+    ) {
+        val room = if (constraints.hasBoundedHeight) constraints.maxHeight else 0
+        Layout(
+            modifier = Modifier.fillMaxWidth().verticalScroll(whole, reverseScrolling = true),
+            content = {
+                Column(Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
+                    Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space2, end = PhoneTheme.space2, top = PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
+                                .clickable(role = Role.Button, onClick = onReturn)
+                                .semantics { if (updated) stateDescription = PhoneCardWords.threadCardUpdated }
+                                .padding(horizontal = PhoneTheme.space2).testTag("thread-return"),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            // The latest line's own mark: a dot on the chevron, here for a revision behind the thread.
+                            Box {
+                                Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(16.dp))
+                                if (updated) Box(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(6.dp).background(palette.accent, CircleShape))
+                            }
+                            Text(PhoneCardWords.threadCard, style = PhoneFonts.callout, color = palette.secondary)
                         }
-                        Text(PhoneCardWords.threadCard, style = PhoneFonts.callout, color = palette.secondary)
+                        Spacer(Modifier.weight(1f))
+                        Text(PhoneCardWords.threadCount(messages.size).uppercase(), style = PhoneFonts.micro, color = palette.muted,
+                            modifier = Modifier.testTag("thread-count"))
+                        IconButton(onClick = onAside, enabled = asideEnabled, modifier = Modifier.size(48.dp).testTag("card-aside")
+                            .semantics { contentDescription = PhoneMessages.`phoneRecordCardAside`() }) {
+                            Icon(PhoneIcons.minus, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
+                        }
                     }
-                    Spacer(Modifier.weight(1f))
-                    Text(PhoneCardWords.threadCount(messages.size).uppercase(), style = PhoneFonts.micro, color = palette.muted,
-                        modifier = Modifier.testTag("thread-count"))
-                    IconButton(onClick = onAside, enabled = asideEnabled, modifier = Modifier.size(48.dp).testTag("card-aside")
-                        .semantics { contentDescription = PhoneMessages.`phoneRecordCardAside`() }) {
-                        Icon(PhoneIcons.minus, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
-                    }
+                    Text(title, style = PhoneFonts.caption, color = palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = PhoneTheme.space4, end = PhoneTheme.space4, bottom = PhoneTheme.space2).testTag("thread-title"))
                 }
-                Text(title, style = PhoneFonts.caption, color = palette.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = PhoneTheme.space4, end = PhoneTheme.space4, bottom = PhoneTheme.space2).testTag("thread-title"))
+                ThreadScroller(session, messages, working)
+                Column(
+                    Modifier.fillMaxWidth().drawBehind { drawRect(palette.line, size = size.copy(height = 1.dp.toPx())) }
+                        .padding(top = PhoneTheme.space2, bottom = PhoneTheme.space3),
+                    verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+                ) { foot() }
+            },
+        ) { (head, thread, footer), limits ->
+            val loose = limits.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+            val footPlaced = footer.measure(loose)
+            val headPlaced = head.measure(loose)
+            val between = room - headPlaced.height - footPlaced.height
+            // Short of the floor the head yields wholly, never a cut sliver of it, and the thread takes its place.
+            val height = if (between >= floor) between else maxOf(room - footPlaced.height, floor)
+            val threadPlaced = thread.measure(limits.copy(minHeight = height, maxHeight = height))
+            layout(limits.maxWidth, headPlaced.height + height + footPlaced.height) {
+                headPlaced.place(0, 0)
+                threadPlaced.place(0, headPlaced.height)
+                footPlaced.place(0, headPlaced.height + height)
             }
-            ThreadScroller(session, messages, working)
-            Column(
-                Modifier.fillMaxWidth().drawBehind { drawRect(palette.line, size = size.copy(height = 1.dp.toPx())) }
-                    .padding(top = PhoneTheme.space2, bottom = PhoneTheme.space3),
-                verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
-            ) { foot() }
-        },
-    ) { (head, thread, footer), constraints ->
-        val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
-        val footPlaced = footer.measure(loose)
-        val headPlaced = head.measure(loose)
-        val room = (constraints.maxHeight - headPlaced.height - footPlaced.height).coerceAtLeast(0)
-        val threadPlaced = thread.measure(constraints.copy(minHeight = room, maxHeight = room))
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            val footTop = constraints.maxHeight - footPlaced.height
-            footPlaced.place(0, footTop)
-            threadPlaced.place(0, footTop - threadPlaced.height)
-            headPlaced.place(0, footTop - threadPlaced.height - headPlaced.height)
         }
     }
 }
+
+/** The least of the thread the back keeps in view: a few lines, enough to read where the reader is. */
+private val threadFloor = 96.dp
 
 /**
  * The back's thread, keeping the reader's place by [ThreadPlace]: it opens at its foot, follows there, holds where the reader
@@ -279,6 +296,7 @@ private fun ThreadScroller(session: PhoneSession, messages: List<JsonElement>, w
         }
         if (!follows) {
             val counted = unread > 0
+            val words = PhoneCardWords.threadJump(unread).uppercase()
             Box(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = PhoneTheme.space2).heightIn(min = 48.dp)
                     .clip(CircleShape).testTag("thread-jump")
@@ -291,11 +309,13 @@ private fun ThreadScroller(session: PhoneSession, messages: List<JsonElement>, w
                             try { scroll.animateScrollTo(target, tween(PhoneTheme.surfaceMillis, easing = PhoneTheme.surfaceMove)) }
                             catch (_: CancellationException) { ensureActive() }
                         }
-                    },
+                    }
+                    // One control with its words, as the iPhone's button reads: the count is what a reader and the journeys hear.
+                    .clearAndSetSemantics { text = AnnotatedString(words) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    PhoneCardWords.threadJump(unread).uppercase(), style = PhoneFonts.micro,
+                    words, style = PhoneFonts.micro,
                     color = if (counted) palette.accent else palette.secondary,
                     modifier = Modifier.background(palette.surface, CircleShape)
                         .then(if (counted) Modifier.background(palette.accentDim, CircleShape) else Modifier)

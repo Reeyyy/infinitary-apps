@@ -80,7 +80,8 @@ class CardsPlaceJourney : Journey() {
             requireAbsent(By.res("thread-jump"), "The thread left its foot before the exchange")
             CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-reply") }
             tap(By.res("card-reply"))
-            device.executeShellCommand("input text '${words.replace(" ", "%s")}'")
+            // No shell reads this command, so quotes would be typed as words.
+            device.executeShellCommand("input text ${words.replace(" ", "%s")}")
             tap(By.res("card-send").enabled(true))
             if (!CardNodes.waitUntil(WAIT_MS) { inThread(By.text(words)) != null }) fail("The reply is not in view\n${dump()}")
             if (!CardNodes.waitUntil(30_000) { device.findObjects(By.text(answer)).size == 1 }) fail("The answer never came\n${dump()}")
@@ -111,6 +112,10 @@ class CardsPlaceJourney : Journey() {
     private fun label(node: UiObject2): String? = node.text ?: node.contentDescription
 
     private companion object {
-        const val MOST_SWIPES = 8
+        /**
+         * A drag stops where the finger lifts, about one of this thread's lines on the 640 dp tall test phone, where the iPhone's
+         * eight swipes fling on; so the start, fourteen lines up, takes more of them, and none moves once the finger is up.
+         */
+        const val MOST_SWIPES = 24
     }
 }
