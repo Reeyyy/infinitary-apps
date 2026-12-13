@@ -1502,6 +1502,8 @@ class PhoneSession(
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
             PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
             PhoneContract.secretsAsk, PhoneContract.secretsBring,
+            // A card line's notes come as notes for the thread to draw; a phone without this reads them folded into words.
+            PhoneContract.cardAnnotations,
             // A panel that reads the computer's settings is sent to a phone that says it reads them.
             PhoneContract.settingsCurrent,
             PhoneGoogleWords.signInReturn,
