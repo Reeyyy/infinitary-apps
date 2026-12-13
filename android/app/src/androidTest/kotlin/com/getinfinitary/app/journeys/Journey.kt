@@ -164,11 +164,15 @@ abstract class Journey {
     /** The card whose title is on the stage, reached through the pager's chevrons the way a person pages. */
     protected fun showCard(title: String) {
         repeat(MOST_CARDS) {
-            if (runCatching { card()?.text }.getOrNull() == title) return
+            val shown = runCatching { card()?.text }.getOrNull()
+            if (shown == title) return
             val pager = waitFor(By.res("card-pager"), 2_000) ?: return@repeat
-            val chevrons = pager.children.filter { it.isClickable }
-            chevrons.lastOrNull()?.click()
-            device.waitForIdle()
+            val position = runCatching { pager.children.firstNotNullOfOrNull { it.text } }.getOrNull()
+            pager.children.lastOrNull { it.isClickable }?.click() ?: return@repeat
+            // The row pages with an animation that waitForIdle does not wait for, so a title read straight after the press
+            // can still be the card paged from, and the next press would then page past the card asked for.
+            position?.let { waitForGone(By.res("card-pager").hasChild(By.text(it)), PAGE_MS) }
+            shown?.let { waitForGone(By.res("card-title").text(it), PAGE_MS) }
         }
         assertEquals("The card never came to the stage\n${dump()}", title, card()?.text)
     }
@@ -246,6 +250,7 @@ abstract class Journey {
         const val OUT_OF_REACH_MS = 35_000L
         const val LAUNCH_MS = 20_000L
         private const val MOST_CARDS = 12
+        private const val PAGE_MS = 5_000L
         private const val CONTROL_BUDGET_MS = 60_000
         private const val DUMP_LIMIT = 8_000
     }
