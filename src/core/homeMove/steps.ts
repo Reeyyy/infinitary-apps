@@ -67,12 +67,14 @@ export class MoveSteps {
   /** The record's first copy as it crossed: when, and how many bytes in all. */
   private samples: { at: number; bytes: number }[] = [];
   private copyFrom?: number;
+  private readonly secretsStay: boolean;
 
   constructor(
     private readonly now: () => number,
     measured: MeasuredMove,
-    options: { resumed?: boolean } = {},
+    options: { resumed?: boolean; secretsStay?: boolean } = {},
   ) {
+    this.secretsStay = options.secretsStay === true;
     const shares = stepShares(measured);
     this.steps = HOME_MOVE_STEPS.map((id) => ({ id, state: "next", share: shares[id], fill: 0 }));
     this.edit("projects", {
@@ -82,8 +84,11 @@ export class MoveSteps {
     if (measured.recordFiles !== undefined) this.edit("list", { total: measured.recordFiles });
     if (measured.recordBytes !== undefined) this.edit("copy", { ofBytes: measured.recordBytes });
     if (options.resumed) {
-      // A launch that found the move's mark: everything before the start crossed before it quit.
-      this.begin("start");
+      // A launch that found the move's mark: everything before the start
+      // crossed before it quit, at times and counts this launch never saw.
+      for (const step of this.steps) Object.assign(step, { state: "done", fill: 1 });
+      this.at = HOME_MOVE_STEPS.indexOf("start");
+      this.edit("start", { state: "now", fill: 0, startedAt: now() });
       return;
     }
     this.startedAt = now();
@@ -216,12 +221,18 @@ export class MoveSteps {
   /** Bytes a minute over the copy's last two minutes, once it has copied for a minute and while it copies. */
   private rate(): number | undefined {
     if (this.copyFrom === undefined || this.step("copy").state === "done") return undefined;
-    const first = this.samples[0];
     const last = this.samples.at(-1);
-    if (!first || !last || this.now() - this.copyFrom < RATE_AFTER_MS) return undefined;
-    // The rate reads to now, so a copy that stopped crossing, such as one waiting for the destination, slows to nothing.
-    const span = this.now() - first.at;
-    return span > 0 ? ((last.bytes - first.bytes) / span) * 60_000 : undefined;
+    const now = this.now();
+    if (!last || now - this.copyFrom < RATE_AFTER_MS) return undefined;
+    // The window's start reads the bytes of the last sample at or before it:
+    // bytes cross only as orders answer, so a wait for the destination
+    // inside the window counts as nothing crossed rather than as a slow copy.
+    const from = Math.max(this.copyFrom, now - RATE_WINDOW_MS);
+    let bytes = this.samples[0]?.bytes ?? 0;
+    for (const sample of this.samples) if (sample.at <= from) bytes = sample.bytes;
+    // The rate reads to now, so a copy that stopped crossing slows to nothing.
+    const span = now - from;
+    return span > 0 ? ((last.bytes - bytes) / span) * 60_000 : undefined;
   }
 
   snapshot(): HomeMoveSteps {
@@ -231,6 +242,7 @@ export class MoveSteps {
       ...(this.pausedAt !== undefined ? { pausedAt: this.pausedAt } : {}),
       steps: this.steps.map((step) => ({ ...step })),
       ...(rate !== undefined ? { rate: Math.round(rate) } : {}),
+      ...(this.secretsStay ? { secretsStay: true } : {}),
     };
   }
 }

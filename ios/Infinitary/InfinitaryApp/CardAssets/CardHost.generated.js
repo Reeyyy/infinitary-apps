@@ -59089,6 +59089,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${percent}%, ${step}`;
   }
+  function devicesMovePanelBarTextLeft(input2) {
+    const left = input2.left;
+    const percent = input2.percent;
+    const step = input2.step;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${percent}%، ${step}، ${left}`;
+      case "de":
+        return `${percent} %, ${step}, ${left}`;
+      case "es":
+        return `${percent} %, ${step}, ${left}`;
+      case "fr":
+        return `${percent} %, ${step}, ${left}`;
+      case "ja":
+        return `${percent}%、${step}、${left}`;
+      case "ko":
+        return `${percent}%, ${step}, ${left}`;
+      case "pt-BR":
+        return `${percent}%, ${step}, ${left}`;
+      case "ru":
+        return `${percent} %, ${step}, ${left}`;
+      case "vi":
+        return `${percent}%, ${step}, ${left}`;
+      case "zh-Hans":
+        return `${percent}%，${step}，${left}`;
+      case "zh-Hant":
+        return `${percent}%，${step}，${left}`;
+      case "en-XA":
+        return `[${percent}%, ${step}, ${left} ~~]`;
+      case "ar-XB":
+        return `${percent}‮%, ‬${step}‮, ‬${left}`;
+    }
+    return `${percent}%, ${step}, ${left}`;
+  }
   function devicesMovePanelFoot() {
     switch (currentLanguage()) {
       case "ar":
@@ -59341,6 +59375,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Paused ‬${duration2}‮ so far‬`;
     }
     return `Paused ${duration2} so far`;
+  }
+  function devicesMovePanelSecretsStay(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر ختم أسرارك من أجل ${computer}، لذا تبقى على هذا الحاسوب.`;
+      case "de":
+        return `Deine Geheimnisse ließen sich nicht für ${computer} versiegeln und bleiben auf diesem Computer.`;
+      case "es":
+        return `Tus Secretos no se pudieron sellar para ${computer}, así que se quedan en esta computadora.`;
+      case "fr":
+        return `Vos Secrets n’ont pas pu être scellés pour ${computer}, ils restent donc sur cet ordinateur.`;
+      case "ja":
+        return `シークレットを ${computer} 用に封をできなかったため、このコンピューターに残ります。`;
+      case "ko":
+        return `비밀 정보를 ${computer}용으로 봉인하지 못해서 이 컴퓨터에 남아요.`;
+      case "pt-BR":
+        return `Não foi possível selar seus Segredos para ${computer}, então eles ficam neste computador.`;
+      case "ru":
+        return `Ваши Секреты не удалось запечатать для компьютера ${computer}, поэтому они остаются на этом компьютере.`;
+      case "vi":
+        return `Bí mật của bạn không thể niêm phong cho ${computer}, nên sẽ ở lại máy tính này.`;
+      case "zh-Hans":
+        return `你的机密无法为 ${computer} 密封，所以会留在这台电脑上。`;
+      case "zh-Hant":
+        return `你的機密無法為 ${computer} 密封，所以會留在這台電腦上。`;
+      case "en-XA":
+        return `[Ýöûŕ Šéçŕéţš çöûļð ñöţ ƀé šéáļéð ƒöŕ ${computer}, šö ţĥéý šţáý öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your Secrets could not be sealed for ‬${computer}‮, so they stay on this computer.‬`;
+    }
+    return `Your Secrets could not be sealed for ${computer}, so they stay on this computer.`;
   }
   function devicesMovePanelStarted(input2) {
     const time2 = input2.time;
@@ -214795,6 +214861,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveLookStarted,
     devicesMovePanelBarLabel,
     devicesMovePanelBarText,
+    devicesMovePanelBarTextLeft,
     devicesMovePanelFoot,
     devicesMovePanelFootMoved,
     devicesMovePanelFootStopped,
@@ -214803,6 +214870,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMovePanelPausedAt,
     devicesMovePanelPausedFor,
     devicesMovePanelPausedSoFar,
+    devicesMovePanelSecretsStay,
     devicesMovePanelStarted,
     devicesMovePanelStopped,
     devicesMovePanelTitle,
@@ -220931,6 +220999,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveLookStarted": ["computer"],
     "devicesMovePanelBarLabel": ["computer"],
     "devicesMovePanelBarText": ["percent", "step"],
+    "devicesMovePanelBarTextLeft": ["left", "percent", "step"],
     "devicesMovePanelFoot": [],
     "devicesMovePanelFootMoved": [],
     "devicesMovePanelFootStopped": [],
@@ -220939,6 +221008,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMovePanelPausedAt": ["paused", "time"],
     "devicesMovePanelPausedFor": ["duration"],
     "devicesMovePanelPausedSoFar": ["duration"],
+    "devicesMovePanelSecretsStay": ["computer"],
     "devicesMovePanelStarted": ["time"],
     "devicesMovePanelStopped": ["computer"],
     "devicesMovePanelTitle": ["computer"],

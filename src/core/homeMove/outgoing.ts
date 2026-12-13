@@ -773,12 +773,16 @@ export class OutgoingHomeMove {
     // Read without waiting: an await here would let a second click in before `running` is set.
     const size = this.sizes.known();
     const running: Running = {
-      steps: new MoveSteps(this.clock, {
-        projects: this.host.projects().length,
-        ...(size
-          ? { projectBytes: size.projects, recordBytes: size.record, recordFiles: size.files }
-          : {}),
-      }),
+      steps: new MoveSteps(
+        this.clock,
+        {
+          projects: this.host.projects().length,
+          ...(size
+            ? { projectBytes: size.projects, recordBytes: size.record, recordFiles: size.files }
+            : {}),
+        },
+        { secretsStay: secrets === "stay" },
+      ),
       remoteSignal: signal,
       move,
       to: deviceId,
@@ -1644,8 +1648,8 @@ export class OutgoingHomeMove {
 
   /**
    * Waits, once for every order on its way, until the destination is in
-   * reach again or the captain cancels, saying so on the step line with
-   * where the copy stood.
+   * reach again or the captain cancels, saying so in the move's words with
+   * where the copy stood, and marking the step it waits in.
    */
   private untilBack(running: Running): Promise<void> {
     running.away ??= (async () => {

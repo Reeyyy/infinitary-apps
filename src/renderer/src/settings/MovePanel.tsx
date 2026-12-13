@@ -73,7 +73,8 @@ function stepDetail(step: HomeMoveStep, rate: number | undefined): string {
       return step.total ? `${m.devicesMoveStepProjectCount({ count: step.total })}${size}` : "";
     }
     case "list":
-      if (step.state === "done") return m.devicesMoveStepFiles({ count: step.done ?? 0 });
+      if (step.state === "done")
+        return step.done !== undefined ? m.devicesMoveStepFiles({ count: step.done }) : "";
       if (running)
         return step.total
           ? m.devicesMoveStepListed({ done: n(step.done), total: n(step.total) })
@@ -150,7 +151,9 @@ function subLine(
     };
   } else {
     const copy = move.steps.find((step) => step.id === "copy");
-    if (copy && move.rate && copy.ofBytes !== undefined) {
+    // A move a relaunch took up again copied before this launch: no time left to say.
+    if (copy?.state === "done") left = null;
+    else if (copy && move.rate && copy.ofBytes !== undefined) {
       const minutes = Math.max(
         1,
         Math.ceil(Math.max(0, copy.ofBytes - (copy.bytes ?? 0)) / move.rate),
@@ -224,10 +227,15 @@ export function MovePanel({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={shown}
-        aria-valuetext={m.devicesMovePanelBarText({
-          percent: formatNumber(shown),
-          step: stepWords,
-        })}
+        aria-valuetext={
+          left
+            ? m.devicesMovePanelBarTextLeft({
+                percent: formatNumber(shown),
+                step: stepWords,
+                left: left.text,
+              })
+            : m.devicesMovePanelBarText({ percent: formatNumber(shown), step: stepWords })
+        }
       >
         {move.steps.map((step) => {
           const busy = step.id === "start" && (step.state === "now" || step.state === "waiting");

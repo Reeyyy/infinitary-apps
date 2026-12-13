@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "يبدأ نائب القبطان فحصًا على %1$@. ستعرض بطاقته ما يمكن حذفه.";
 "devicesMovePanelBarLabel" = "مدى تقدّم النقل إلى %1$@";
 "devicesMovePanelBarText" = "%1$@%%، %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@%%، %3$@، %1$@";
 "devicesMovePanelFoot" = "يواصل نائب القبطان العمل حتى النسخة الأخيرة. يتوقف النقل مؤقتًا ما دام أيٌّ من الحاسوبين نائمًا.";
 "devicesMovePanelFootMoved" = "تتبعه أجهزتك الأخرى من تلقاء نفسها.";
 "devicesMovePanelFootStopped" = "توقّف نائب القبطان من أجل النسخة الأخيرة، لذا لم يعد ممكنًا إلغاء النقل. يتوقف النقل مؤقتًا ما دام أيٌّ من الحاسوبين نائمًا.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "بدأ %2$@ · متوقف مؤقتًا منذ %1$@";
 "devicesMovePanelPausedFor" = "توقّف مؤقتًا %1$@";
 "devicesMovePanelPausedSoFar" = "متوقف مؤقتًا منذ %1$@";
+"devicesMovePanelSecretsStay" = "تعذّر ختم أسرارك من أجل %1$@، لذا تبقى على هذا الحاسوب.";
 "devicesMovePanelStarted" = "بدأ %1$@";
 "devicesMovePanelStopped" = "توقّف النقل إلى %1$@";
 "devicesMovePanelTitle" = "يجري نقل نائب القبطان إلى %1$@";

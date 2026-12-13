@@ -2059,6 +2059,7 @@
     <string name="devicesMoveLookStarted">Старпом начинает проверку на компьютере %1$s. В его карточке будет список того, что можно удалить.</string>
     <string name="devicesMovePanelBarLabel">Ход переезда на компьютер %1$s</string>
     <string name="devicesMovePanelBarText">%1$s %%, %2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s %%, %3$s, %1$s</string>
     <string name="devicesMovePanelFoot">Старпом продолжает работать до последней копии. Переезд приостанавливается, пока любой из компьютеров спит.</string>
     <string name="devicesMovePanelFootMoved">Ваши другие устройства последуют сами.</string>
     <string name="devicesMovePanelFootStopped">Старпом остановился для последней копии, поэтому переезд уже нельзя отменить. Переезд приостанавливается, пока любой из компьютеров спит.</string>
@@ -2067,6 +2068,7 @@
     <string name="devicesMovePanelPausedAt">Начат в %2$s · пауза с %1$s</string>
     <string name="devicesMovePanelPausedFor">На паузе %1$s</string>
     <string name="devicesMovePanelPausedSoFar">На паузе уже %1$s</string>
+    <string name="devicesMovePanelSecretsStay">Ваши Секреты не удалось запечатать для компьютера %1$s, поэтому они остаются на этом компьютере.</string>
     <string name="devicesMovePanelStarted">Начат в %1$s</string>
     <string name="devicesMovePanelStopped">Переезд на компьютер %1$s остановлен</string>
     <string name="devicesMovePanelTitle">Старпом переезжает на компьютер %1$s</string>

@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "一等航海士が %1$@ で調査を始めています。そのカードに削除できるものが並びます。";
 "devicesMovePanelBarLabel" = "%1$@ への移動の進み具合";
 "devicesMovePanelBarText" = "%1$@%%、%2$@";
+"devicesMovePanelBarTextLeft" = "%2$@%%、%3$@、%1$@";
 "devicesMovePanelFoot" = "一等航海士は最後のコピーまで作業を続けます。どちらかのコンピュータがスリープしている間、移動は一時停止します。";
 "devicesMovePanelFootMoved" = "ほかのデバイスも自動でついていきます。";
 "devicesMovePanelFootStopped" = "一等航海士は最後のコピーのために止まったので、移動はもうキャンセルできません。どちらかのコンピュータがスリープしている間、移動は一時停止します。";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "%2$@ に開始 · %1$@ から一時停止中";
 "devicesMovePanelPausedFor" = "一時停止 %1$@";
 "devicesMovePanelPausedSoFar" = "一時停止して %1$@";
+"devicesMovePanelSecretsStay" = "シークレットを %1$@ 用に封をできなかったため、このコンピューターに残ります。";
 "devicesMovePanelStarted" = "%1$@ に開始";
 "devicesMovePanelStopped" = "%1$@ への移動は止まりました";
 "devicesMovePanelTitle" = "一等航海士を %1$@ へ移動しています";

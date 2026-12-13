@@ -1987,6 +1987,7 @@
     <string name="devicesMoveLookStarted">Votre second commence un examen sur %1$s. Sa carte listera ce qui peut partir.</string>
     <string name="devicesMovePanelBarLabel">Avancement du déplacement vers %1$s</string>
     <string name="devicesMovePanelBarText">%1$s %%, %2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s %%, %3$s, %1$s</string>
     <string name="devicesMovePanelFoot">Votre second continue de travailler jusqu’à la dernière copie. Le déplacement se met en pause tant que l’un des ordinateurs est en veille.</string>
     <string name="devicesMovePanelFootMoved">Vos autres appareils suivent d’eux-mêmes.</string>
     <string name="devicesMovePanelFootStopped">Votre second s’est arrêté pour la dernière copie, le déplacement ne peut donc plus être annulé. Le déplacement se met en pause tant que l’un des ordinateurs est en veille.</string>
@@ -1995,6 +1996,7 @@
     <string name="devicesMovePanelPausedAt">Commencé à %2$s · en pause depuis %1$s</string>
     <string name="devicesMovePanelPausedFor">En pause %1$s</string>
     <string name="devicesMovePanelPausedSoFar">En pause depuis %1$s</string>
+    <string name="devicesMovePanelSecretsStay">Vos Secrets n’ont pas pu être scellés pour %1$s, ils restent donc sur cet ordinateur.</string>
     <string name="devicesMovePanelStarted">Commencé à %1$s</string>
     <string name="devicesMovePanelStopped">Le déplacement vers %1$s s’est arrêté</string>
     <string name="devicesMovePanelTitle">Déplacement de votre second vers %1$s</string>

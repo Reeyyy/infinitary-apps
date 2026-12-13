@@ -339,6 +339,12 @@ export function HomeMoveQuestion({
                   {here(panel.text)}
                 </div>
               )}
+              {/* The Ready list may have said the Secrets go: until the move ends, the panel says they stay. */}
+              {panel.move.secretsStay && running && (
+                <div className="fm-move-panel-say" data-home-move-secrets="">
+                  {m.devicesMovePanelSecretsStay({ computer: label })}
+                </div>
+              )}
               {problemLine}
               {sureLine}
             </>

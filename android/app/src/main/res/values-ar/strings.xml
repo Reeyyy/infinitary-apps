@@ -2203,6 +2203,7 @@
     <string name="devicesMoveLookStarted">يبدأ نائب القبطان فحصًا على %1$s. ستعرض بطاقته ما يمكن حذفه.</string>
     <string name="devicesMovePanelBarLabel">مدى تقدّم النقل إلى %1$s</string>
     <string name="devicesMovePanelBarText">%1$s%%، %2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s%%، %3$s، %1$s</string>
     <string name="devicesMovePanelFoot">يواصل نائب القبطان العمل حتى النسخة الأخيرة. يتوقف النقل مؤقتًا ما دام أيٌّ من الحاسوبين نائمًا.</string>
     <string name="devicesMovePanelFootMoved">تتبعه أجهزتك الأخرى من تلقاء نفسها.</string>
     <string name="devicesMovePanelFootStopped">توقّف نائب القبطان من أجل النسخة الأخيرة، لذا لم يعد ممكنًا إلغاء النقل. يتوقف النقل مؤقتًا ما دام أيٌّ من الحاسوبين نائمًا.</string>
@@ -2211,6 +2212,7 @@
     <string name="devicesMovePanelPausedAt">بدأ %2$s · متوقف مؤقتًا منذ %1$s</string>
     <string name="devicesMovePanelPausedFor">توقّف مؤقتًا %1$s</string>
     <string name="devicesMovePanelPausedSoFar">متوقف مؤقتًا منذ %1$s</string>
+    <string name="devicesMovePanelSecretsStay">تعذّر ختم أسرارك من أجل %1$s، لذا تبقى على هذا الحاسوب.</string>
     <string name="devicesMovePanelStarted">بدأ %1$s</string>
     <string name="devicesMovePanelStopped">توقّف النقل إلى %1$s</string>
     <string name="devicesMovePanelTitle">يجري نقل نائب القبطان إلى %1$s</string>

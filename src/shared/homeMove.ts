@@ -552,6 +552,8 @@ export const homeMoveStepsSchema = z.object({
   steps: z.array(homeMoveStepSchema).max(HOME_MOVE_STEPS.length),
   /** Bytes a minute the record's copy crossed over its last two minutes, once it has copied for a minute. */
   rate: z.number().nonnegative().optional(),
+  /** The Secrets are kept here and do not go along, as the move's first and last words say. */
+  secretsStay: z.literal(true).optional(),
 });
 export type HomeMoveSteps = z.infer<typeof homeMoveStepsSchema>;
 

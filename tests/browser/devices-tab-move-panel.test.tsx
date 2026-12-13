@@ -32,7 +32,9 @@ test("a move shows one panel with one bar, a row per step and the time left, rea
   // Section: a tab opened mid-move reads where the move stands, with no push.
   bridge.answer(
     "inf:home-move:now",
-    push(label, { move: { startedAt: STARTED, steps: copying(), rate: Math.round(1.1 * GB) } }),
+    push(label, {
+      move: { startedAt: STARTED, steps: copying(), rate: Math.round(1.1 * GB), secretsStay: true },
+    }),
   );
   await openSize();
   await openWindow(bridge);
@@ -49,7 +51,11 @@ test("a move shows one panel with one bar, a row per step and the time left, rea
   const bar = panel.querySelector('[role="progressbar"]') as HTMLElement;
   expect(bar.getAttribute("aria-valuenow")).toBe("44");
   expect(bar.getAttribute("aria-valuetext")).toBe(
-    m.devicesMovePanelBarText({ percent: "44", step: m.devicesMoveStepCopy() }),
+    m.devicesMovePanelBarTextLeft({
+      percent: "44",
+      step: m.devicesMoveStepCopy(),
+      left: m.devicesMovePanelLeft({ duration: "1 h 25 min" }),
+    }),
   );
   expect(
     [...bar.querySelectorAll<HTMLElement>("[data-step]")].map((segment) => [
@@ -81,6 +87,10 @@ test("a move shows one panel with one bar, a row per step and the time left, rea
     m.devicesMovePanelLeft({ duration: "1 h 25 min" }),
   );
   expect(panel.querySelector(".fm-move-panel-foot p")?.textContent).toBe(m.devicesMovePanelFoot());
+  // The Secrets that could not be sealed stay here, and the panel says so while the move runs.
+  expect(document.querySelector("[data-home-move-secrets]")?.textContent).toBe(
+    m.devicesMovePanelSecretsStay({ computer: label }),
+  );
 
   // Section: the destination drops out: the copy row waits, and the move's own words say so.
   const away = `${label} is out of reach, so the copy waits for it. It carries on where it stopped once ${label} is back.`;
@@ -100,6 +110,7 @@ test("a move shows one panel with one bar, a row per step and the time left, rea
   expect(panel.querySelector("[data-move-left]")?.textContent).toBe(
     m.devicesMovePanelWaitingFor({ computer: label }),
   );
+  expect(panel.querySelector("[data-move-left]")?.getAttribute("data-tone")).toBe("warn");
   expect(panel.querySelector(".fm-move-panel-pct")?.textContent).toBe("44%");
 
   // Section: Cancel the move from the keyboard.

@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "你的大副正在 %1$@ 上开始查看。它的卡片会列出可以删除的内容。";
 "devicesMovePanelBarLabel" = "搬移到 %1$@ 的进度";
 "devicesMovePanelBarText" = "%1$@%%，%2$@";
+"devicesMovePanelBarTextLeft" = "%2$@%%，%3$@，%1$@";
 "devicesMovePanelFoot" = "你的大副会一直工作到最后一次复制。任一台电脑睡眠时，搬移会暂停。";
 "devicesMovePanelFootMoved" = "你的其他设备会自动跟上。";
 "devicesMovePanelFootStopped" = "你的大副已为最后一次复制停下，所以搬移不能再取消。任一台电脑睡眠时，搬移会暂停。";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "%2$@ 开始 · %1$@ 起暂停";
 "devicesMovePanelPausedFor" = "暂停了 %1$@";
 "devicesMovePanelPausedSoFar" = "已暂停 %1$@";
+"devicesMovePanelSecretsStay" = "你的机密无法为 %1$@ 密封，所以会留在这台电脑上。";
 "devicesMovePanelStarted" = "%1$@ 开始";
 "devicesMovePanelStopped" = "搬移到 %1$@ 已停止";
 "devicesMovePanelTitle" = "正在把你的大副搬移到 %1$@";

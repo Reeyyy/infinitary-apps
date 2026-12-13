@@ -1060,10 +1060,12 @@ Each step's count says what it did: tasks moved of those asked, projects sent of
 The tasks, the list, the last copy and the start take 5% of the bar each, and the projects and the record's copy share the other 80% by the bytes the Ready list measured, each at least 5% (`stepShares`).
 A step fills by its own count: the list stops short of full until it ends, since the walk's count of files only estimates it; the last copy fills its first half as it lists and its second as its bytes and the list cross; the start fills only once the first mate runs there.
 A fill only grows, so the whole move's share never goes down, even when a started task turns up late or a wait says a step again with an older count, and it reaches 100% only once the first mate runs on that computer.
-Under the bar the panel says when the move began and the time left until the first mate pauses, from the bytes the copy crossed over its last two minutes (`RATE_WINDOW_MS`), said once it has copied for a minute (`RATE_AFTER_MS`); from the last copy on it says how long the first mate has paused.
+Under the bar the panel says when the move began and the time left until the first mate pauses, from the bytes the copy crossed over its last two minutes (`RATE_WINDOW_MS`), counting a wait for the destination inside them as nothing crossed, said once it has copied for a minute (`RATE_AFTER_MS`); from the last copy on it says how long the first mate has paused.
 The core keeps the latest push while a move runs, and a Devices tab opened mid-move reads it at once (`inf:home-move:now`), so it shows where the move stands without waiting for the next push.
 The move's own words show on a line inside the panel where a row cannot say them: a wait for the destination, a failure, a cancel or the offer to start the first mate here.
 Failed, cancelled, out of reach, started here and moved keep their words and buttons inside the panel, and a failed or cancelled move shows the Ready list's question and sentences above it again.
+When the Secrets stay on this computer, the panel says so under its rows until the move ends (`secretsStay`), since the Ready list may have said they go.
+A move a relaunch takes up again after the stop (below, "The stop") shows every step before the start done with no count or time, since that launch never saw them, and no time left.
 A home on a version without `home-move-steps` sends no steps, and the window shows its words as one status line as before.
 
 ### What crosses

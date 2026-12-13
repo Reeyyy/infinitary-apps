@@ -1987,6 +1987,7 @@
     <string name="devicesMoveLookStarted">Seu imediato está começando uma verificação em %1$s. O cartão dele vai listar o que pode sair.</string>
     <string name="devicesMovePanelBarLabel">Quanto a mudança para %1$s já avançou</string>
     <string name="devicesMovePanelBarText">%1$s%%, %2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s%%, %3$s, %1$s</string>
     <string name="devicesMovePanelFoot">Seu imediato continua trabalhando até a última cópia. A mudança pausa enquanto qualquer um dos computadores dorme.</string>
     <string name="devicesMovePanelFootMoved">Seus outros dispositivos acompanham sozinhos.</string>
     <string name="devicesMovePanelFootStopped">Seu imediato parou para a última cópia, então a mudança não pode mais ser cancelada. A mudança pausa enquanto qualquer um dos computadores dorme.</string>
@@ -1995,6 +1996,7 @@
     <string name="devicesMovePanelPausedAt">Começou às %2$s · pausado desde %1$s</string>
     <string name="devicesMovePanelPausedFor">Pausado por %1$s</string>
     <string name="devicesMovePanelPausedSoFar">Pausado há %1$s</string>
+    <string name="devicesMovePanelSecretsStay">Não foi possível selar seus Segredos para %1$s, então eles ficam neste computador.</string>
     <string name="devicesMovePanelStarted">Começou às %1$s</string>
     <string name="devicesMovePanelStopped">A mudança para %1$s parou</string>
     <string name="devicesMovePanelTitle">Movendo seu imediato para %1$s</string>

@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "Votre second commence un examen sur %1$@. Sa carte listera ce qui peut partir.";
 "devicesMovePanelBarLabel" = "Avancement du déplacement vers %1$@";
 "devicesMovePanelBarText" = "%1$@ %%, %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@ %%, %3$@, %1$@";
 "devicesMovePanelFoot" = "Votre second continue de travailler jusqu’à la dernière copie. Le déplacement se met en pause tant que l’un des ordinateurs est en veille.";
 "devicesMovePanelFootMoved" = "Vos autres appareils suivent d’eux-mêmes.";
 "devicesMovePanelFootStopped" = "Votre second s’est arrêté pour la dernière copie, le déplacement ne peut donc plus être annulé. Le déplacement se met en pause tant que l’un des ordinateurs est en veille.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "Commencé à %2$@ · en pause depuis %1$@";
 "devicesMovePanelPausedFor" = "En pause %1$@";
 "devicesMovePanelPausedSoFar" = "En pause depuis %1$@";
+"devicesMovePanelSecretsStay" = "Vos Secrets n’ont pas pu être scellés pour %1$@, ils restent donc sur cet ordinateur.";
 "devicesMovePanelStarted" = "Commencé à %1$@";
 "devicesMovePanelStopped" = "Le déplacement vers %1$@ s’est arrêté";
 "devicesMovePanelTitle" = "Déplacement de votre second vers %1$@";

@@ -137,4 +137,61 @@ describe("a first mate move's whole share", () => {
       }
     }
   });
+
+  // Every sequence of these calls up to BOUND long, then moved or not: the
+  // calls the move makes, with a total that grows, a count said again
+  // stale, a wait, the last copy, the start and a failure among them.
+  const BOUND = 5;
+  const ALPHABET: Call[] = [
+    { name: "tasks 1/2", run: (s) => s.tasks(1, 2) },
+    { name: "tasks 1/3", run: (s) => s.tasks(1, 3) },
+    { name: "tasks 3/3", run: (s) => s.tasks(3, 3) },
+    { name: "project 1/2", run: (s) => s.projects(1, 2) },
+    { name: "list 400", run: (s) => s.listed(400, false) },
+    { name: "copy 4 GB", run: (s) => s.copied(4 * GB, 10 * GB, false) },
+    { name: "copy 2 GB", run: (s) => s.copied(2 * GB, 10 * GB, false) },
+    { name: "wait", run: (s) => s.waiting(true) },
+    { name: "back", run: (s) => s.waiting(false) },
+    { name: "last list 300", run: (s) => s.listed(300, true) },
+    { name: "last copy", run: (s) => s.copied(GB / 2, GB, true) },
+    { name: "start", run: (s) => s.begin("start") },
+    { name: "failed", run: (s) => s.failed() },
+  ];
+  const MEASURED: MeasuredMove = {
+    projects: 2,
+    projectBytes: 3 * GB,
+    recordBytes: 10 * GB,
+    recordFiles: 1000,
+  };
+
+  it(`never goes down and reaches the whole only once moved, for every sequence of ${ALPHABET.length} calls up to ${BOUND} long`, () => {
+    let sequences = 0;
+    const check = (sequence: Call[], moves: boolean) => {
+      let clock = 0;
+      const steps = new MoveSteps(() => (clock += 1_000), MEASURED);
+      let share = moveShare(steps.snapshot().steps);
+      const calls = moves
+        ? [...sequence, { name: "moved", run: (s: MoveSteps) => s.moved() }]
+        : sequence;
+      for (const [at, call] of calls.entries()) {
+        call.run(steps);
+        const now = moveShare(steps.snapshot().steps);
+        if (now < share || (call.name === "moved" ? now !== 1 : now >= 1))
+          throw new Error(
+            `${calls.map((each) => each.name).join(", ")}: the share read ${share} then ${now} at call ${at}`,
+          );
+        share = now;
+      }
+      sequences += 1;
+    };
+    const walk = (sequence: Call[]) => {
+      check(sequence, false);
+      check(sequence, true);
+      if (sequence.length === BOUND) return;
+      for (const call of ALPHABET) walk([...sequence, call]);
+    };
+    walk([]);
+    // Every sequence of 0 to 5 calls, each with and without moved after it.
+    expect(sequences).toBe(2 * ((ALPHABET.length ** (BOUND + 1) - 1) / (ALPHABET.length - 1)));
+  });
 });

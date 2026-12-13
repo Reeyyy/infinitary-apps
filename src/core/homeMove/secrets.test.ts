@@ -487,6 +487,8 @@ describe("Secrets crossing in a move", () => {
         stage: "moved",
         text: HOME_MOVE_WORDS.movedSecretsStayed("Mac mini"),
       });
+      // The move panel says so on every push, not only beside the first and last words.
+      for (const push of progress) expect(push.move?.secretsStay).toBe(true);
       expect(oldSecrets.confirmation.reasons).toEqual([]);
       expect(sealedFor(old.userData, "mini")).toBe(false);
     }

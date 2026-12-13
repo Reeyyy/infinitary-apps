@@ -1843,6 +1843,7 @@
     <string name="devicesMoveLookStarted">你的大副正在 %1$s 上開始查看。它的卡片會列出可以刪除的內容。</string>
     <string name="devicesMovePanelBarLabel">搬移到 %1$s 的進度</string>
     <string name="devicesMovePanelBarText">%1$s%%，%2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s%%，%3$s，%1$s</string>
     <string name="devicesMovePanelFoot">你的大副會一直工作到最後一次複製。任一台電腦睡眠時，搬移會暫停。</string>
     <string name="devicesMovePanelFootMoved">你的其他裝置會自動跟上。</string>
     <string name="devicesMovePanelFootStopped">你的大副已為最後一次複製停下，所以搬移不能再取消。任一台電腦睡眠時，搬移會暫停。</string>
@@ -1851,6 +1852,7 @@
     <string name="devicesMovePanelPausedAt">%2$s 開始 · %1$s 起暫停</string>
     <string name="devicesMovePanelPausedFor">暫停了 %1$s</string>
     <string name="devicesMovePanelPausedSoFar">已暫停 %1$s</string>
+    <string name="devicesMovePanelSecretsStay">你的機密無法為 %1$s 密封，所以會留在這台電腦上。</string>
     <string name="devicesMovePanelStarted">%1$s 開始</string>
     <string name="devicesMovePanelStopped">搬移到 %1$s 已停止</string>
     <string name="devicesMovePanelTitle">正在把你的大副搬移到 %1$s</string>

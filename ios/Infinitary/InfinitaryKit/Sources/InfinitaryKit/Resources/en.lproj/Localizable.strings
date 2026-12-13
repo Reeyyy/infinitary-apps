@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "Your first mate is starting a look on %1$@. Its card will list what can go.";
 "devicesMovePanelBarLabel" = "How far the move to %1$@ has gone";
 "devicesMovePanelBarText" = "%1$@%%, %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@%%, %3$@, %1$@";
 "devicesMovePanelFoot" = "Your first mate keeps working until the last copy. The move pauses while either computer sleeps.";
 "devicesMovePanelFootMoved" = "Your other devices follow on their own.";
 "devicesMovePanelFootStopped" = "Your first mate stopped for the last copy, so the move can no longer be cancelled. The move pauses while either computer sleeps.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "Started %2$@ · paused at %1$@";
 "devicesMovePanelPausedFor" = "Paused %1$@";
 "devicesMovePanelPausedSoFar" = "Paused %1$@ so far";
+"devicesMovePanelSecretsStay" = "Your Secrets could not be sealed for %1$@, so they stay on this computer.";
 "devicesMovePanelStarted" = "Started %1$@";
 "devicesMovePanelStopped" = "The move to %1$@ stopped";
 "devicesMovePanelTitle" = "Moving your first mate to %1$@";

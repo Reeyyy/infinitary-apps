@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$@. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.";
 "devicesMovePanelBarLabel" = "Tiến độ chuyển sang %1$@";
 "devicesMovePanelBarText" = "%1$@%%, %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@%%, %3$@, %1$@";
 "devicesMovePanelFoot" = "Thuyền phó vẫn làm việc cho đến bản sao cuối. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.";
 "devicesMovePanelFootMoved" = "Các thiết bị khác của bạn tự đi theo.";
 "devicesMovePanelFootStopped" = "Thuyền phó đã dừng để làm bản sao cuối, nên không thể hủy việc chuyển nữa. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "Bắt đầu lúc %2$@ · tạm dừng từ %1$@";
 "devicesMovePanelPausedFor" = "Tạm dừng %1$@";
 "devicesMovePanelPausedSoFar" = "Đã tạm dừng %1$@";
+"devicesMovePanelSecretsStay" = "Bí mật của bạn không thể niêm phong cho %1$@, nên sẽ ở lại máy tính này.";
 "devicesMovePanelStarted" = "Bắt đầu lúc %1$@";
 "devicesMovePanelStopped" = "Việc chuyển sang %1$@ đã dừng";
 "devicesMovePanelTitle" = "Đang chuyển thuyền phó sang %1$@";

@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "일등항해사가 %1$@에서 살펴보기를 시작하고 있어요. 그 카드에 지울 수 있는 항목이 나와요.";
 "devicesMovePanelBarLabel" = "%1$@(으)로 옮기기 진행 정도";
 "devicesMovePanelBarText" = "%1$@%%, %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@%%, %3$@, %1$@";
 "devicesMovePanelFoot" = "일등항해사는 마지막 복사까지 계속 일해요. 두 컴퓨터 중 하나가 잠자기 상태인 동안 옮기기는 멈춰요.";
 "devicesMovePanelFootMoved" = "다른 기기들도 알아서 따라와요.";
 "devicesMovePanelFootStopped" = "일등항해사가 마지막 복사를 위해 멈춰서 이제 옮기기를 취소할 수 없어요. 두 컴퓨터 중 하나가 잠자기 상태인 동안 옮기기는 멈춰요.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "%2$@에 시작 · %1$@부터 멈춤";
 "devicesMovePanelPausedFor" = "%1$@ 멈춤";
 "devicesMovePanelPausedSoFar" = "지금까지 %1$@ 멈춤";
+"devicesMovePanelSecretsStay" = "비밀 정보를 %1$@용으로 봉인하지 못해서 이 컴퓨터에 남아요.";
 "devicesMovePanelStarted" = "%1$@에 시작";
 "devicesMovePanelStopped" = "%1$@(으)로 옮기기가 멈췄어요";
 "devicesMovePanelTitle" = "일등항해사를 %1$@(으)로 옮기는 중";

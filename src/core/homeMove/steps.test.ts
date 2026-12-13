@@ -56,8 +56,46 @@ describe("a move's steps", () => {
     steps.copied(2 * GB, 10 * GB, false);
     clock = 5 * 60_000;
     steps.copied(3 * GB, 10 * GB, false);
-    // The window keeps the sample at 1 minute: 2 GB over the 4 minutes since.
-    expect(steps.snapshot().rate).toBe(GB / 2);
+    // The window starts at 3 minutes, where the last sample read 1 GB: 2 GB over 2 minutes.
+    expect(steps.snapshot().rate).toBe(GB);
+  });
+
+  it("counts a wait for the destination inside the window as nothing crossed, not as a slow copy", () => {
+    let clock = 0;
+    const steps = new MoveSteps(() => clock, { projects: 0, recordBytes: 100 * GB });
+    for (let minute = 0; minute <= 3; minute += 1) {
+      clock = minute * 60_000;
+      steps.copied(minute * GB, 100 * GB, false);
+    }
+    steps.waiting(true);
+    // Ten minutes away, then back for 30 seconds that cross 0.5 GB.
+    clock = 13 * 60_000;
+    steps.waiting(false);
+    clock = 13.5 * 60_000;
+    steps.copied(3.5 * GB, 100 * GB, false);
+    // The last two minutes crossed 0.5 GB.
+    expect(steps.snapshot().rate).toBe(GB / 4);
+  });
+
+  it("knows nothing of the steps a relaunched move did before it quit: done, with no count or time", () => {
+    const steps = new MoveSteps(() => 7_000, { projects: 0 }, { resumed: true });
+    const snapshot = steps.snapshot();
+    expect(snapshot.startedAt).toBeUndefined();
+    expect(snapshot.steps.slice(0, 5).map((step) => [step.state, step.endedAt, step.done])).toEqual(
+      Array(5).fill(["done", undefined, undefined]),
+    );
+    expect(snapshot.steps[5]).toMatchObject({
+      id: "start",
+      state: "now",
+      startedAt: 7_000,
+      fill: 0,
+    });
+  });
+
+  it("carries that the Secrets stay here on every snapshot", () => {
+    const steps = new MoveSteps(() => 0, { projects: 0 }, { secretsStay: true });
+    expect(steps.snapshot().secretsStay).toBe(true);
+    expect(new MoveSteps(() => 0, { projects: 0 }).snapshot().secretsStay).toBeUndefined();
   });
 
   it("holds the bar where it was when a wait says the copy again with an older count", () => {

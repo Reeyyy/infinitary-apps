@@ -1915,6 +1915,7 @@
     <string name="devicesMoveLookStarted">Your first mate is starting a look on %1$s. Its card will list what can go.</string>
     <string name="devicesMovePanelBarLabel">How far the move to %1$s has gone</string>
     <string name="devicesMovePanelBarText">%1$s%%, %2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s%%, %3$s, %1$s</string>
     <string name="devicesMovePanelFoot">Your first mate keeps working until the last copy. The move pauses while either computer sleeps.</string>
     <string name="devicesMovePanelFootMoved">Your other devices follow on their own.</string>
     <string name="devicesMovePanelFootStopped">Your first mate stopped for the last copy, so the move can no longer be cancelled. The move pauses while either computer sleeps.</string>
@@ -1923,6 +1924,7 @@
     <string name="devicesMovePanelPausedAt">Started %2$s · paused at %1$s</string>
     <string name="devicesMovePanelPausedFor">Paused %1$s</string>
     <string name="devicesMovePanelPausedSoFar">Paused %1$s so far</string>
+    <string name="devicesMovePanelSecretsStay">Your Secrets could not be sealed for %1$s, so they stay on this computer.</string>
     <string name="devicesMovePanelStarted">Started %1$s</string>
     <string name="devicesMovePanelStopped">The move to %1$s stopped</string>
     <string name="devicesMovePanelTitle">Moving your first mate to %1$s</string>

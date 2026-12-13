@@ -371,13 +371,13 @@ The panel is a `--bg-2` box with a `--line-2` border and `--radius-m` corners.
 Its head reads "Moving your first mate to Mac mini" in `--fg-1` with the whole move's percentage in mono at its right.
 Under it one bar 6px tall of six segments 2px apart, one per step, each as wide as its share: "Move started tasks", "Pack and send projects", "List the record's files", "Copy the record", "Last copy" and "Start on Mac mini".
 A segment fills in `--accent`, in `--warn` while its step waits or after it failed, and every segment turns `--ok` once moved; the start's segment fills with a moving stripe while it runs, held still under reduced motion, since it counts nothing until the first mate runs there.
-The bar is a `role="progressbar"` whose value text names the percentage and the step running now.
+The bar is a `role="progressbar"` whose value text names the percentage, the step running now and the time-left words under it.
 Under the bar a `--text-sm` line: "Started 2:14 PM" in `--fg-3` at its left, and at its right in `--fg-2` "About 3 h 10 min until your first mate pauses", from the copy's last two minutes, or "Time left shows after a minute of copying" before that; while it waits, "Waiting for Mac mini" in `--warn`; from the last copy on, "Started 2:14 PM · paused at 5:31 PM" beside "Paused 4 min so far".
 Then one row per step, in order: its plan mark (done, current, next, and current in `--warn` while waiting), its name, its count in mono `--fg-2` and its time in mono at the right, the finish time once done or the time so far while it runs.
 A step not started shows what the Ready list measured: "3 projects · 2.3 GB", "about 1,204,311 files", "154.6 GB", and the last copy "your first mate pauses from here".
 A running step shows its count: "2 of 3 moved", "2 of 3 sent", "980,442 of about 1,204,311 files", "61.2 GB of 154.6 GB · 1.1 GB a minute", and the start "putting your first mate in place there".
 No row stands for a step already done, and the percentage never goes down.
-The foot says what happens next in `--fg-2`, "Your first mate keeps working until the last copy.
+The foot says what happens next in `--fg-3`, "Your first mate keeps working until the last copy.
 The move pauses while either computer sleeps.", beside a ghost "Cancel the move" until the first mate stops for the last copy; after it, "Your first mate stopped for the last copy, so the move can no longer be cancelled." with the same second sentence.
 A Devices tab opened mid-move shows the panel as it stands at once.
 When Mac mini goes out of reach before the first mate stopped, the move waits rather than failing: the step it waits in turns `--warn` and a `role="status"` line in the panel, in `--warn`, says "Mac mini is out of reach, so the copy waits for it.
@@ -387,8 +387,7 @@ When Mac mini is out of reach for three minutes after the first mate stopped for
 It never starts anything by itself: it turns the actions into a confirmation in `--warn`, "If Mac mini comes back, it may run your first mate too.
 Your devices stay with this computer and refuse Mac mini.", over a primary "Start it here", and a ghost "Keep waiting" that is focused, so Enter never starts it.
 Start it here starts the first mate on this computer again with its record as it was, and the panel's line says so.
-When the Secrets are kept here and do not go along, the first and last lines say so ("Moving your first mate to Mac mini.
-Your Secrets could not be sealed for Mac mini, so they stay on this computer."); when they went, the last line says they went along, sealed so only Mac mini can open them.
+When the Secrets are kept here and do not go along, the panel says so on a `--fg-2` line under the rows until the move ends ("Your Secrets could not be sealed for Mac mini, so they stay on this computer."), and the moved end's words say they stayed; when they went, the last line says they went along, sealed so only Mac mini can open them.
 On the new home, values its keychain was locked or busy to take wait under one card, "Your Secrets wait for this computer's keychain", whose Try again takes them once it is unlocked.
 Nothing moves the first mate by itself; only this click does.
 Once it runs there, Mac mini has every switch on, and this computer keeps taking work with Can control and Can run on, unless the captain turned one off to start the move.

@@ -1915,6 +1915,7 @@
     <string name="devicesMoveLookStarted">Dein erster Offizier beginnt eine Durchsicht auf %1$s. Seine Karte listet, was weg kann.</string>
     <string name="devicesMovePanelBarLabel">Wie weit der Umzug auf %1$s ist</string>
     <string name="devicesMovePanelBarText">%1$s %%, %2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s %%, %3$s, %1$s</string>
     <string name="devicesMovePanelFoot">Dein erster Offizier arbeitet bis zur letzten Kopie weiter. Der Umzug pausiert, solange einer der Computer schläft.</string>
     <string name="devicesMovePanelFootMoved">Deine anderen Geräte folgen von selbst.</string>
     <string name="devicesMovePanelFootStopped">Dein erster Offizier hat für die letzte Kopie angehalten, daher lässt sich der Umzug nicht mehr abbrechen. Der Umzug pausiert, solange einer der Computer schläft.</string>
@@ -1923,6 +1924,7 @@
     <string name="devicesMovePanelPausedAt">Gestartet %2$s · pausiert seit %1$s</string>
     <string name="devicesMovePanelPausedFor">%1$s pausiert</string>
     <string name="devicesMovePanelPausedSoFar">Bisher %1$s pausiert</string>
+    <string name="devicesMovePanelSecretsStay">Deine Geheimnisse ließen sich nicht für %1$s versiegeln und bleiben auf diesem Computer.</string>
     <string name="devicesMovePanelStarted">Gestartet %1$s</string>
     <string name="devicesMovePanelStopped">Der Umzug auf %1$s wurde beendet</string>
     <string name="devicesMovePanelTitle">Dein erster Offizier zieht auf %1$s um</string>

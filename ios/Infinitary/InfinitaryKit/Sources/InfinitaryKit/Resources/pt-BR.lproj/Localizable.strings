@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "Seu imediato está começando uma verificação em %1$@. O cartão dele vai listar o que pode sair.";
 "devicesMovePanelBarLabel" = "Quanto a mudança para %1$@ já avançou";
 "devicesMovePanelBarText" = "%1$@%%, %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@%%, %3$@, %1$@";
 "devicesMovePanelFoot" = "Seu imediato continua trabalhando até a última cópia. A mudança pausa enquanto qualquer um dos computadores dorme.";
 "devicesMovePanelFootMoved" = "Seus outros dispositivos acompanham sozinhos.";
 "devicesMovePanelFootStopped" = "Seu imediato parou para a última cópia, então a mudança não pode mais ser cancelada. A mudança pausa enquanto qualquer um dos computadores dorme.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "Começou às %2$@ · pausado desde %1$@";
 "devicesMovePanelPausedFor" = "Pausado por %1$@";
 "devicesMovePanelPausedSoFar" = "Pausado há %1$@";
+"devicesMovePanelSecretsStay" = "Não foi possível selar seus Segredos para %1$@, então eles ficam neste computador.";
 "devicesMovePanelStarted" = "Começou às %1$@";
 "devicesMovePanelStopped" = "A mudança para %1$@ parou";
 "devicesMovePanelTitle" = "Movendo seu imediato para %1$@";

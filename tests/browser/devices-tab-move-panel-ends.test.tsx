@@ -5,7 +5,7 @@ import { userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { ADDRESSES, AIR, button, gone, openDevices, selectDevice, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
-import { copying, MINI, movePush as push, STARTED } from "./movePanel";
+import { copying, MINI, movePush as push, rowOf, STARTED } from "./movePanel";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -60,6 +60,30 @@ test("a move that ends keeps its words and buttons inside the panel", async () =
   await userEvent.keyboard("{Enter}");
   await gone("[data-home-move-sure]");
   expect(bridge.requests("inf:home-move:start-here")).toHaveLength(0);
+
+  // Section: a move the old home picks up again after it relaunched knows
+  // only that it reached the start: every earlier step reads done with no
+  // count or time it never saw, and no time left is guessed.
+  const resumed = copying().map((step) =>
+    step.id === "start"
+      ? { id: step.id, state: "now" as const, share: step.share, fill: 0 }
+      : { id: step.id, state: "done" as const, share: step.share, fill: 1 },
+  );
+  const starting = `Starting your first mate on ${label}.`;
+  bridge.push(
+    "inf:home-move:progress",
+    push(label, { stage: "arriving", text: starting, move: { steps: resumed } }),
+  );
+  await expect.poll(() => rowOf(offer, "start").dataset.state).toBe("now");
+  expect(offer.querySelector('[role="status"]')).toBeNull();
+  for (const id of ["tasks", "projects", "list", "copy", "last"]) {
+    expect(rowOf(offer, id).dataset.state).toBe("done");
+    expect(rowOf(offer, id).querySelector(".fm-move-panel-step-time")?.textContent).toBe("");
+  }
+  expect(rowOf(offer, "list").querySelector(".fm-move-panel-step-detail")?.textContent).toBe("");
+  expect(rowOf(offer, "tasks").querySelector(".fm-move-panel-step-detail")?.textContent).toBe("");
+  expect(offer.querySelector("[data-move-left]")).toBeNull();
+  expect(offer.querySelector(".fm-move-panel-sub")?.textContent).toBe("");
 
   // Section: a cancel heads the panel as stopped and says the move's own words.
   const cancelled = `The move to ${label} was cancelled. Your first mate stays here.`;

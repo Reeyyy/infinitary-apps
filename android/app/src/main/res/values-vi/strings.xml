@@ -1843,6 +1843,7 @@
     <string name="devicesMoveLookStarted">Thuyền phó của bạn đang bắt đầu kiểm tra trên %1$s. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.</string>
     <string name="devicesMovePanelBarLabel">Tiến độ chuyển sang %1$s</string>
     <string name="devicesMovePanelBarText">%1$s%%, %2$s</string>
+    <string name="devicesMovePanelBarTextLeft">%2$s%%, %3$s, %1$s</string>
     <string name="devicesMovePanelFoot">Thuyền phó vẫn làm việc cho đến bản sao cuối. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.</string>
     <string name="devicesMovePanelFootMoved">Các thiết bị khác của bạn tự đi theo.</string>
     <string name="devicesMovePanelFootStopped">Thuyền phó đã dừng để làm bản sao cuối, nên không thể hủy việc chuyển nữa. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.</string>
@@ -1851,6 +1852,7 @@
     <string name="devicesMovePanelPausedAt">Bắt đầu lúc %2$s · tạm dừng từ %1$s</string>
     <string name="devicesMovePanelPausedFor">Tạm dừng %1$s</string>
     <string name="devicesMovePanelPausedSoFar">Đã tạm dừng %1$s</string>
+    <string name="devicesMovePanelSecretsStay">Bí mật của bạn không thể niêm phong cho %1$s, nên sẽ ở lại máy tính này.</string>
     <string name="devicesMovePanelStarted">Bắt đầu lúc %1$s</string>
     <string name="devicesMovePanelStopped">Việc chuyển sang %1$s đã dừng</string>
     <string name="devicesMovePanelTitle">Đang chuyển thuyền phó sang %1$s</string>

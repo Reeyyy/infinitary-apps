@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "Dein erster Offizier beginnt eine Durchsicht auf %1$@. Seine Karte listet, was weg kann.";
 "devicesMovePanelBarLabel" = "Wie weit der Umzug auf %1$@ ist";
 "devicesMovePanelBarText" = "%1$@ %%, %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@ %%, %3$@, %1$@";
 "devicesMovePanelFoot" = "Dein erster Offizier arbeitet bis zur letzten Kopie weiter. Der Umzug pausiert, solange einer der Computer schläft.";
 "devicesMovePanelFootMoved" = "Deine anderen Geräte folgen von selbst.";
 "devicesMovePanelFootStopped" = "Dein erster Offizier hat für die letzte Kopie angehalten, daher lässt sich der Umzug nicht mehr abbrechen. Der Umzug pausiert, solange einer der Computer schläft.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "Gestartet %2$@ · pausiert seit %1$@";
 "devicesMovePanelPausedFor" = "%1$@ pausiert";
 "devicesMovePanelPausedSoFar" = "Bisher %1$@ pausiert";
+"devicesMovePanelSecretsStay" = "Deine Geheimnisse ließen sich nicht für %1$@ versiegeln und bleiben auf diesem Computer.";
 "devicesMovePanelStarted" = "Gestartet %1$@";
 "devicesMovePanelStopped" = "Der Umzug auf %1$@ wurde beendet";
 "devicesMovePanelTitle" = "Dein erster Offizier zieht auf %1$@ um";

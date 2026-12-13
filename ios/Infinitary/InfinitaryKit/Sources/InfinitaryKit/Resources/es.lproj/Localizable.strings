@@ -1625,6 +1625,7 @@
 "devicesMoveLookStarted" = "Tu primer oficial está empezando una revisión en %1$@. Su tarjeta listará lo que se puede quitar.";
 "devicesMovePanelBarLabel" = "Cuánto ha avanzado la mudanza a %1$@";
 "devicesMovePanelBarText" = "%1$@ %%, %2$@";
+"devicesMovePanelBarTextLeft" = "%2$@ %%, %3$@, %1$@";
 "devicesMovePanelFoot" = "Tu primer oficial sigue trabajando hasta la última copia. La mudanza se pausa mientras cualquiera de los dos equipos duerme.";
 "devicesMovePanelFootMoved" = "Tus otros dispositivos lo siguen por sí solos.";
 "devicesMovePanelFootStopped" = "Tu primer oficial se detuvo para la última copia, así que la mudanza ya no se puede cancelar. La mudanza se pausa mientras cualquiera de los dos equipos duerme.";
@@ -1633,6 +1634,7 @@
 "devicesMovePanelPausedAt" = "Empezó a las %2$@ · en pausa desde las %1$@";
 "devicesMovePanelPausedFor" = "En pausa %1$@";
 "devicesMovePanelPausedSoFar" = "En pausa %1$@ hasta ahora";
+"devicesMovePanelSecretsStay" = "Tus Secretos no se pudieron sellar para %1$@, así que se quedan en esta computadora.";
 "devicesMovePanelStarted" = "Empezó a las %1$@";
 "devicesMovePanelStopped" = "La mudanza a %1$@ se detuvo";
 "devicesMovePanelTitle" = "Moviendo tu primer oficial a %1$@";
