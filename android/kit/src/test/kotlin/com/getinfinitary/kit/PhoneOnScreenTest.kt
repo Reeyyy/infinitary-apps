@@ -41,12 +41,16 @@ class PhoneOnScreenTest {
 
         val open: Boolean get() = computers.isNotEmpty() && computers.last().cancelled == null
 
-        /** Lets the computer greet and answer each connection the phone opened since, so the phone is in reach on it. */
+        /**
+         * Lets the computer greet and answer each connection the phone opened since, so the phone is in reach on it, then
+         * answer the reads the reach itself makes, such as the message area's rounds, as a computer in reach does.
+         */
         fun greet() {
             test.runCurrent()
             while (greeted < computers.size) {
                 val computer = computers[greeted++]
                 computer.welcome(0, "reload"); test.runCurrent()
+                computer.answer(); test.runCurrent()
                 computer.answer(); test.runCurrent()
             }
         }
