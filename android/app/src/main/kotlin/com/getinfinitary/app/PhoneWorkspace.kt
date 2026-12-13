@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -169,10 +170,12 @@ fun PhoneWorkspace(
     // Whether the window is wide, as the layout below last measured it: on a compact phone a record stays set while
     // Home is shown, and Back or Escape there must not close a record nobody can see.
     var wideWindow by remember { mutableStateOf(false) }
-    // Compose hands key events only to a focused node and its ancestors: when the focused field leaves with its tab or
-    // record, the workspace itself takes focus so its shortcuts keep working. An open record takes focus itself, inside
-    // the workspace, so its own keys (Ctrl+C, Escape) and the workspace's both reach it.
+    // Compose hands key events only to a focused node and its ancestors, and focuses nothing once the focused node
+    // leaves: when the focused field leaves with its tab or record, or any focused control leaves, such as the Tasks
+    // search's field on Close search or Escape, the workspace itself takes focus so its shortcuts keep working. An open
+    // record takes focus itself, inside the workspace, so its own keys (Ctrl+C, Escape) and the workspace's both reach it.
     val keys = remember { FocusRequester() }
+    var holdsFocus by remember { mutableStateOf(false) }
     // Filter opened from the keys starts on its checked row, for the arrows to move from; opened by a tap it does not.
     var filterFromKeys by remember { mutableStateOf(false) }
     fun openFilter(fromKeys: Boolean) { filterFromKeys = fromKeys; sheet = PhoneSheet.Filter }
@@ -279,7 +282,7 @@ fun PhoneWorkspace(
                 event.key == Key.Back && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
                 else -> false
             }
-        }.focusRequester(keys).focusable(),
+        }.onFocusChanged { holdsFocus = it.hasFocus }.focusRequester(keys).focusable(),
     ) {
         val wide = PhoneLayout.wide(maxWidth.value.toInt(), maxHeight.value.toInt())
         val shown = if (wide) PhoneTab.Home else tab
@@ -296,6 +299,7 @@ fun PhoneWorkspace(
         else Box(Modifier.fillMaxSize().background(palette.background))
         PanelsOutOfSight(panels)
         LaunchedEffect(tab, record, recordShown) { if (!recordShown) runCatching { keys.requestFocus() } }
+        LaunchedEffect(holdsFocus, recordShown) { if (!holdsFocus && !recordShown) runCatching { keys.requestFocus() } }
 
         @Composable
         fun side(which: PhoneTab, modifier: Modifier) {

@@ -295,6 +295,7 @@ The `take-over` part (`TakeOverJourney`) starts a standby with `tests/helpers/ph
 | Escape | Close the record or the sheet on top |
 
 The Meta key works in place of Ctrl, except for Stop, and every control is reached with Tab and pressed with Enter or Space.
+The shortcuts keep working after the control holding the focus goes away, such as the Tasks search after Close search or Escape: Compose then focuses nothing, so the workspace takes the focus back (`PhoneWorkspace.kt`), while an open record keeps its own.
 
 ### The crew scene
 

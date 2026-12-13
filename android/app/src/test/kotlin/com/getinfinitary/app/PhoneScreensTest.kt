@@ -329,6 +329,38 @@ class PhoneScreensTest {
         picture("tasks-search")
     }
 
+    /**
+     * INF-11893: Ctrl+Shift+F opens the search again after Close search or Escape closed it, as Find a task does on the
+     * iPhone and the Mac (docs/android.md, "Keyboard"). The search's field held the focus, and once it left Compose
+     * handed the keys to no one.
+     */
+    @Test fun findATaskOpensTheSearchAgainAfterItClosed() {
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to reading("several projects")["board"]!!)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        val window = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView
+        // The keys go in where the system delivers them, at the window's root, so they pass through Compose's focus.
+        fun press(code: Int, meta: Int = 0) {
+            compose.runOnUiThread {
+                for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+                    window.dispatchKeyEvent(android.view.KeyEvent(0, 0, action, code, 0, meta))
+            }
+            compose.waitForIdle()
+        }
+        val ctrlShift = android.view.KeyEvent.META_CTRL_ON or android.view.KeyEvent.META_CTRL_LEFT_ON or
+            android.view.KeyEvent.META_SHIFT_ON or android.view.KeyEvent.META_SHIFT_LEFT_ON
+        compose.onNodeWithTag("tasks-search-open").performClick()
+        compose.onNodeWithTag("tasks-search").assertIsFocused()
+        compose.onNodeWithTag("tasks-search-close").performClick()
+        compose.onNodeWithTag("tasks-search").assertDoesNotExist()
+        press(android.view.KeyEvent.KEYCODE_F, ctrlShift)
+        picture("tasks-search-find-after-close")
+        compose.onNodeWithTag("tasks-search").assertIsFocused()
+        press(android.view.KeyEvent.KEYCODE_ESCAPE)
+        compose.onNodeWithTag("tasks-search").assertDoesNotExist()
+        press(android.view.KeyEvent.KEYCODE_F, ctrlShift)
+        compose.onNodeWithTag("tasks-search").assertIsFocused()
+    }
+
     @Test fun pressingARowWithNoCardOpensItsRecord() {
         val several = reading("several projects")
         val board = several["board"]!!
