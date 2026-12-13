@@ -214,17 +214,28 @@ abstract class SecretsJourney : Journey() {
         }
     }
 
-    /** The node of the card page the stage shows, through the accessibility service, where a scroll action can reach it. */
+    /**
+     * The scroller of the card page the stage shows, `card-scroll` under the card's bar, through the accessibility service,
+     * where a scroll action can reach it.
+     */
     private fun stagePage(): AccessibilityNodeInfo? {
         // UiDevice's own flags: asking for the automation with others connects it again, and UiDevice then reads one window.
         val root = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags).rootInActiveWindow ?: return null
-        val pages = ArrayDeque(listOf(root))
         val bounds = Rect()
-        while (pages.isNotEmpty()) {
-            val node = pages.removeFirst()
+        val page = first(root) { node ->
             node.getBoundsInScreen(bounds)
-            if (node.viewIdResourceName?.startsWith("card-card-") == true && bounds.width() > device.displayWidth / 2) return node
-            for (index in 0 until node.childCount) node.getChild(index)?.let(pages::addLast)
+            node.viewIdResourceName?.startsWith("card-card-") == true && bounds.width() > device.displayWidth / 2
+        } ?: return null
+        return first(page) { it.viewIdResourceName == "card-scroll" } ?: page
+    }
+
+    /** The first node under `root`, itself included, that `matches`, read breadth first. */
+    private fun first(root: AccessibilityNodeInfo, matches: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        val nodes = ArrayDeque(listOf(root))
+        while (nodes.isNotEmpty()) {
+            val node = nodes.removeFirst()
+            if (matches(node)) return node
+            for (index in 0 until node.childCount) node.getChild(index)?.let(nodes::addLast)
         }
         return null
     }

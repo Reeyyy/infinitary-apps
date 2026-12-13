@@ -218,8 +218,8 @@ abstract class TalkJourney : Journey() {
     // ---- A card
 
     /**
-     * The card's own scroller, which holds its title, body and choices, tagged with the card's id. It is found by that tag,
-     * not by the title inside it, which an integration's ask does not draw and which scrolls away.
+     * The card's own scroller, `card-scroll` under the card's bar, which holds its title, body and choices. It is found by
+     * that tag, not by the title inside it, which an integration's ask does not draw and which scrolls away.
      */
     protected fun cardScroller(): UiObject2? =
         // The pager shows the neighbouring cards' edges a few pixels wide; the shown card's scroller is the widest.

@@ -145,15 +145,15 @@ object CardNodes {
         read(instrumentation).firstOrNull { it.id == id }?.bounds?.takeUnless { it.isEmpty }
 
     /**
-     * Scrolls the shown card, the row's card page most of the screen shows, until `where` names bounds inside it, as the
-     * iPhone's `reveal` does, and answers them, or null when the card never shows them. Unknown bounds scroll on down,
-     * then back up.
+     * Scrolls the shown card, the row's card page most of the screen shows, until `where` names bounds inside its scroller,
+     * as the iPhone's `reveal` does, and answers them, or null when the card never shows them. Unknown bounds scroll on
+     * down, then back up.
      */
     fun reveal(device: UiDevice, where: () -> Rect?): Rect? {
         var downward = true
         repeat(MOST_SCROLLS) {
-            val page = page(device) ?: return where()?.takeUnless { it.isEmpty }
-            val frame = page.visibleBounds
+            val scroller = scroller(device) ?: return where()?.takeUnless { it.isEmpty }
+            val frame = scroller.visibleBounds
             val target = where()?.takeUnless { it.isEmpty }
             if (target != null && target.top >= frame.top && target.bottom <= frame.bottom) return target
             val step = when {
@@ -167,9 +167,13 @@ object CardNodes {
         return where()?.takeUnless { it.isEmpty }
     }
 
-    /** The shown card's page: the card page most of the screen shows. */
-    private fun page(device: UiDevice): UiObject2? =
+    /**
+     * The shown card's scroller, `card-scroll` inside the card page most of the screen shows: the card's bar stays above
+     * it, so a drag that starts on the bar moves nothing, and what the card shows lies between the scroller's top and foot.
+     */
+    private fun scroller(device: UiDevice): UiObject2? =
         device.findObjects(By.res(CARD_PAGE)).maxByOrNull { runCatching { it.visibleBounds.width() }.getOrDefault(0) }
+            ?.let { page -> runCatching { page.findObject(By.res("card-scroll")) }.getOrNull() ?: page }
 
     /**
      * Drags the shown card `by` pixels of its content, down for a positive step, and answers whether anything on it moved.
