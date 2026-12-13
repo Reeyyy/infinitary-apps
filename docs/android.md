@@ -455,7 +455,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |
 | `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
 | `cards-place` | `testThreadKeepsItsPlace` | Phase 1, pending INF-11844 |
-| `cards-notes` | `testCardNotes` | Phase 1, pending INF-11845 |
+| `cards-notes` | `testCardNotes` | `CardsNotesJourney` |
 | `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | `CardsSecretJourney` |
 | `cards-secret-bring` | `testSecretBringFromPhone` | `CardsSecretBringJourney` |
