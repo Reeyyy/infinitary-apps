@@ -158,6 +158,11 @@ fun HomeStage(
     typing: CardTyping? = null,
     /** The pager steps aside, as while the keyboard is up for a card's field or on a phone on its side. */
     pagerAside: Boolean = false,
+    /**
+     * The shown card drops the 8 dp above and under it, as on a phone on its side with the keyboard up, where the strip
+     * above the keyboard holds no more than a three-line reply.
+     */
+    snug: Boolean = false,
 ) {
     val view = LocalView.current
     LaunchedEffect(session) {
@@ -166,7 +171,7 @@ fun HomeStage(
         }
     }
     // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
-    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier, panels, pagerKeys, typing, pagerAside)
+    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier, panels, pagerKeys, typing, pagerAside, snug)
 }
 
 /** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */
@@ -261,14 +266,14 @@ class PagerKeys {
 
 /**
  * Home's row of cards: one card shown, the previous and next cards' edges at its sides, and a pager under it, which steps
- * aside while `pagerAside` holds. A card
- * keeps its body only while it is the one shown or, where the phone's memory class allows, one of its neighbours; the
- * pager composes the neighbours whose edges show either way, so the cap is held here, not by the pager.
+ * aside while `pagerAside` holds. A card keeps its body only while it is the one shown or, where the phone's memory class
+ * allows, one of its neighbours; the pager composes the neighbours whose edges show either way, so the cap is held here,
+ * not by the pager.
  */
 @Composable
 private fun CardRow(
     session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier, panels: PanelsModel?, pagerKeys: PagerKeys?,
-    typing: CardTyping?, pagerAside: Boolean,
+    typing: CardTyping?, pagerAside: Boolean, snug: Boolean,
 ) {
     val palette = LocalPalette.current
     val context = LocalContext.current
@@ -316,7 +321,7 @@ private fun CardRow(
             key(card.id) {
                 // A panel's card is drawn by its panel's card view, and only while it is the card shown.
                 if (card.panelEntryId != null && panels != null) PanelCardPage(panels, card.id, shown = pager.currentPage == index)
-                else CardPage(session, card, shown = pager.currentPage == index, keepsBody = abs(pager.currentPage - index) <= neighbours, bodies, typing)
+                else CardPage(session, card, shown = pager.currentPage == index, keepsBody = abs(pager.currentPage - index) <= neighbours, bodies, typing, snug)
             }
         }
         if (stage.size > 1 && !pagerAside) {
@@ -346,7 +351,9 @@ private fun CardRow(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>, typing: CardTyping?) {
+private fun CardPage(
+    session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>, typing: CardTyping?, snug: Boolean,
+) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
     val colorTheme = LocalColorTheme.current
@@ -632,7 +639,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     val shape = RoundedCornerShape(PhoneTheme.cardRadius)
     val shadow = PhoneTheme.cardShadows(dark).firstOrNull()
     Column(
-        Modifier.fillMaxSize().padding(vertical = PhoneTheme.space2)
+        Modifier.fillMaxSize().padding(vertical = if (snug) 0.dp else PhoneTheme.space2)
             .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
             .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
             .verticalScroll(scroll).testTag("card-${card.id}").onPlaced { content[0] = it },

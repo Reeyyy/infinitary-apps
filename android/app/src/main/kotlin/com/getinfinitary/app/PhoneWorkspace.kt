@@ -494,7 +494,8 @@ internal fun NewCardNotice(notice: PhoneNotice, haze: HazeState, frosted: Boolea
  * Home: the stage's row of cards and, under it, the message box with its last two rounds. While a card's reply or a text
  * box in its body holds the keyboard, the pager and the message box step aside, the box keeping its draft and photos, and
  * the card grows down to 8 dp above the keyboard; they come back as the keyboard closes. On a phone on its side
- * (`onItsSide`), the pager steps aside whenever the keyboard is up.
+ * (`onItsSide`), whenever the keyboard is up the pager steps aside, the message box shortens and the card drops the
+ * 8 dp above and under it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -518,7 +519,7 @@ private fun HomeColumn(
     val keyboardUp = WindowInsets.isImeVisible
     val cardTyping = keyboardUp && typing.card != null
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys, typing, pagerAside = cardTyping || (keyboardUp && onItsSide))
+        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys, typing, pagerAside = cardTyping || (keyboardUp && onItsSide), snug = keyboardUp && onItsSide)
         Box(Modifier.stepAside(cardTyping)) {
             MessageBox(session, draft, focus, haze, frosted, over, openConversation, short = keyboardUp && onItsSide, aside = cardTyping)
         }
