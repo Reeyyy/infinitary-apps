@@ -61,6 +61,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -320,6 +322,32 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         onDispose { bodies.remove(card.id) }
     }
     val bodyRead: (JsonElement) -> Unit = { reading = it }
+    val scroll = rememberScrollState()
+    // Where the body starts in the scroller's content, in pixels, as last placed.
+    val bodyTop = remember { floatArrayOf(0f) }
+    // The question a step went to, brought to the middle of the scroller's room, or to its top when taller than the room,
+    // as the iPhone's `CardBodyView.reveal` does.
+    val showQuestion: (Double, Double) -> Unit = remember(scroll) {
+        { top, tall ->
+            val room = scroll.viewportSize
+            if (room > 0) {
+                val box = bodyTop[0] + top * density
+                val height = tall * density
+                val move = if (height <= room) box + height / 2 - (scroll.value + room / 2.0) else box - scroll.value
+                val target = (scroll.value + move).toInt().coerceIn(0, scroll.maxValue)
+                if (target != scroll.value) scope.launch { scroll.animateScrollTo(target) }
+            }
+        }
+    }
+    fun stepQuestion(step: Int, unpicked: Boolean, keyboard: Boolean) { drawnBody.get()?.question(step, unpicked, keyboard) }
+    // The shown card takes Ctrl+J and Ctrl+Shift+J while its body has a question to step to.
+    if (shown && drawsBody && CardAnswers.counts(card, reading) && CardAnswers.steps(reading) > 0) {
+        DisposableEffect(card.id) {
+            val owner = Any()
+            CardQuestionKeys.hold(owner) { stepQuestion(it, unpicked = false, keyboard = true) }
+            onDispose { CardQuestionKeys.release(owner) }
+        }
+    }
     // The body is built once for its offer, so its presses read whether the card is at the front now.
     val front by rememberUpdatedState(shown)
     val opens: (JsonElement) -> Unit = { if (front) presentation = it }
@@ -522,7 +550,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         Modifier.fillMaxSize().padding(vertical = PhoneTheme.space2)
             .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
             .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
-            .verticalScroll(rememberScrollState()).testTag("card-${card.id}"),
+            .verticalScroll(scroll).testTag("card-${card.id}"),
     ) {
         Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
         Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space3), verticalAlignment = Alignment.Top) {
@@ -548,7 +576,8 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
         else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
-            modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
+            modifier = Modifier.onPlaced { bodyTop[0] = it.positionInParent().y }
+                .fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {
                     override fun drawn(height: Int) { bodyDrawn(height) }
@@ -564,6 +593,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                         if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session))
                     }
                     override fun expand(place: PhoneCardPlace) { expands(place) }
+                    override fun questioned(top: Double, height: Double) { showQuestion(top, height) }
                     override suspend fun action(id: String, value: JsonElement): JsonElement {
                         CharacterReactions.pressed(card.id)
                         return session.change(
@@ -599,6 +629,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                 leading = if (ask != null && !chatting) {
                     { PhoneButton(PhoneCardWords.chat, enabled = refusal == null, tag = "card-chat") { chatting = true } }
                 } else null,
+                onStep = if (drawsBody) { step, unpicked -> stepQuestion(step, unpicked, keyboard = false) } else null,
             )
         }
         problem?.let {
@@ -622,8 +653,9 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
 }
 
 /**
- * The card's foot: its choices, or a live note's one button. The default is drawn muted while the body's reading counts
- * a required question with no answer, the same rule its press checks, as on the iPhone.
+ * The card's foot: its choices, or a live note's one button, after the count of its answers when its body asks
+ * questions. The default is drawn muted while the body's reading counts a required question with no answer, the same
+ * rule its press checks, as on the iPhone.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -637,6 +669,8 @@ internal fun CardChoices(
     waiting: Set<String> = emptySet(),
     /** A control at the row's leading end, such as an ask card's Chat. */
     leading: (@Composable () -> Unit)? = null,
+    /** A step through the body's questions, which makes the count a stepper; without one the count is only words. */
+    onStep: ((step: Int, unpicked: Boolean) -> Unit)? = null,
 ) {
     val actions = card.actions
     val noteLabel = card.value["noteDone"]["label"].text.takeIf { actions.isEmpty() && !card.isPast }
@@ -648,6 +682,9 @@ internal fun CardChoices(
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End),
     ) {
         leading?.invoke()
+        // The count takes the rest of its line, so it starts the line at the leading edge and the choices after it keep the
+        // trailing edge, as the iPhone's `PhoneChoiceRow.Leading` places it.
+        if (actions.isNotEmpty() && CardAnswers.counts(card, reading)) CardAnswersCount(reading, onStep, Modifier.weight(1f))
         noteLabel?.let { label -> PhoneButton(label, primary = true, enabled = enabled, tag = "note-done", onClick = onNoteDone) }
         // The iPhone's footer order (`PhoneSwipeDecision.footerOrder`): quiet choices such as the app's Decline lead, and
         // the default goes last, at the trailing edge.

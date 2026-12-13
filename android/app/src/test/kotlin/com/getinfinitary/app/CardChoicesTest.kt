@@ -9,12 +9,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneJson
@@ -112,6 +119,91 @@ class CardChoicesTest {
         compose.waitForIdle()
         assertEquals("With every answer the default is filled with the accent", palette.accent.toArgb(), defaultFace())
         compose.onRoot().captureRoboImage(File(pictures, "card-choices-answered.png").path)
+    }
+
+    /**
+     * The iPhone's answers line (`answersCount` in `PhoneCardFoot.swift`, INF-11846): beside the
+     * survey's choices the count reads 2 to answer, then 1 to answer, then 2 of 2 once both questions have a pick. Each
+     * reads whole on one line between its arrows, the choices going on to the next line when it leaves them no room, as
+     * the iPhone's `PhoneChoiceRow` places them.
+     */
+    @Test fun theCountSaysWhatIsLeftToAnswerUntilEveryQuestionHasAPick() {
+        var reading by mutableStateOf<JsonElement?>(reading(day = null, boat = null))
+        val palette = PhonePalette.Light
+        compose.setContent {
+            PhoneLook(dark = false) {
+                Box(Modifier.background(palette.raised)) {
+                    CardChoices(survey, reading, enabled = true, onChoose = {}, onNoteDone = {}, onStep = { _, _ -> })
+                }
+            }
+        }
+
+        countShowsWhole("2 to answer")
+        compose.onRoot().captureRoboImage(File(pictures, "card-answers-unanswered.png").path)
+
+        reading = reading(day = "tuesday", boat = null)
+        compose.waitForIdle()
+        countShowsWhole("1 to answer · 1 changed")
+        compose.onRoot().captureRoboImage(File(pictures, "card-answers-one-left.png").path)
+
+        reading = reading(day = "tuesday", boat = "pilot")
+        compose.waitForIdle()
+        countShowsWhole("2 of 2 picked · 2 changed")
+        compose.onRoot().captureRoboImage(File(pictures, "card-answers-answered.png").path)
+    }
+
+    private fun countShowsWhole(words: String) {
+        compose.onNodeWithTag("card-answers").assertTextEquals(words)
+        val layouts = mutableListOf<TextLayoutResult>()
+        val laidOut = compose.onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertEquals("\"$words\" gave no layout", true, laidOut)
+        assertEquals("\"$words\" broke over lines beside the choices", 1, layouts.single().lineCount)
+        compose.onNodeWithTag("card-question-previous").assertIsDisplayed()
+        compose.onNodeWithTag("card-question-next").assertIsDisplayed()
+    }
+
+    /**
+     * The iPhone's stepper (`docs/keyboard.md`, "Moving between a card's questions"): the arrow before the count steps
+     * back, the count goes on to the next question with no answer, and the arrow after it steps on.
+     */
+    @Test fun theStepperStepsBackToTheNextUnansweredAndOn() {
+        val steps = mutableListOf<Pair<Int, Boolean>>()
+        compose.setContent {
+            PhoneLook(dark = false) {
+                CardChoices(survey, reading(day = null, boat = null), enabled = true, onChoose = {}, onNoteDone = {},
+                    onStep = { step, unpicked -> steps += step to unpicked })
+            }
+        }
+
+        compose.onNodeWithTag("card-question-previous").performClick()
+        compose.onNodeWithTag("card-answers").performClick()
+        compose.onNodeWithTag("card-question-next").performClick()
+
+        assertEquals(listOf(-1 to false, 1 to true, 1 to false), steps)
+    }
+
+    /**
+     * CardQuestionsJourney's settings card, as the iPhone's `testCardQuestionSteps` reads it: a preview's staged settings
+     * count as picked, and with no question a person can reach there is no stepper.
+     */
+    @Test fun stagedSettingsCountWithNoStepper() {
+        val settings = PhoneJson.obj(
+            "type" to JsonPrimitive("answers"), "answered" to JsonPrimitive(2), "of" to JsonPrimitive(2),
+            "steps" to JsonPrimitive(0), "changed" to JsonPrimitive(1), "picked" to JsonPrimitive(2),
+            "defaults" to JsonPrimitive(0), "answers" to JsonArray(listOf("theme" to "dark", "density" to "compact").map { (name, value) ->
+                PhoneJson.obj("name" to JsonPrimitive(name), "values" to JsonArray(listOf(JsonPrimitive(value))),
+                    "changed" to JsonPrimitive(name == "theme"))
+            }),
+        )
+        compose.setContent {
+            PhoneLook(dark = false) { CardChoices(survey, settings, enabled = true, onChoose = {}, onNoteDone = {}, onStep = { _, _ -> }) }
+        }
+
+        compose.onNodeWithText("2 of 2 picked · 1 changed").assertExists()
+        for (tag in listOf("card-answers", "card-question-previous", "card-question-next")) {
+            compose.onAllNodesWithTag(tag).assertCountEquals(0)
+        }
     }
 
     /** #426, "Critique on plan cards": the core lists Critique after the plan's other non-default choices. */

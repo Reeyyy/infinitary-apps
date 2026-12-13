@@ -83,6 +83,11 @@ class CardBody(
         fun expand(place: PhoneCardPlace)
         /** A choice the body's own button made; answers the computer's result, or throws its refusal. */
         suspend fun action(id: String, value: JsonElement): JsonElement
+        /**
+         * The box of the question a step marked, or the body's own Enter or Shift+Enter moved to, from the page's top in
+         * its CSS pixels, which are the card's dp: the card's scroller brings it into view.
+         */
+        fun questioned(top: Double, height: Double) {}
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -169,6 +174,24 @@ class CardBody(
         mounted = true
     }
 
+    /**
+     * A step through the body's questions from the card's stepper or Ctrl+J (`window.phoneCard.question`); where it went
+     * comes back as a `questioned` message, as the body's own Enter does. A key's step gives this view focus first, so
+     * the page can give it to the question and the body's own keys answer it.
+     */
+    fun question(step: Int, unpicked: Boolean, keyboard: Boolean) {
+        if (closed || covering != null || !ready) return
+        if (keyboard) requestFocus()
+        val ask = PhoneJson.obj(
+            "step" to JsonPrimitive(if (step < 0) -1 else 1), "unpicked" to JsonPrimitive(unpicked), "keyboard" to JsonPrimitive(keyboard),
+        )
+        evaluateJavascript(
+            "Promise.resolve(window.phoneCard?.question(${PhoneJson.write(ask)})).then(function (where) { if (where && typeof where === 'object') " +
+                "window.webkit.messageHandlers.cardHost.postMessage({ type: 'questioned', where: where }).catch(function () {}); })",
+            null,
+        )
+    }
+
     /** Where the part stood when its cover closed, so the card's own part goes there too. */
     fun handBack(place: PhoneCardPlace) {
         if (closed || covering != null || !mounted) return
@@ -245,7 +268,14 @@ class CardBody(
                     }
                 }
             }
-            "pong", "mounted", "questioned", "annotation-idle", "point-exit" -> answer(null)
+            "questioned" -> {
+                val where = payload["where"]
+                val top = where["top"].numeric
+                val height = where["height"].numeric
+                if (covering == null && top != null && height != null) events.questioned(top, height)
+                answer(null)
+            }
+            "pong", "mounted", "annotation-idle", "point-exit" -> answer(null)
             // Live reads and notes on a card arrive with the screens that show them.
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
         }

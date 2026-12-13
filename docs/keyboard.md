@@ -687,6 +687,7 @@ The window then sends what Chat would send (`sendFromQuestion` in `src/renderer/
 The phone apps leave the send key out: their cards take no ⌘Enter from a question.
 
 On the iPhone and iPad the footer's count is the same stepper, drawn by the phone's own card (`PhoneCards.swift`, `docs/ios.md` "Cards on the phone"): every step goes round past either end, since the phone's choices hold no keyboard focus to rest on, and ⌘J and ⇧⌘J from a keyboard give the body focus so its bridge's keys answer the question.
+The Android app draws the same stepper (`CardAnswers.kt`, `docs/android.md` "Home"), with Ctrl+J and Ctrl+Shift+J, or the Meta key in their place, from a hardware keyboard.
 The phone asks through its card page's `question` (`ios/Infinitary/CardRuntime/cardHost.ts`), and the card's one scroller brings the question's box into view, as it does a body's own Enter or Shift+Enter.
 A question's radio and checkbox options are not typing ("Keys used when not typing"), so a digit there would reach a person's own bare digit key; the bridge takes the digit first when it names one of the question's options, and the body's key is then its own, while a digit past the last option still reaches the person's key.
 
