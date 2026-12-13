@@ -90,7 +90,9 @@ class PhoneCard private constructor(val value: JsonObject) {
             "panelCard" to PhoneJson.obj("panel" to JsonPrimitive(entry.panel), "id" to JsonPrimitive(entry.id), "revision" to JsonPrimitive(entry.revision)),
         ))
 
-        fun canSendReply(text: String): Boolean = text.isNotBlank() && text.length <= PhoneLimits.reply
+        /** A reply goes when its words fit and words wait, or a photo or note waits in the field to go with them. */
+        fun canSendReply(text: String, carriesMore: Boolean = false): Boolean =
+            text.length <= PhoneLimits.reply && (text.isNotBlank() || carriesMore)
 
         /**
          * A plan card's Critique (#426): its press starts a critique and leaves the card up for its choice, so it is

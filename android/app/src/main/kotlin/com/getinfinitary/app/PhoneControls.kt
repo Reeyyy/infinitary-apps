@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -101,6 +102,8 @@ fun PhoneField(
     actions: KeyboardActions = KeyboardActions.Default,
     /** What a screen reader names the field by, where its placeholder alone does not say it. */
     label: String? = null,
+    /** The room around the words, wider where a control sits inside the field's edge. */
+    contentPadding: PaddingValues = PaddingValues(horizontal = PhoneTheme.space3, vertical = 13.dp),
 ) {
     val palette = LocalPalette.current
     BasicTextField(
@@ -114,7 +117,7 @@ fun PhoneField(
         decorationBox = { inner ->
             Box(
                 Modifier.fillMaxWidth().background(palette.panel, shape).border(1.dp, palette.line, shape)
-                    .padding(horizontal = PhoneTheme.space3, vertical = 13.dp),
+                    .padding(contentPadding),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (value.isEmpty()) Text(placeholder, style = PhoneFonts.callout, color = palette.muted)

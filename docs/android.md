@@ -139,6 +139,10 @@ Point at's next tap on a part, or Annotate, opens the note editor inside the car
 The editor opens without the keyboard, as the iPhone's does.
 Once a tap brings the keyboard and it settles, the comment with its Cancel and Queue comes back into view above it, Return queues, Ctrl- or Meta-Return queues and sends, and Escape closes an editor whose comment is empty; on a phone on its side the editor sets a short excerpt, the comment and its buttons on one row.
 Queued notes wait above the reply row in the card's draft, under a count of notes not sent that comes into view as each note joins, each with Edit, which shows its part and opens its editor again, and Remove; the field sends them with its reply, and the sent line in the thread names each note, whose press lights its part in the body and brings it into view, or says the card no longer has it.
+A card's field takes photos from the library through Android's Photo Picker, its Add photos button inside the field's leading end, within the pictures the computer takes; they wait as chips above the field, kept per card while the app runs, and a past card's field takes words alone.
+A reply sends its words, photos and queued notes together, and a photo or note alone is a reply.
+A footer choice or a note's button carries the field's photos and queued notes in its value beside its answers (`choice-attachments`), and a line over the buttons names what goes in the Mac's words, such as "1 picture and 1 note go with your choice"; the field lets them go once the computer accepts.
+On a computer whose welcome leaves `choice-attachments` out, every button waits while a photo or note does, and the line says in the Mac's words to send it as a reply first (`PhoneChoiceCarry`, as the iPhone's).
 The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
 A card's pictures, project fonts, recordings, sound clips and proof logs come through the pinned connection by their minted names alone, as the iPhone's `CardAssets` reads them (`PhoneCardAssets`); any other address a body asks for loads nothing.
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
@@ -482,7 +486,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `sent-rows` | `testSentPicturesAndFiles` | `SentRowsJourney` |
 | `tailscale` | `testTailscaleInApp` | `TailscaleJourney` |
 | `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11932, INF-11933, INF-11856 |
-| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
+| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11874 |
 | `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895 to INF-11898 |
 | `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
 

@@ -238,6 +238,12 @@ class PhoneSession(
     private val _homeTakesPictureSets = MutableStateFlow(false)
     /** The computer takes a message's pictures up to a whole set's size (`message-picture-sets`), not one each. */
     val homeTakesPictureSets: StateFlow<Boolean> = _homeTakesPictureSets.asStateFlow()
+    private val _homeTakesChoiceAttachments = MutableStateFlow(false)
+    /**
+     * The computer takes a card button's press carrying the field's photos and queued notes (`choice-attachments`); one
+     * without it refuses such a press, so the buttons wait while either waits (`PhoneChoiceCarry`).
+     */
+    val homeTakesChoiceAttachments: StateFlow<Boolean> = _homeTakesChoiceAttachments.asStateFlow()
     private val _homeWorksOwnThemes = MutableStateFlow(false)
     /** The computer works out the person's own themes for the phone (`own-themes-worked`). */
     val homeWorksOwnThemes: StateFlow<Boolean> = _homeWorksOwnThemes.asStateFlow()
@@ -840,6 +846,7 @@ class PhoneSession(
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
+        _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         _servesPanels.value = folded || PhonePanelRequest.change in changes
         servesAppPanels = _servesPanels.value && PhonePanelRequest.appPanelsChange in changes
