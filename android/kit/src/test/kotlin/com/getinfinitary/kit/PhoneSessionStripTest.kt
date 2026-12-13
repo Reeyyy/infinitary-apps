@@ -88,10 +88,11 @@ class PhoneSessionStripTest {
     }
 
     /**
-     * The rule, in INF-6366's words for the strip ("read again when a card is answered or a turn lands") and the focus
+     * The rules, in INF-6366's words for the strip ("read again when a card is answered or a turn lands") and the focus
      * the Conversation reads for (docs/project-focus.md): after any order of focus moves, card changes and page answers,
-     * once every read is answered the strip shows a page read for the focus now held and asked after the last change.
-     * Every sequence of up to five steps runs on the real session; each page names the read that asked for it.
+     * once every read is answered the strip shows a page read for the focus now held and asked after the last change;
+     * and a page that lands after the focus moved from the one it was read for never shows, as the iPhone's strip drops
+     * it. Every sequence of up to five steps runs on the real session; each page names the read that asked for it.
      */
     @Test fun theStripEndsOnAPageForTheFocusHeldReadAfterTheLastChange() {
         val steps = listOf("focus none", "focus p-a", "focus p-b", "card", "answer")
@@ -120,6 +121,8 @@ class PhoneSessionStripTest {
             val read = computer.conversationReads()[answered]
             answered += 1
             reply(computer, read, page(answered - 1))
+            if (session.stripRounds.value.firstOrNull()?.id == "read-${answered - 1}")
+                assertEquals("$sequence: read $answered landed for a project the strip had left", focus, read["args"].list[0]["projectId"].text)
         }
         for (step in sequence) {
             when (step) {
