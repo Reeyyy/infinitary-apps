@@ -19,8 +19,8 @@ import org.junit.runner.RunWith
  * view it did not declare, and the home adds tasks to the record. Completion: the card draws the record's count and a
  * live board, refuses the undeclared read and view, and redraws when a task is added; a card ended while its body waits
  * beside the shown one, and the shown card once ended, each hear why their count stopped and keep the count they drew
- * while the record grows; and the first card, put away and brought back as a past card, shows its author's words with no
- * live value.
+ * while the record grows. The iPhone's last step, the first card brought back as a past card, is not here: the Android
+ * app does not bring a past card back to Home's stage, so a past card's grant is checked by the kit's PhoneCardReadsTest.
  */
 @RunWith(AndroidJUnit4::class)
 class CardsReadsJourney : CardBodyJourney() {
@@ -92,18 +92,6 @@ class CardsReadsJourney : CardBodyJourney() {
         line("count: $next", 10_000)
         noLine("count: $later", "An ended card stops updating")
         picture("3-ended-card-kept")
-
-        // Put away and brought back as a past card, it shows its author's words: no read draws a value there.
-        home("live-card-past")
-        seeText("Past")
-        cardTitle(title)
-        waitForShownBodyRevealed()
-        // Its count read was refused at the start, which the script writes once the phone answered it.
-        line("stopped: read_not_declared", 20_000)
-        line("count: waiting", 0)
-        line("board: waiting", 0)
-        noLine("count: $later", "A past card reads nothing live")
-        picture("4-past-card-as-written")
     }
 
     private fun shows(words: String): Boolean = bodyTexts().contains(words)
