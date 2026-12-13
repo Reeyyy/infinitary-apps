@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
-import { ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
+import { ANDROID_APP_FIXTURES, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
 /**
  * INF-6366: the phone's strip and Conversation read the computer's conversation (`inf:conversation:thread`) and
@@ -12,9 +12,12 @@ import { ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
  * so the phone package's tests replay real readings (`PhoneConversationTests`). `takeBack` is a second conversation
  * where a message was replaced before any turn read it and the replacement was then taken back (INF-6763's plan,
  * part 3; `PhoneTakeBackTests`). `sent` is a third, where the captain sent a long paste with a message and pictures
- * and a paste on lines under a card (INF-7521's plan, parts 2 and 3; `PhoneSentTests`).
+ * and a paste on lines under a card (INF-7521's plan, parts 2 and 3; `PhoneSentTests`). The journeys' own reply-reading
+ * rounds (`seedReplyReading`), a long question and a message that sent only a picture, are a fourth, which only the
+ * Android app's screen tests replay (`PhoneScreensTest`), so they are written to its test resources alone.
  */
 const OUT = join(REPO_ROOT, "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneConversation.generated.json");
+const REPLY_READING = `${ANDROID_APP_FIXTURES}/PhoneReplyReading.generated.json`;
 
 const runner = await openModuleRunner();
 try {
@@ -30,6 +33,7 @@ try {
   const { transcriptLines } = await runner.import<typeof import("../src/core/tasks/crewTranscript.ts")>(at("src/core/tasks/crewTranscript.ts"));
   const { sentFilesOf } = await runner.import<typeof import("../src/shared/attachments.ts")>(at("src/shared/attachments.ts"));
   const { readConversation } = await runner.import<typeof import("../src/core/storage/conversationRead.ts")>(at("src/core/storage/conversationRead.ts"));
+  const { seedReplyReading } = await runner.import<typeof import("../tests/helpers/replyReading.ts")>(at("tests/helpers/replyReading.ts"));
   const { inLanguage } = await runner.import<typeof import("../src/shared/i18n/current.ts")>(at("src/shared/i18n/current.ts"));
   const { SOURCE_LANGUAGE } = await runner.import<typeof import("../src/shared/i18n/languages.ts")>(at("src/shared/i18n/languages.ts"));
   const m = await runner.import<typeof import("../src/shared/i18n/messages.generated.ts")>(at("src/shared/i18n/messages.generated.ts"));
@@ -238,6 +242,11 @@ try {
     } else writeFileSync(OUT, text);
     // The Android kit's tests replay the same readings (docs/android-build.md, "Generated files").
     keepGenerated(`${ANDROID_KIT_FIXTURES}/PhoneConversation.generated.json`, text, "node scripts/generate-phone-conversation.ts");
+    const readingDb = freshDatabase();
+    const readingTasks = new TaskService({ db: readingDb, strict: true, now: () => clock });
+    seedReplyReading(readingTasks);
+    const replyReading = { lastTurn: readingTasks.capture.lastTurn(), page: readConversation(readingDb) };
+    keepGenerated(REPLY_READING, `${JSON.stringify(replyReading, null, 2)}\n`, "node scripts/generate-phone-conversation.ts");
   } finally {
     Date.now = realNow;
   }

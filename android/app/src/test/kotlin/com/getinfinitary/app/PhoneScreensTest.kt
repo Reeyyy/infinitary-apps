@@ -999,6 +999,28 @@ class PhoneScreensTest {
             androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("conversation-scroll"))).assertExists()
     }
 
+    /**
+     * INF-11898: a message that sent only a picture reads the same picture words on the strip as in its Conversation
+     * bubble, as on the iPhone (`PhoneJourney+TalkCompose`, `verifyLongReplyReading`). The rounds are the journeys' own
+     * reply-reading fixture as the core reads it back; its picture keeps no copy, so the Conversation draws the bubble and
+     * no picture row. "A picture" is the catalog's English `phoneComposerPictureOnly`.
+     */
+    @Test fun aPictureOnlyMessageReadsItsPictureWordsOnTheStripAndInTheConversation() {
+        val reading = PhoneJson.parse(javaClass.classLoader!!.getResource("fixtures/PhoneReplyReading.generated.json")!!.readText())
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`lastTurn`.raw to reading["lastTurn"]!!, PhoneRequest.`conversation`.raw to reading["page"]!!,
+        ))
+        inReach(computer)
+        until { compose.onAllNodesWithText(reading["lastTurn"]["reply"]["text"].text!!).fetchSemanticsNodes().isNotEmpty() }
+        picture("home-message-box-picture-only")
+        compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).assertTextEquals("A picture")
+        compose.onNodeWithTag("last-turn").performClick()
+        val round = "conversation-round-${reading["page"]["rounds"].list.first()["id"].text}"
+        until { computer.answer(); compose.onAllNodesWithTag(round).fetchSemanticsNodes().isNotEmpty() }
+        picture("conversation-picture-only")
+        compose.onNode(hasTestTag("conversation-you") and hasAnyAncestor(hasTestTag(round))).assertTextEquals("A picture")
+    }
+
     @Test fun settingsOffersTheComputerAppearanceAndVersion() {
         inReach(StandInComputer(), appearance = PhoneAppearance(PreferencesSaved(context)))
         compose.onNodeWithTag("settings-button").performClick()
