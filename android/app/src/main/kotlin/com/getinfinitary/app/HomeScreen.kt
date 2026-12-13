@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -69,6 +72,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -311,6 +319,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     var expansion by rememberSaveable(stateSaver = CardPlaceSaver) { mutableStateOf<PhoneCardPlace?>(null) }
     val drawnBody = remember { AtomicReference<CardBody?>() }
     val density = LocalDensity.current.density
+    // INF-3296's phone piece: Point at, Annotate and the note editor, with the notes the card's draft queues for the reply.
+    val queuedNotes = drafts.notes.collectAsState().value[card.id].orEmpty()
+    val notes = remember(card.id) { CardNotes(card.id, drafts) { drawnBody.get() } }
+    val noteInView = remember { BringIntoViewRequester() }
+    var bodyWidth by remember { mutableStateOf(0f) }
     // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body
     // taller than the GPU's largest texture under the frost.
     val bodyDrawn: (Int) -> Unit = { bodies[card.id] = (it * density).toInt(); height = it }
@@ -342,6 +355,23 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     var chatting by remember(card.id) { mutableStateOf(false) }
     val chatFocus = remember { FocusRequester() }
     var problem by remember(card.id) { mutableStateOf<String?>(null) }
+
+    // The card's reply takes notes on its body, by the home's own say.
+    val takesNotes = !card.isPast && session.cardNotes && CardBody.supported && (ask == null || chatting)
+    SideEffect { notes.takes = takesNotes; notes.shown = shown; notes.changing = busy }
+    LaunchedEffect(takesNotes, shown) {
+        if (!takesNotes) notes.pick = null
+        if (!takesNotes || !shown) notes.pointAt = false
+    }
+    // INF-4353: a body kept loaded beside the shown card hears how the notes stand once it shows, and on every change since.
+    LaunchedEffect(takesNotes, shown, notes.pointAt, notes.pick?.note, queuedNotes) { notes.sync() }
+    LaunchedEffect(notes.revealed) {
+        val shownNote = notes.revealed ?: return@LaunchedEffect
+        noteInView.bringIntoView(Rect(0f, shownNote.top * density, 1f, (shownNote.top + maxOf(1f, shownNote.height)) * density))
+    }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val configuration = LocalConfiguration.current
+    val onItsSide = configuration.screenHeightDp < PhoneLayout.REGULAR_HEIGHT && configuration.screenWidthDp > configuration.screenHeightDp
 
     val inReach = session.reach.collectAsState().value == PhoneReach.InReach
     // Its sound clip stops when the card leaves the front, ends or goes.
@@ -547,8 +577,9 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         // ending or marks build the body again; the drafts' fill carries the answers already given across.
         // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
-        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
-            modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
+        else if (CardBody.supported) Box(Modifier.fillMaxWidth().bringIntoViewRequester(noteInView)) { key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
+            modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4)
+                .onSizeChanged { bodyWidth = it.width / density }.testTag("card-body"),
             factory = { viewContext ->
                 CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {
                     override fun drawn(height: Int) { bodyDrawn(height) }
@@ -571,6 +602,10 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                             listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
                         )
                     }
+                    override fun ready() { notes.sync() }
+                    override fun annotate(note: JsonElement, box: CardBody.NoteBox) { notes.annotated(note, box) }
+                    override fun annotationIdle() { notes.sync() }
+                    override fun pointExit() { notes.pointAt = false }
                 }, scope, CardBody.assets(viewContext, session)).also { body ->
                     // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
                     if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
@@ -579,6 +614,17 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             },
             onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
         ) }
+            // The note editor sits inside the card under the part it notes, as wide as the reply row (INF-3746).
+            notes.pick?.let { pick ->
+                NoteEditor(
+                    pick, compact = onItsSide, enabled = refusal == null && !busy,
+                    onComment = { words -> notes.pick?.let { notes.pick = it.copy(comment = words) } },
+                    onCancel = { notes.pick = null },
+                    onQueue = { andSend -> notes.queue(); if (andSend) send() },
+                    modifier = Modifier.padding(start = PhoneTheme.space3, end = PhoneTheme.space3, top = pick.box.bottom.dp + PhoneTheme.space2),
+                )
+            }
+        }
         if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
         // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
         PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
@@ -606,10 +652,26 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                 modifier = Modifier.padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-error"))
         }
         if (ask == null || chatting) {
-            ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send, focus = chatFocus.takeIf { ask != null })
+            ReplyRow(
+                reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send, focus = chatFocus.takeIf { ask != null },
+                above = if (card.isPast || queuedNotes.isEmpty()) null else {
+                    {
+                        QueuedNotes(queuedNotes, notes.joined, enabled = refusal == null && !busy, failures = notes.failures,
+                            onEdit = { note -> scope.launch { notes.edit(note, bodyWidth) } }, onRemove = notes::remove)
+                    }
+                },
+                leading = if (!takesNotes) null else {
+                    {
+                        PointAtButton(on = notes.pointAt, enabled = refusal == null && !busy && height > 0) {
+                            notes.pointAt = !notes.pointAt
+                            if (notes.pointAt) keyboard?.hide()
+                        }
+                    }
+                },
+            )
             if (ask != null) LaunchedEffect(Unit) { chatFocus.requestFocus() }
         }
-        threads[card.id]?.let { Thread(session, it) }
+        threads[card.id]?.let { Thread(session, it, onNote = if (CardBody.supported) notes::reveal else null) }
         Spacer(Modifier.height(PhoneTheme.space3))
     }
     presentation?.let { CardPresentation(it, session) { presentation = null } }
@@ -662,34 +724,50 @@ internal fun CardChoices(
     }
 }
 
-/** The reply row: one capsule with the send circle inside at its trailing edge, muted until it holds words. */
+/**
+ * The reply row: one capsule with the send circle inside at its trailing edge, muted until it holds words. `above` draws
+ * over the row, as the queued notes do, and `leading` before the capsule, as Point at does; it steps aside while the reply
+ * types, so the words keep the row's whole width.
+ */
 @Composable
-private fun ReplyRow(words: String, refusal: String?, onType: (String) -> Unit, onSend: () -> Unit, focus: FocusRequester? = null) {
+private fun ReplyRow(
+    words: String, refusal: String?, onType: (String) -> Unit, onSend: () -> Unit, focus: FocusRequester? = null,
+    above: (@Composable () -> Unit)? = null, leading: (@Composable () -> Unit)? = null,
+) {
     val palette = LocalPalette.current
+    var typing by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
-        Box(Modifier.alpha(if (refusal == null) 1f else 0.5f)) {
-            PhoneField(
-                words, onType, PhoneMessages.`cardReplyHint`(), tag = "card-reply", enabled = refusal == null, shape = RoundedCornerShape(22.dp),
-                modifier = Modifier.padding(end = 0.dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
-            )
-            IconButton(
-                onClick = onSend, enabled = refusal == null && words.isNotBlank(),
-                modifier = Modifier.align(Alignment.CenterEnd).size(48.dp).testTag("card-send")
-                    .semantics { contentDescription = PhoneMessages.`phoneCardsSendReply`() },
-            ) {
-                Box(
-                    Modifier.size(32.dp).background(if (words.isNotBlank()) palette.accent else palette.line, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(PhoneIcons.send, contentDescription = null, tint = if (words.isNotBlank()) palette.onAccent else palette.muted, modifier = Modifier.size(16.dp)) }
+        above?.invoke()
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (!typing) leading?.invoke()
+            Box(Modifier.weight(1f).alpha(if (refusal == null) 1f else 0.5f)) {
+                PhoneField(
+                    words, onType, PhoneMessages.`cardReplyHint`(), tag = "card-reply", enabled = refusal == null, shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.padding(end = 0.dp).onFocusChanged { typing = it.isFocused }
+                        .then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
+                )
+                IconButton(
+                    onClick = onSend, enabled = refusal == null && words.isNotBlank(),
+                    modifier = Modifier.align(Alignment.CenterEnd).size(48.dp).testTag("card-send")
+                        .semantics { contentDescription = PhoneMessages.`phoneCardsSendReply`() },
+                ) {
+                    Box(
+                        Modifier.size(32.dp).background(if (words.isNotBlank()) palette.accent else palette.line, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(PhoneIcons.send, contentDescription = null, tint = if (words.isNotBlank()) palette.onAccent else palette.muted, modifier = Modifier.size(16.dp)) }
+                }
             }
         }
         refusal?.let { Text(it, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("changes-off")) }
     }
 }
 
-/** The card's thread: the person's words at the trailing side, marked Sending until the computer's thread carries them. */
+/**
+ * The card's thread: the person's words at the trailing side, marked Sending until the computer's thread carries them, and
+ * the notes a reply carried, each of which shows its part in the body when pressed (`onNote`).
+ */
 @Composable
-private fun Thread(session: PhoneSession, thread: JsonElement) {
+private fun Thread(session: PhoneSession, thread: JsonElement, onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?) {
     val palette = LocalPalette.current
     val messages = thread["messages"].list
     if (messages.isEmpty()) return
@@ -702,14 +780,16 @@ private fun Thread(session: PhoneSession, thread: JsonElement) {
             val sent = if (mine) PhoneSentPictures.of(message["sent"]) else null
             val files = if (mine) PhoneSentFile.list(message["files"]) else emptyList()
             val text = PhoneSentLine.words(message)
+            val noted = message["notes"].list
             Column(Modifier.fillMaxWidth().padding(top = PhoneTheme.space2), horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (text.isNotEmpty() || (sent == null && files.isEmpty())) Text(
+                if (text.isNotEmpty() || (noted.isEmpty() && sent == null && files.isEmpty())) Text(
                     text, style = PhoneFonts.callout, color = palette.text,
                     modifier = Modifier.widthIn(max = 420.dp)
                         .background(if (mine) palette.accentDim else palette.panel, RoundedCornerShape(PhoneTheme.controlRadius))
                         .padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
                 )
+                if (noted.isNotEmpty()) Box(Modifier.widthIn(max = 420.dp)) { ThreadNotes(noted, onNote) }
                 SentRows(session, sent, files)
                 if (message["sending"].flag) Text(PhoneMessages.`phoneCommonSending`(), style = PhoneFonts.micro, color = palette.muted)
             }

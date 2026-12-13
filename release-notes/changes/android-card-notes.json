@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-card-notes",
+      "reason": "Gives the Android app the iPhone's notes on a card's parts and selected words: Point at, Annotate in the selection's menu, the note editor under its part, queued notes with their count above the reply row, and sent notes in the card's thread that show their part; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}

@@ -752,7 +752,7 @@ The frame receives only targets, range offsets and selection state, never the ca
 Draft notes live with this window's reply draft; sent notes persist on the card's thread.
 
 A view that lists the annotation change, the phone included, receives the structured note field; one without it receives readable Pointed at lines instead.
-The phone draws the same notes natively (`docs/ios.md`, "Cards on the phone").
+The iPhone and Android apps draw the same notes natively (`docs/ios.md`, "Cards on the phone"; `docs/android.md`, "Home").
 
 ### Pointing at a place
 
