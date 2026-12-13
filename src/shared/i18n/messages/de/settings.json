@@ -602,7 +602,7 @@
   "settingsDevicesMoveNothing": "Nichts steht im Weg.",
   "settingsDevicesMoveNow": "Jetzt umziehen",
   "settingsDevicesMoveQuestion": "Deinen ersten Offizier auf {device} umziehen?",
-  "settingsDevicesMoveSay": "Dein erster Offizier pausiert kurz, während sein ganzes Protokoll hinübergeht, und läuft dann auf {device}; deine anderen Geräte folgen von selbst.",
+  "settingsDevicesMoveSay": "Dein erster Offizier arbeitet weiter, während sein Protokoll hinübergeht, pausiert für die letzte Kopie und läuft dann auf {device}; deine anderen Geräte folgen von selbst.",
   "settingsDevicesMoveSecretsGoApprovers": "Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von {device}, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. Deine freigebenden Geräte ziehen auch mit. Gespeicherte Entscheidungen beginnen dort leer.",
   "settingsDevicesMoveSecretsGoApproversHere": "Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von {device}, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. Deine freigebenden Geräte ziehen mit, und dieser Computer wird eines davon. Gespeicherte Entscheidungen beginnen dort leer.",
   "settingsDevicesMoveSecretsGoOwn": "Deine Geheimnisse ziehen mit, versiegelt mit dem eigenen Schloss von {device}, sobald du auf diesem Computer bei „Jetzt umziehen“ bestätigst. {device} hat eigene Geheimnisse, also fragt dein erster Offizier dort, welche er verwenden soll.",

@@ -1048,10 +1048,23 @@ While an enabled runbook offers a disk look (`CLEANUP_LOOK_OFFER`, the Computer 
 Its press asks `inf:home-move:look-for-space` with the computer and the line; the home reads the Ready list again, answers that the computer has room now when the line is gone and tells nothing, and otherwise tells the first mate once (`move-space-asked`, null as the computer for this one), which starts a read-only disk look there with the `disk-cleanup` skill (`docs/heavy-runs.md`, "A look for disk space").
 The press is the captain's yes to that look on their plan's allowance and permits deleting nothing; the status line under the button says the first mate is starting a look whose card lists what can go, and the button stays off for the rest of that list.
 Move now stays disabled while any gap blocks, and `start` asks the Ready list again before it begins.
-A move that begins says its first step, Moving your first mate to Mac mini., before `start` answers, so the Ready list shows a step line and Cancel the move from the click on.
-Each later step says what the move does now, so no line stands for work already done (`HOME_MOVE_WORDS`, `src/core/homeMove/words.ts`): the started tasks that move first, with how many of them moved so far in its words, since a count beside it read as the move's own step number (`devicesMoveTasks`); each project as it is bundled and sent, as project 3 of 22 (`devicesMoveProjects`); the record's walk into the move's list, with the files found so far, said at most once a second, since a record of millions of files takes minutes to list (`devicesMoveListed`); then the copy, said before its first order crosses, with how much of the record crossed as a percentage beside it.
-The last copy at the stop says the same listing and copy lines, with its percentage too.
+A move that begins says its first step, Moving your first mate to Mac mini., before `start` answers, so the move panel and Cancel the move show from the click on (below, "Where a move stands").
 A Cancel before the stop takes effect at the next order that would cross, so a project or a record file part-way across stops there and the destination drops what arrived, and what earlier unfinished moves left there with it; a project still being bundled stops once its bundle is made.
+
+### Where a move stands
+
+Once a move starts, the Ready list under the destination's row gives way to the move panel (`MovePanel`, `src/renderer/src/settings/MovePanel.tsx`; design skill `components/devices/DevicesTab`, "Moving your first mate"), which reads the steps every push carries beside its stage and words (`move`, `homeMoveStepsSchema`, `src/shared/homeMove.ts`; contract change `home-move-steps`).
+The old home keeps them (`MoveSteps`, `src/core/homeMove/steps.ts`) in six steps, in the order the move does them: the started tasks moving first, packing and sending the projects, listing the record's files, copying the record while the first mate works, the last copy after it stops, and starting it on that computer.
+Each step is next, now, waiting for the destination, failed or done; once a step begins, every earlier one is done with its end time, so no row stands for work already done.
+Each step's count says what it did: tasks moved of those asked, projects sent of all, files listed of those the Ready list's walk counted, and bytes copied of the record's measured size; a step not begun shows what the Ready list measured.
+The tasks, the list, the last copy and the start take 5% of the bar each, and the projects and the record's copy share the other 80% by the bytes the Ready list measured, each at least 5% (`stepShares`).
+A step fills by its own count: the list stops short of full until it ends, since the walk's count of files only estimates it; the last copy fills its first half as it lists and its second as its bytes and the list cross; the start fills only once the first mate runs there.
+A fill only grows, so the whole move's share never goes down, even when a started task turns up late or a wait says a step again with an older count, and it reaches 100% only once the first mate runs on that computer.
+Under the bar the panel says when the move began and the time left until the first mate pauses, from the bytes the copy crossed over its last two minutes (`RATE_WINDOW_MS`), said once it has copied for a minute (`RATE_AFTER_MS`); from the last copy on it says how long the first mate has paused.
+The core keeps the latest push while a move runs, and a Devices tab opened mid-move reads it at once (`inf:home-move:now`), so it shows where the move stands without waiting for the next push.
+The move's own words show on a line inside the panel where a row cannot say them: a wait for the destination, a failure, a cancel or the offer to start the first mate here.
+Failed, cancelled, out of reach, started here and moved keep their words and buttons inside the panel, and a failed or cancelled move shows the Ready list's question and sentences above it again.
+A home on a version without `home-move-steps` sends no steps, and the window shows its words as one status line as before.
 
 ### What crosses
 
@@ -1069,16 +1082,16 @@ A small file is read once and hashed from the bytes that cross; a larger one cro
 The record first crosses while the first mate still works; a file written while it crossed crosses again at the stop.
 Both passes walk the record in turns (`walkRecordInTurns`), each file opened to tell a database, so neither holds up the connection the files cross on, into the move's list, a small SQLite file in `home-moving/<move>/` (`MoveList`): neither side holds the record's list of files in memory, so a record of a million files moves as one of a thousand does.
 A file whose size and time are those it last crossed at keeps what it crossed as, and crosses again only when it changed.
-The step line says where the copy stands once for each order answered.
+The move panel's copy row says where the copy stands once for each order answered.
 
 ### Out of reach before the stop
 
 Before the stop, a destination out of reach pauses the copy rather than failing the move: each order on its way is asked again once that computer is back in reach, and never sooner than `ASK_AGAIN_MS` after it failed, so the copy carries on where it was (`OutgoingHomeMove.ask`).
-Meanwhile the step line says the copy waits for that computer, with where the copy stood (`devicesMoveWaitingInCopy`), and Cancel the move stays; a Cancel ends the move at once.
-Once that computer is back, the step line says again the step it waited in, a project's or the record's copy.
+Meanwhile the step it waits in turns to waiting in the move panel, and the panel's line says the copy waits for that computer, with where the copy stood (`devicesMoveWaitingInCopy`), and Cancel the move stays; a Cancel ends the move at once.
+Once that computer is back, the step runs again and the move says again the step it waited in, a project's or the record's copy.
 Before it stops anything, the old home asks that computer `inf:home:ready` once more, so a destination out of reach as the copy ends holds the move before the stop rather than failing it after.
 Since a pause can last days, that answer is read as the Ready list reads it: a first mate running there, or another app version there, fails the move before the stop with the Ready list's own words, so two computers never both run the first mate.
-Beside it the old home checks again that an address answers with that computer's key (above, "The Ready list"), since an address may have gone while the copy crossed: when none does, the move fails there with the same words, each address and why in the step line, the first mate never stops, and what arrived stays for the next move (below, "What an earlier move left").
+Beside it the old home checks again that an address answers with that computer's key (above, "The Ready list"), since an address may have gone while the copy crossed: when none does, the move fails there with the same words, each address and why in the move panel's line, the first mate never stops, and what arrived stays for the next move (below, "What an earlier move left").
 The addresses that answered go first: the move's mark keeps them, and the arrive's answer is put in that order in the grant this computer keeps as a Mac of the new home and in `inf:home:moved`, so every device dials one that answered before any other.
 The destination stops listening for the check before its arrive places anything, so the first mate it starts listens at those addresses.
 The stop and everything after it keep their own rules (below, "The stop"): out of reach there, the final copy fails the move and the first mate starts again here.
@@ -1122,7 +1135,7 @@ The mark goes aside with the record once the old home starts again as a Mac of t
 ### A destination that never answers
 
 A destination that stays out of reach may never come back, and the old home would wait for it forever.
-Once it has been out of reach for `START_HERE_OFFER_MS` since the old home stopped, the step line in Settings -> Devices offers Start my first mate here again (design skill `components/devices/DevicesTab`, "Moving your first mate").
+Once it has been out of reach for `START_HERE_OFFER_MS` since the old home stopped, the move panel in Settings -> Devices offers Start my first mate here again (design skill `components/devices/DevicesTab`, "Moving your first mate").
 It starts nothing by itself: the captain confirms, warned that the other computer may run the first mate too if it comes back.
 The confirmation reaches the old home through the move's hold, which refuses every other change, so a window beside a command can ask it over the local door (`docs/connection.md`, "Holding for a move").
 The old home refuses it while the destination is back in reach or an order to it is on its way, since the destination may then be starting the first mate itself.

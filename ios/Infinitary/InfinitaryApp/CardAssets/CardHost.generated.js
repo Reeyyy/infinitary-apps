@@ -59024,6 +59024,484 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate is starting a look on ${computer}. Its card will list what can go.`;
   }
+  function devicesMovePanelBarLabel(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مدى تقدّم النقل إلى ${computer}`;
+      case "de":
+        return `Wie weit der Umzug auf ${computer} ist`;
+      case "es":
+        return `Cuánto ha avanzado la mudanza a ${computer}`;
+      case "fr":
+        return `Avancement du déplacement vers ${computer}`;
+      case "ja":
+        return `${computer} への移動の進み具合`;
+      case "ko":
+        return `${computer}(으)로 옮기기 진행 정도`;
+      case "pt-BR":
+        return `Quanto a mudança para ${computer} já avançou`;
+      case "ru":
+        return `Ход переезда на компьютер ${computer}`;
+      case "vi":
+        return `Tiến độ chuyển sang ${computer}`;
+      case "zh-Hans":
+        return `搬移到 ${computer} 的进度`;
+      case "zh-Hant":
+        return `搬移到 ${computer} 的進度`;
+      case "en-XA":
+        return `[Ĥöŵ ƒáŕ ţĥé ɱöṽé ţö ${computer} ĥáš ĝöñé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How far the move to ‬${computer}‮ has gone‬`;
+    }
+    return `How far the move to ${computer} has gone`;
+  }
+  function devicesMovePanelBarText(input2) {
+    const percent = input2.percent;
+    const step = input2.step;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${percent}%، ${step}`;
+      case "de":
+        return `${percent} %, ${step}`;
+      case "es":
+        return `${percent} %, ${step}`;
+      case "fr":
+        return `${percent} %, ${step}`;
+      case "ja":
+        return `${percent}%、${step}`;
+      case "ko":
+        return `${percent}%, ${step}`;
+      case "pt-BR":
+        return `${percent}%, ${step}`;
+      case "ru":
+        return `${percent} %, ${step}`;
+      case "vi":
+        return `${percent}%, ${step}`;
+      case "zh-Hans":
+        return `${percent}%，${step}`;
+      case "zh-Hant":
+        return `${percent}%，${step}`;
+      case "en-XA":
+        return `[${percent}%, ${step} ~]`;
+      case "ar-XB":
+        return `${percent}‮%, ‬${step}`;
+    }
+    return `${percent}%, ${step}`;
+  }
+  function devicesMovePanelFoot() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يواصل نائب القبطان العمل حتى النسخة الأخيرة. يتوقف النقل مؤقتًا ما دام أيٌّ من الحاسوبين نائمًا.`;
+      case "de":
+        return `Dein erster Offizier arbeitet bis zur letzten Kopie weiter. Der Umzug pausiert, solange einer der Computer schläft.`;
+      case "es":
+        return `Tu primer oficial sigue trabajando hasta la última copia. La mudanza se pausa mientras cualquiera de los dos equipos duerme.`;
+      case "fr":
+        return `Votre second continue de travailler jusqu’à la dernière copie. Le déplacement se met en pause tant que l’un des ordinateurs est en veille.`;
+      case "ja":
+        return `一等航海士は最後のコピーまで作業を続けます。どちらかのコンピュータがスリープしている間、移動は一時停止します。`;
+      case "ko":
+        return `일등항해사는 마지막 복사까지 계속 일해요. 두 컴퓨터 중 하나가 잠자기 상태인 동안 옮기기는 멈춰요.`;
+      case "pt-BR":
+        return `Seu imediato continua trabalhando até a última cópia. A mudança pausa enquanto qualquer um dos computadores dorme.`;
+      case "ru":
+        return `Старпом продолжает работать до последней копии. Переезд приостанавливается, пока любой из компьютеров спит.`;
+      case "vi":
+        return `Thuyền phó vẫn làm việc cho đến bản sao cuối. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.`;
+      case "zh-Hans":
+        return `你的大副会一直工作到最后一次复制。任一台电脑睡眠时，搬移会暂停。`;
+      case "zh-Hant":
+        return `你的大副會一直工作到最後一次複製。任一台電腦睡眠時，搬移會暫停。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ķééþš ŵöŕķîñĝ ûñţîļ ţĥé ļášţ çöþý. Ţĥé ɱöṽé þáûšéš ŵĥîļé éîţĥéŕ çöɱþûţéŕ šļééþš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate keeps working until the last copy. The move pauses while either computer sleeps.‬`;
+    }
+    return `Your first mate keeps working until the last copy. The move pauses while either computer sleeps.`;
+  }
+  function devicesMovePanelFootMoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتبعه أجهزتك الأخرى من تلقاء نفسها.`;
+      case "de":
+        return `Deine anderen Geräte folgen von selbst.`;
+      case "es":
+        return `Tus otros dispositivos lo siguen por sí solos.`;
+      case "fr":
+        return `Vos autres appareils suivent d’eux-mêmes.`;
+      case "ja":
+        return `ほかのデバイスも自動でついていきます。`;
+      case "ko":
+        return `다른 기기들도 알아서 따라와요.`;
+      case "pt-BR":
+        return `Seus outros dispositivos acompanham sozinhos.`;
+      case "ru":
+        return `Ваши другие устройства последуют сами.`;
+      case "vi":
+        return `Các thiết bị khác của bạn tự đi theo.`;
+      case "zh-Hans":
+        return `你的其他设备会自动跟上。`;
+      case "zh-Hant":
+        return `你的其他裝置會自動跟上。`;
+      case "en-XA":
+        return `[Ýöûŕ öţĥéŕ ðéṽîçéš ƒöļļöŵ öñ ţĥéîŕ öŵñ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your other devices follow on their own.‬`;
+    }
+    return `Your other devices follow on their own.`;
+  }
+  function devicesMovePanelFootStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف نائب القبطان من أجل النسخة الأخيرة، لذا لم يعد ممكنًا إلغاء النقل. يتوقف النقل مؤقتًا ما دام أيٌّ من الحاسوبين نائمًا.`;
+      case "de":
+        return `Dein erster Offizier hat für die letzte Kopie angehalten, daher lässt sich der Umzug nicht mehr abbrechen. Der Umzug pausiert, solange einer der Computer schläft.`;
+      case "es":
+        return `Tu primer oficial se detuvo para la última copia, así que la mudanza ya no se puede cancelar. La mudanza se pausa mientras cualquiera de los dos equipos duerme.`;
+      case "fr":
+        return `Votre second s’est arrêté pour la dernière copie, le déplacement ne peut donc plus être annulé. Le déplacement se met en pause tant que l’un des ordinateurs est en veille.`;
+      case "ja":
+        return `一等航海士は最後のコピーのために止まったので、移動はもうキャンセルできません。どちらかのコンピュータがスリープしている間、移動は一時停止します。`;
+      case "ko":
+        return `일등항해사가 마지막 복사를 위해 멈춰서 이제 옮기기를 취소할 수 없어요. 두 컴퓨터 중 하나가 잠자기 상태인 동안 옮기기는 멈춰요.`;
+      case "pt-BR":
+        return `Seu imediato parou para a última cópia, então a mudança não pode mais ser cancelada. A mudança pausa enquanto qualquer um dos computadores dorme.`;
+      case "ru":
+        return `Старпом остановился для последней копии, поэтому переезд уже нельзя отменить. Переезд приостанавливается, пока любой из компьютеров спит.`;
+      case "vi":
+        return `Thuyền phó đã dừng để làm bản sao cuối, nên không thể hủy việc chuyển nữa. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.`;
+      case "zh-Hans":
+        return `你的大副已为最后一次复制停下，所以搬移不能再取消。任一台电脑睡眠时，搬移会暂停。`;
+      case "zh-Hant":
+        return `你的大副已為最後一次複製停下，所以搬移不能再取消。任一台電腦睡眠時，搬移會暫停。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţöþþéð ƒöŕ ţĥé ļášţ çöþý, šö ţĥé ɱöṽé çáñ ñö ļöñĝéŕ ƀé çáñçéļļéð. Ţĥé ɱöṽé þáûšéš ŵĥîļé éîţĥéŕ çöɱþûţéŕ šļééþš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stopped for the last copy, so the move can no longer be cancelled. The move pauses while either computer sleeps.‬`;
+    }
+    return `Your first mate stopped for the last copy, so the move can no longer be cancelled. The move pauses while either computer sleeps.`;
+  }
+  function devicesMovePanelLeft(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نحو ${duration2} حتى يتوقف نائب القبطان مؤقتًا`;
+      case "de":
+        return `Noch etwa ${duration2}, bis dein erster Offizier pausiert`;
+      case "es":
+        return `Unos ${duration2} hasta que tu primer oficial se pause`;
+      case "fr":
+        return `Environ ${duration2} avant la pause de votre second`;
+      case "ja":
+        return `一等航海士が一時停止するまで約 ${duration2}`;
+      case "ko":
+        return `일등항해사가 멈추기까지 약 ${duration2}`;
+      case "pt-BR":
+        return `Cerca de ${duration2} até seu imediato pausar`;
+      case "ru":
+        return `Примерно ${duration2} до паузы старпома`;
+      case "vi":
+        return `Khoảng ${duration2} nữa thì thuyền phó tạm dừng`;
+      case "zh-Hans":
+        return `约 ${duration2} 后你的大副暂停`;
+      case "zh-Hant":
+        return `約 ${duration2} 後你的大副暫停`;
+      case "en-XA":
+        return `[Åƀöûţ ${duration2} ûñţîļ ýöûŕ ƒîŕšţ ɱáţé þáûšéš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮About ‬${duration2}‮ until your first mate pauses‬`;
+    }
+    return `About ${duration2} until your first mate pauses`;
+  }
+  function devicesMovePanelLeftLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يظهر الوقت المتبقي بعد دقيقة من النسخ`;
+      case "de":
+        return `Die Restzeit erscheint nach einer Minute Kopieren`;
+      case "es":
+        return `El tiempo restante aparece tras un minuto de copia`;
+      case "fr":
+        return `Le temps restant s’affiche après une minute de copie`;
+      case "ja":
+        return `残り時間はコピー開始の 1 分後に表示されます`;
+      case "ko":
+        return `남은 시간은 복사 1분 뒤에 보여요`;
+      case "pt-BR":
+        return `O tempo restante aparece após um minuto de cópia`;
+      case "ru":
+        return `Оставшееся время появится через минуту копирования`;
+      case "vi":
+        return `Thời gian còn lại hiện sau một phút sao chép`;
+      case "zh-Hans":
+        return `复制一分钟后显示剩余时间`;
+      case "zh-Hant":
+        return `複製一分鐘後顯示剩餘時間`;
+      case "en-XA":
+        return `[Ţîɱé ļéƒţ šĥöŵš áƒţéŕ á ɱîñûţé öƒ çöþýîñĝ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Time left shows after a minute of copying‬`;
+    }
+    return `Time left shows after a minute of copying`;
+  }
+  function devicesMovePanelPausedAt(input2) {
+    const paused = input2.paused;
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ ${time2} · متوقف مؤقتًا منذ ${paused}`;
+      case "de":
+        return `Gestartet ${time2} · pausiert seit ${paused}`;
+      case "es":
+        return `Empezó a las ${time2} · en pausa desde las ${paused}`;
+      case "fr":
+        return `Commencé à ${time2} · en pause depuis ${paused}`;
+      case "ja":
+        return `${time2} に開始 · ${paused} から一時停止中`;
+      case "ko":
+        return `${time2}에 시작 · ${paused}부터 멈춤`;
+      case "pt-BR":
+        return `Começou às ${time2} · pausado desde ${paused}`;
+      case "ru":
+        return `Начат в ${time2} · пауза с ${paused}`;
+      case "vi":
+        return `Bắt đầu lúc ${time2} · tạm dừng từ ${paused}`;
+      case "zh-Hans":
+        return `${time2} 开始 · ${paused} 起暂停`;
+      case "zh-Hant":
+        return `${time2} 開始 · ${paused} 起暫停`;
+      case "en-XA":
+        return `[Šţáŕţéð ${time2} · þáûšéð áţ ${paused} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Started ‬${time2}‮ · paused at ‬${paused}`;
+    }
+    return `Started ${time2} · paused at ${paused}`;
+  }
+  function devicesMovePanelPausedFor(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف مؤقتًا ${duration2}`;
+      case "de":
+        return `${duration2} pausiert`;
+      case "es":
+        return `En pausa ${duration2}`;
+      case "fr":
+        return `En pause ${duration2}`;
+      case "ja":
+        return `一時停止 ${duration2}`;
+      case "ko":
+        return `${duration2} 멈춤`;
+      case "pt-BR":
+        return `Pausado por ${duration2}`;
+      case "ru":
+        return `На паузе ${duration2}`;
+      case "vi":
+        return `Tạm dừng ${duration2}`;
+      case "zh-Hans":
+        return `暂停了 ${duration2}`;
+      case "zh-Hant":
+        return `暫停了 ${duration2}`;
+      case "en-XA":
+        return `[Þáûšéð ${duration2} ~~~]`;
+      case "ar-XB":
+        return `‮Paused ‬${duration2}`;
+    }
+    return `Paused ${duration2}`;
+  }
+  function devicesMovePanelPausedSoFar(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف مؤقتًا منذ ${duration2}`;
+      case "de":
+        return `Bisher ${duration2} pausiert`;
+      case "es":
+        return `En pausa ${duration2} hasta ahora`;
+      case "fr":
+        return `En pause depuis ${duration2}`;
+      case "ja":
+        return `一時停止して ${duration2}`;
+      case "ko":
+        return `지금까지 ${duration2} 멈춤`;
+      case "pt-BR":
+        return `Pausado há ${duration2}`;
+      case "ru":
+        return `На паузе уже ${duration2}`;
+      case "vi":
+        return `Đã tạm dừng ${duration2}`;
+      case "zh-Hans":
+        return `已暂停 ${duration2}`;
+      case "zh-Hant":
+        return `已暫停 ${duration2}`;
+      case "en-XA":
+        return `[Þáûšéð ${duration2} šö ƒáŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Paused ‬${duration2}‮ so far‬`;
+    }
+    return `Paused ${duration2} so far`;
+  }
+  function devicesMovePanelStarted(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأ ${time2}`;
+      case "de":
+        return `Gestartet ${time2}`;
+      case "es":
+        return `Empezó a las ${time2}`;
+      case "fr":
+        return `Commencé à ${time2}`;
+      case "ja":
+        return `${time2} に開始`;
+      case "ko":
+        return `${time2}에 시작`;
+      case "pt-BR":
+        return `Começou às ${time2}`;
+      case "ru":
+        return `Начат в ${time2}`;
+      case "vi":
+        return `Bắt đầu lúc ${time2}`;
+      case "zh-Hans":
+        return `${time2} 开始`;
+      case "zh-Hant":
+        return `${time2} 開始`;
+      case "en-XA":
+        return `[Šţáŕţéð ${time2} ~~~]`;
+      case "ar-XB":
+        return `‮Started ‬${time2}`;
+    }
+    return `Started ${time2}`;
+  }
+  function devicesMovePanelStopped(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف النقل إلى ${computer}`;
+      case "de":
+        return `Der Umzug auf ${computer} wurde beendet`;
+      case "es":
+        return `La mudanza a ${computer} se detuvo`;
+      case "fr":
+        return `Le déplacement vers ${computer} s’est arrêté`;
+      case "ja":
+        return `${computer} への移動は止まりました`;
+      case "ko":
+        return `${computer}(으)로 옮기기가 멈췄어요`;
+      case "pt-BR":
+        return `A mudança para ${computer} parou`;
+      case "ru":
+        return `Переезд на компьютер ${computer} остановлен`;
+      case "vi":
+        return `Việc chuyển sang ${computer} đã dừng`;
+      case "zh-Hans":
+        return `搬移到 ${computer} 已停止`;
+      case "zh-Hant":
+        return `搬移到 ${computer} 已停止`;
+      case "en-XA":
+        return `[Ţĥé ɱöṽé ţö ${computer} šţöþþéð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮The move to ‬${computer}‮ stopped‬`;
+    }
+    return `The move to ${computer} stopped`;
+  }
+  function devicesMovePanelTitle(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري نقل نائب القبطان إلى ${computer}`;
+      case "de":
+        return `Dein erster Offizier zieht auf ${computer} um`;
+      case "es":
+        return `Moviendo tu primer oficial a ${computer}`;
+      case "fr":
+        return `Déplacement de votre second vers ${computer}`;
+      case "ja":
+        return `一等航海士を ${computer} へ移動しています`;
+      case "ko":
+        return `일등항해사를 ${computer}(으)로 옮기는 중`;
+      case "pt-BR":
+        return `Movendo seu imediato para ${computer}`;
+      case "ru":
+        return `Старпом переезжает на компьютер ${computer}`;
+      case "vi":
+        return `Đang chuyển thuyền phó sang ${computer}`;
+      case "zh-Hans":
+        return `正在把你的大副搬移到 ${computer}`;
+      case "zh-Hant":
+        return `正在把你的大副搬移到 ${computer}`;
+      case "en-XA":
+        return `[Ṁöṽîñĝ ýöûŕ ƒîŕšţ ɱáţé ţö ${computer} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Moving your first mate to ‬${computer}`;
+    }
+    return `Moving your first mate to ${computer}`;
+  }
+  function devicesMovePanelTook(input2) {
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استغرق ${duration2}`;
+      case "de":
+        return `Dauerte ${duration2}`;
+      case "es":
+        return `Tardó ${duration2}`;
+      case "fr":
+        return `A duré ${duration2}`;
+      case "ja":
+        return `所要 ${duration2}`;
+      case "ko":
+        return `${duration2} 걸림`;
+      case "pt-BR":
+        return `Levou ${duration2}`;
+      case "ru":
+        return `Занял ${duration2}`;
+      case "vi":
+        return `Mất ${duration2}`;
+      case "zh-Hans":
+        return `用时 ${duration2}`;
+      case "zh-Hant":
+        return `用時 ${duration2}`;
+      case "en-XA":
+        return `[Ţööķ ${duration2} ~~]`;
+      case "ar-XB":
+        return `‮Took ‬${duration2}`;
+    }
+    return `Took ${duration2}`;
+  }
+  function devicesMovePanelWaitingFor(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار ${computer}`;
+      case "de":
+        return `Wartet auf ${computer}`;
+      case "es":
+        return `Esperando a ${computer}`;
+      case "fr":
+        return `En attente de ${computer}`;
+      case "ja":
+        return `${computer} を待っています`;
+      case "ko":
+        return `${computer}을(를) 기다리는 중`;
+      case "pt-BR":
+        return `Esperando por ${computer}`;
+      case "ru":
+        return `Ожидание компьютера ${computer}`;
+      case "vi":
+        return `Đang chờ ${computer}`;
+      case "zh-Hans":
+        return `正在等待 ${computer}`;
+      case "zh-Hant":
+        return `正在等候 ${computer}`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${computer} ~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${computer}`;
+    }
+    return `Waiting for ${computer}`;
+  }
   function devicesMoveProject(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -59541,6 +60019,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${computer} answered over Tailscale at ${address}, where your devices try it first after the move.`;
   }
+  function devicesMoveSizeGb(input2) {
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${size} غ.ب`;
+      case "de":
+        return `${size} GB`;
+      case "es":
+        return `${size} GB`;
+      case "fr":
+        return `${size} Go`;
+      case "ja":
+        return `${size} GB`;
+      case "ko":
+        return `${size}GB`;
+      case "pt-BR":
+        return `${size} GB`;
+      case "ru":
+        return `${size} ГБ`;
+      case "vi":
+        return `${size} GB`;
+      case "zh-Hans":
+        return `${size} GB`;
+      case "zh-Hant":
+        return `${size} GB`;
+      case "en-XA":
+        return `[${size} ĜƁ ~]`;
+      case "ar-XB":
+        return `${size}‮ GB‬`;
+    }
+    return `${size} GB`;
+  }
+  function devicesMoveSizeMb(input2) {
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${size} م.ب`;
+      case "de":
+        return `${size} MB`;
+      case "es":
+        return `${size} MB`;
+      case "fr":
+        return `${size} Mo`;
+      case "ja":
+        return `${size} MB`;
+      case "ko":
+        return `${size}MB`;
+      case "pt-BR":
+        return `${size} MB`;
+      case "ru":
+        return `${size} МБ`;
+      case "vi":
+        return `${size} MB`;
+      case "zh-Hans":
+        return `${size} MB`;
+      case "zh-Hant":
+        return `${size} MB`;
+      case "en-XA":
+        return `[${size} ṀƁ ~]`;
+      case "ar-XB":
+        return `${size}‮ MB‬`;
+    }
+    return `${size} MB`;
+  }
   function devicesMoveSpace(input2) {
     const computer = input2.computer;
     const free = input2.free;
@@ -59610,6 +60152,908 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}‮ has ‬${free}‮ free and needs about ‬${needs}‮ to prepare the move. Free about ‬${short}‮ on ‬${computer}‮ first.‬`;
     }
     return `${computer} has ${free} free and needs about ${needs} to prepare the move. Free about ${short} on ${computer} first.`;
+  }
+  function devicesMoveSpanHours(input2) {
+    const hours = input2.hours;
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${hours} س ${minutes} د`;
+      case "de":
+        return `${hours} Std. ${minutes} Min.`;
+      case "es":
+        return `${hours} h ${minutes} min`;
+      case "fr":
+        return `${hours} h ${minutes} min`;
+      case "ja":
+        return `${hours} 時間 ${minutes} 分`;
+      case "ko":
+        return `${hours}시간 ${minutes}분`;
+      case "pt-BR":
+        return `${hours} h ${minutes} min`;
+      case "ru":
+        return `${hours} ч ${minutes} мин`;
+      case "vi":
+        return `${hours} giờ ${minutes} phút`;
+      case "zh-Hans":
+        return `${hours} 小时 ${minutes} 分钟`;
+      case "zh-Hant":
+        return `${hours} 小時 ${minutes} 分鐘`;
+      case "en-XA":
+        return `[${hours} ĥ ${minutes} ɱîñ ~~~]`;
+      case "ar-XB":
+        return `${hours}‮ h ‬${minutes}‮ min‬`;
+    }
+    return `${hours} h ${minutes} min`;
+  }
+  function devicesMoveSpanMinutes(input2) {
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${minutes} د`;
+      case "de":
+        return `${minutes} Min.`;
+      case "es":
+        return `${minutes} min`;
+      case "fr":
+        return `${minutes} min`;
+      case "ja":
+        return `${minutes} 分`;
+      case "ko":
+        return `${minutes}분`;
+      case "pt-BR":
+        return `${minutes} min`;
+      case "ru":
+        return `${minutes} мин`;
+      case "vi":
+        return `${minutes} phút`;
+      case "zh-Hans":
+        return `${minutes} 分钟`;
+      case "zh-Hant":
+        return `${minutes} 分鐘`;
+      case "en-XA":
+        return `[${minutes} ɱîñ ~~]`;
+      case "ar-XB":
+        return `${minutes}‮ min‬`;
+    }
+    return `${minutes} min`;
+  }
+  function devicesMoveSpanSeconds(input2) {
+    const seconds = input2.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${seconds} ث`;
+      case "de":
+        return `${seconds} s`;
+      case "es":
+        return `${seconds} s`;
+      case "fr":
+        return `${seconds} s`;
+      case "ja":
+        return `${seconds} 秒`;
+      case "ko":
+        return `${seconds}초`;
+      case "pt-BR":
+        return `${seconds} s`;
+      case "ru":
+        return `${seconds} с`;
+      case "vi":
+        return `${seconds} giây`;
+      case "zh-Hans":
+        return `${seconds} 秒`;
+      case "zh-Hant":
+        return `${seconds} 秒`;
+      case "en-XA":
+        return `[${seconds} š ~]`;
+      case "ar-XB":
+        return `${seconds}‮ s‬`;
+    }
+    return `${seconds} s`;
+  }
+  function devicesMoveStepAboutFiles(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا ملفات`;
+          case "one":
+            return `نحو ملف واحد`;
+          case "two":
+            return `نحو ملفين`;
+          case "few":
+            return `نحو ${count} ملفات`;
+          case "many":
+            return `نحو ${count} ملفًا`;
+          default:
+            return `نحو ${count} ملف`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `etwa ${count} Datei`;
+          default:
+            return `etwa ${count} Dateien`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `unos ${count} archivo`;
+          case "many":
+            return `unos ${count} de archivos`;
+          default:
+            return `unos ${count} archivos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `environ ${count} fichier`;
+          case "many":
+            return `environ ${count} de fichiers`;
+          default:
+            return `environ ${count} fichiers`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `約 ${count} 件のファイル`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `파일 약 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `cerca de ${count} arquivo`;
+          case "many":
+            return `cerca de ${count} de arquivos`;
+          default:
+            return `cerca de ${count} arquivos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `примерно ${count} файл`;
+          case "few":
+            return `примерно ${count} файла`;
+          case "many":
+            return `примерно ${count} файлов`;
+          default:
+            return `примерно ${count} файла`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `khoảng ${count} tệp`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `约 ${count} 个文件`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `約 ${count} 個檔案`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[áƀöûţ ${count} ƒîļé ~~~~]`;
+          default:
+            return `[áƀöûţ ${count} ƒîļéš ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮about ‬${count}‮ file‬`;
+          default:
+            return `‮about ‬${count}‮ files‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `about ${count} file`;
+      default:
+        return `about ${count} files`;
+    }
+  }
+  function devicesMoveStepCopied(input2) {
+    const done = input2.done;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${done} من ${total}`;
+      case "de":
+        return `${done} von ${total}`;
+      case "es":
+        return `${done} de ${total}`;
+      case "fr":
+        return `${done} sur ${total}`;
+      case "ja":
+        return `${total} 中 ${done}`;
+      case "ko":
+        return `${total} 중 ${done}`;
+      case "pt-BR":
+        return `${done} de ${total}`;
+      case "ru":
+        return `${done} из ${total}`;
+      case "vi":
+        return `${done}/${total}`;
+      case "zh-Hans":
+        return `${done}/${total}`;
+      case "zh-Hant":
+        return `${done}/${total}`;
+      case "en-XA":
+        return `[${done} öƒ ${total} ~~]`;
+      case "ar-XB":
+        return `${done}‮ of ‬${total}`;
+    }
+    return `${done} of ${total}`;
+  }
+  function devicesMoveStepCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ السجل`;
+      case "de":
+        return `Protokoll kopieren`;
+      case "es":
+        return `Copiar el registro`;
+      case "fr":
+        return `Copier la fiche`;
+      case "ja":
+        return `記録をコピーする`;
+      case "ko":
+        return `기록 복사하기`;
+      case "pt-BR":
+        return `Copiar o registro`;
+      case "ru":
+        return `Скопировать журнал`;
+      case "vi":
+        return `Sao chép hồ sơ`;
+      case "zh-Hans":
+        return `复制记录`;
+      case "zh-Hant":
+        return `複製紀錄`;
+      case "en-XA":
+        return `[Çöþý ţĥé ŕéçöŕð ~~~~~]`;
+      case "ar-XB":
+        return `‮Copy the record‬`;
+    }
+    return `Copy the record`;
+  }
+  function devicesMoveStepFiles(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا ملفات`;
+          case "one":
+            return `ملف واحد`;
+          case "two":
+            return `ملفان`;
+          case "few":
+            return `${count} ملفات`;
+          case "many":
+            return `${count} ملفًا`;
+          default:
+            return `${count} ملف`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Datei`;
+          default:
+            return `${count} Dateien`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} archivo`;
+          case "many":
+            return `${count} de archivos`;
+          default:
+            return `${count} archivos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} fichier`;
+          case "many":
+            return `${count} de fichiers`;
+          default:
+            return `${count} fichiers`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のファイル`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `파일 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} arquivo`;
+          case "many":
+            return `${count} de arquivos`;
+          default:
+            return `${count} arquivos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} файл`;
+          case "few":
+            return `${count} файла`;
+          case "many":
+            return `${count} файлов`;
+          default:
+            return `${count} файла`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} tệp`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个文件`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個檔案`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ƒîļé ~~]`;
+          default:
+            return `[${count} ƒîļéš ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ file‬`;
+          default:
+            return `${count}‮ files‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} file`;
+      default:
+        return `${count} files`;
+    }
+  }
+  function devicesMoveStepLast() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النسخة الأخيرة`;
+      case "de":
+        return `Letzte Kopie`;
+      case "es":
+        return `Última copia`;
+      case "fr":
+        return `Dernière copie`;
+      case "ja":
+        return `最後のコピー`;
+      case "ko":
+        return `마지막 복사`;
+      case "pt-BR":
+        return `Última cópia`;
+      case "ru":
+        return `Последняя копия`;
+      case "vi":
+        return `Bản sao cuối`;
+      case "zh-Hans":
+        return `最后一次复制`;
+      case "zh-Hant":
+        return `最後一次複製`;
+      case "en-XA":
+        return `[Ļášţ çöþý ~~~]`;
+      case "ar-XB":
+        return `‮Last copy‬`;
+    }
+    return `Last copy`;
+  }
+  function devicesMoveStepLastNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من هنا يتوقف نائب القبطان مؤقتًا`;
+      case "de":
+        return `ab hier pausiert dein erster Offizier`;
+      case "es":
+        return `tu primer oficial se pausa desde aquí`;
+      case "fr":
+        return `votre second se met en pause à partir d’ici`;
+      case "ja":
+        return `ここから一等航海士は一時停止します`;
+      case "ko":
+        return `여기서부터 일등항해사가 잠시 멈춰요`;
+      case "pt-BR":
+        return `seu imediato pausa a partir daqui`;
+      case "ru":
+        return `отсюда старпом приостанавливается`;
+      case "vi":
+        return `thuyền phó tạm dừng từ đây`;
+      case "zh-Hans":
+        return `你的大副从这里开始暂停`;
+      case "zh-Hant":
+        return `你的大副從這裡開始暫停`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé þáûšéš ƒŕöɱ ĥéŕé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate pauses from here‬`;
+    }
+    return `your first mate pauses from here`;
+  }
+  function devicesMoveStepList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد ملفات السجل`;
+      case "de":
+        return `Dateien des Protokolls auflisten`;
+      case "es":
+        return `Listar los archivos del registro`;
+      case "fr":
+        return `Lister les fichiers de la fiche`;
+      case "ja":
+        return `記録のファイルを一覧にする`;
+      case "ko":
+        return `기록 파일 목록 만들기`;
+      case "pt-BR":
+        return `Listar os arquivos do registro`;
+      case "ru":
+        return `Составить список файлов журнала`;
+      case "vi":
+        return `Liệt kê các tệp của hồ sơ`;
+      case "zh-Hans":
+        return `列出记录中的文件`;
+      case "zh-Hant":
+        return `列出紀錄中的檔案`;
+      case "en-XA":
+        return `[Ļîšţ ţĥé ŕéçöŕð'š ƒîļéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List the record's files‬`;
+    }
+    return `List the record's files`;
+  }
+  function devicesMoveStepListed(input2) {
+    const done = input2.done;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${done} من نحو ${total} ملف`;
+      case "de":
+        return `${done} von etwa ${total} Dateien`;
+      case "es":
+        return `${done} de unos ${total} archivos`;
+      case "fr":
+        return `${done} sur environ ${total} fichiers`;
+      case "ja":
+        return `約 ${total} 件中 ${done} 件のファイル`;
+      case "ko":
+        return `약 ${total}개 중 ${done}개 파일`;
+      case "pt-BR":
+        return `${done} de cerca de ${total} arquivos`;
+      case "ru":
+        return `${done} из примерно ${total} файлов`;
+      case "vi":
+        return `${done} trong khoảng ${total} tệp`;
+      case "zh-Hans":
+        return `约 ${total} 个文件中的 ${done} 个`;
+      case "zh-Hant":
+        return `約 ${total} 個檔案中的 ${done} 個`;
+      case "en-XA":
+        return `[${done} öƒ áƀöûţ ${total} ƒîļéš ~~~~~~]`;
+      case "ar-XB":
+        return `${done}‮ of about ‬${total}‮ files‬`;
+    }
+    return `${done} of about ${total} files`;
+  }
+  function devicesMoveStepMoved(input2) {
+    const done = input2.done;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نُقل ${done} من ${total}`;
+      case "de":
+        return `${done} von ${total} verschoben`;
+      case "es":
+        return `${done} de ${total} movidas`;
+      case "fr":
+        return `${done} sur ${total} déplacées`;
+      case "ja":
+        return `${total} 件中 ${done} 件移動済み`;
+      case "ko":
+        return `${total}개 중 ${done}개 옮김`;
+      case "pt-BR":
+        return `${done} de ${total} movidas`;
+      case "ru":
+        return `перенесено ${done} из ${total}`;
+      case "vi":
+        return `đã chuyển ${done}/${total}`;
+      case "zh-Hans":
+        return `已移动 ${done}/${total}`;
+      case "zh-Hant":
+        return `已移動 ${done}/${total}`;
+      case "en-XA":
+        return `[${done} öƒ ${total} ɱöṽéð ~~~~]`;
+      case "ar-XB":
+        return `${done}‮ of ‬${total}‮ moved‬`;
+    }
+    return `${done} of ${total} moved`;
+  }
+  function devicesMoveStepProjectCount(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا مشاريع`;
+          case "one":
+            return `مشروع واحد`;
+          case "two":
+            return `مشروعان`;
+          case "few":
+            return `${count} مشاريع`;
+          case "many":
+            return `${count} مشروعًا`;
+          default:
+            return `${count} مشروع`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Projekt`;
+          default:
+            return `${count} Projekte`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} proyecto`;
+          case "many":
+            return `${count} de proyectos`;
+          default:
+            return `${count} proyectos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} projet`;
+          case "many":
+            return `${count} de projets`;
+          default:
+            return `${count} projets`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件のプロジェクト`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `프로젝트 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} projeto`;
+          case "many":
+            return `${count} de projetos`;
+          default:
+            return `${count} projetos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} проект`;
+          case "few":
+            return `${count} проекта`;
+          case "many":
+            return `${count} проектов`;
+          default:
+            return `${count} проекта`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} dự án`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 个项目`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 個專案`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} þŕöĵéçţ ~~~]`;
+          default:
+            return `[${count} þŕöĵéçţš ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ project‬`;
+          default:
+            return `${count}‮ projects‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} project`;
+      default:
+        return `${count} projects`;
+    }
+  }
+  function devicesMoveStepProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجميع المشاريع وإرسالها`;
+      case "de":
+        return `Projekte packen und senden`;
+      case "es":
+        return `Empaquetar y enviar los proyectos`;
+      case "fr":
+        return `Préparer et envoyer les projets`;
+      case "ja":
+        return `プロジェクトをまとめて送る`;
+      case "ko":
+        return `프로젝트 묶어 보내기`;
+      case "pt-BR":
+        return `Empacotar e enviar os projetos`;
+      case "ru":
+        return `Упаковать и отправить проекты`;
+      case "vi":
+        return `Đóng gói và gửi các dự án`;
+      case "zh-Hans":
+        return `打包并发送项目`;
+      case "zh-Hant":
+        return `打包並傳送專案`;
+      case "en-XA":
+        return `[Þáçķ áñð šéñð þŕöĵéçţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pack and send projects‬`;
+    }
+    return `Pack and send projects`;
+  }
+  function devicesMoveStepRate(input2) {
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${size} في الدقيقة`;
+      case "de":
+        return `${size} pro Minute`;
+      case "es":
+        return `${size} por minuto`;
+      case "fr":
+        return `${size} par minute`;
+      case "ja":
+        return `毎分 ${size}`;
+      case "ko":
+        return `분당 ${size}`;
+      case "pt-BR":
+        return `${size} por minuto`;
+      case "ru":
+        return `${size} в минуту`;
+      case "vi":
+        return `${size} mỗi phút`;
+      case "zh-Hans":
+        return `每分钟 ${size}`;
+      case "zh-Hant":
+        return `每分鐘 ${size}`;
+      case "en-XA":
+        return `[${size} á ɱîñûţé ~~~]`;
+      case "ar-XB":
+        return `${size}‮ a minute‬`;
+    }
+    return `${size} a minute`;
+  }
+  function devicesMoveStepRunning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل`;
+      case "de":
+        return `läuft`;
+      case "es":
+        return `en marcha`;
+      case "fr":
+        return `en marche`;
+      case "ja":
+        return `動作中`;
+      case "ko":
+        return `실행 중`;
+      case "pt-BR":
+        return `em execução`;
+      case "ru":
+        return `работает`;
+      case "vi":
+        return `đang chạy`;
+      case "zh-Hans":
+        return `运行中`;
+      case "zh-Hant":
+        return `執行中`;
+      case "en-XA":
+        return `[ŕûññîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮running‬`;
+    }
+    return `running`;
+  }
+  function devicesMoveStepSent(input2) {
+    const done = input2.done;
+    const total = input2.total;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُرسل ${done} من ${total}`;
+      case "de":
+        return `${done} von ${total} gesendet`;
+      case "es":
+        return `${done} de ${total} enviados`;
+      case "fr":
+        return `${done} sur ${total} envoyés`;
+      case "ja":
+        return `${total} 件中 ${done} 件送信済み`;
+      case "ko":
+        return `${total}개 중 ${done}개 보냄`;
+      case "pt-BR":
+        return `${done} de ${total} enviados`;
+      case "ru":
+        return `отправлено ${done} из ${total}`;
+      case "vi":
+        return `đã gửi ${done}/${total}`;
+      case "zh-Hans":
+        return `已发送 ${done}/${total}`;
+      case "zh-Hant":
+        return `已傳送 ${done}/${total}`;
+      case "en-XA":
+        return `[${done} öƒ ${total} šéñţ ~~~]`;
+      case "ar-XB":
+        return `${done}‮ of ‬${total}‮ sent‬`;
+    }
+    return `${done} of ${total} sent`;
+  }
+  function devicesMoveStepStart(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البدء على ${computer}`;
+      case "de":
+        return `Auf ${computer} starten`;
+      case "es":
+        return `Iniciar en ${computer}`;
+      case "fr":
+        return `Démarrer sur ${computer}`;
+      case "ja":
+        return `${computer} で起動する`;
+      case "ko":
+        return `${computer}에서 시작하기`;
+      case "pt-BR":
+        return `Iniciar em ${computer}`;
+      case "ru":
+        return `Запуск на компьютере ${computer}`;
+      case "vi":
+        return `Khởi động trên ${computer}`;
+      case "zh-Hans":
+        return `在 ${computer} 上启动`;
+      case "zh-Hant":
+        return `在 ${computer} 上啟動`;
+      case "en-XA":
+        return `[Šţáŕţ öñ ${computer} ~~~]`;
+      case "ar-XB":
+        return `‮Start on ‬${computer}`;
+    }
+    return `Start on ${computer}`;
+  }
+  function devicesMoveStepStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري وضع نائب القبطان هناك`;
+      case "de":
+        return `dein erster Offizier wird dort eingerichtet`;
+      case "es":
+        return `colocando a tu primer oficial allí`;
+      case "fr":
+        return `mise en place de votre second là-bas`;
+      case "ja":
+        return `一等航海士を向こうに配置しています`;
+      case "ko":
+        return `일등항해사를 그곳에 자리 잡는 중`;
+      case "pt-BR":
+        return `colocando seu imediato lá`;
+      case "ru":
+        return `старпом размещается там`;
+      case "vi":
+        return `đang đặt thuyền phó vào chỗ ở đó`;
+      case "zh-Hans":
+        return `正在那边安置你的大副`;
+      case "zh-Hant":
+        return `正在那邊安置你的大副`;
+      case "en-XA":
+        return `[þûţţîñĝ ýöûŕ ƒîŕšţ ɱáţé îñ þļáçé ţĥéŕé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮putting your first mate in place there‬`;
+    }
+    return `putting your first mate in place there`;
+  }
+  function devicesMoveStepTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل المهام التي بدأت`;
+      case "de":
+        return `Gestartete Aufgaben verschieben`;
+      case "es":
+        return `Mover las tareas iniciadas`;
+      case "fr":
+        return `Déplacer les tâches démarrées`;
+      case "ja":
+        return `開始済みのタスクを移す`;
+      case "ko":
+        return `시작된 작업 옮기기`;
+      case "pt-BR":
+        return `Mover as tarefas iniciadas`;
+      case "ru":
+        return `Перенести запущенные задачи`;
+      case "vi":
+        return `Chuyển các tác vụ đã khởi chạy`;
+      case "zh-Hans":
+        return `移动已开始的任务`;
+      case "zh-Hant":
+        return `移動已開始的任務`;
+      case "en-XA":
+        return `[Ṁöṽé šţáŕţéð ţášķš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Move started tasks‬`;
+    }
+    return `Move started tasks`;
+  }
+  function devicesMoveStepWaiting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر`;
+      case "de":
+        return `wartet`;
+      case "es":
+        return `esperando`;
+      case "fr":
+        return `en attente`;
+      case "ja":
+        return `待機中`;
+      case "ko":
+        return `기다리는 중`;
+      case "pt-BR":
+        return `esperando`;
+      case "ru":
+        return `ждёт`;
+      case "vi":
+        return `đang chờ`;
+      case "zh-Hans":
+        return `等待中`;
+      case "zh-Hant":
+        return `等候中`;
+      case "en-XA":
+        return `[ŵáîţîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮waiting‬`;
+    }
+    return `waiting`;
   }
   function devicesMoveStoppedAnswering(input2) {
     const computer = input2.computer;
@@ -130517,33 +131961,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const device = input2.device;
     switch (currentLanguage()) {
       case "ar":
-        return `يتوقف نائب القبطان لحظة ريثما ينتقل سجله كله، ثم يعمل على ${device}، وتتبعه أجهزتك الأخرى من تلقاء نفسها.`;
+        return `يواصل نائب القبطان العمل ريثما ينتقل سجله، ويتوقف مؤقتًا من أجل النسخة الأخيرة، ثم يعمل على ${device}، وتتبعه أجهزتك الأخرى من تلقاء نفسها.`;
       case "de":
-        return `Dein erster Offizier pausiert kurz, während sein ganzes Protokoll hinübergeht, und läuft dann auf ${device}; deine anderen Geräte folgen von selbst.`;
+        return `Dein erster Offizier arbeitet weiter, während sein Protokoll hinübergeht, pausiert für die letzte Kopie und läuft dann auf ${device}; deine anderen Geräte folgen von selbst.`;
       case "es":
-        return `Tu primer oficial se detiene un momento mientras pasa todo su registro y luego funciona en ${device}, y tus otros dispositivos lo siguen solos.`;
+        return `Tu primer oficial sigue trabajando mientras su registro pasa, se pausa para la última copia y luego funciona en ${device}, y tus otros dispositivos lo siguen por sí solos.`;
       case "fr":
-        return `Votre second s’arrête un instant le temps que tout son historique passe, puis tourne sur ${device}, et vos autres appareils suivent d’eux-mêmes.`;
+        return `Votre second continue de travailler pendant que sa fiche passe, se met en pause pour la dernière copie, puis tourne sur ${device}, et vos autres appareils suivent d’eux-mêmes.`;
       case "ja":
-        return `一等航海士は記録をすべて移す間だけ少し止まり、その後 ${device} で動きます。ほかのデバイスも自動でついていきます。`;
+        return `一等航海士は記録を移している間も作業を続け、最後のコピーのために一時停止してから ${device} で動きます。ほかのデバイスも自動でついていきます。`;
       case "ko":
-        return `일등항해사는 모든 기록이 넘어가는 동안 잠시 멈췄다가 ${device}에서 실행되고, 다른 기기도 알아서 따라가요.`;
+        return `일등항해사는 기록이 옮겨지는 동안 계속 일하다가 마지막 복사를 위해 잠시 멈추고, 그다음 ${device}에서 실행돼요. 다른 기기들도 알아서 따라와요.`;
       case "pt-BR":
-        return `Seu imediato pausa por um momento enquanto todo o registro passa e depois roda em ${device}, e seus outros dispositivos o seguem sozinhos.`;
+        return `Seu imediato continua trabalhando enquanto o registro passa, pausa para a última cópia e então roda em ${device}, e seus outros dispositivos acompanham sozinhos.`;
       case "ru":
-        return `Ваш старпом ненадолго остановится, пока переносится весь его журнал, а затем заработает на компьютере ${device}. Остальные ваши устройства переключатся сами.`;
+        return `Старпом продолжает работать, пока переходит его журнал, приостанавливается для последней копии, затем работает на компьютере ${device}, а ваши другие устройства последуют сами.`;
       case "vi":
-        return `Thuyền phó của bạn sẽ tạm dừng một lát trong khi toàn bộ hồ sơ được chuyển sang, rồi tiếp tục chạy trên ${device}, còn các thiết bị khác của bạn sẽ tự động theo sang.`;
+        return `Thuyền phó vẫn làm việc trong khi hồ sơ được chuyển, tạm dừng để làm bản sao cuối, rồi chạy trên ${device}, và các thiết bị khác của bạn tự đi theo.`;
       case "zh-Hans":
-        return `你的大副会短暂暂停，等它的全部记录转过去，然后在 ${device} 上运行，你的其他设备也会自动跟过去。`;
+        return `你的大副在记录传过去时继续工作，在最后一次复制时暂停，然后在 ${device} 上运行，你的其他设备会自动跟上。`;
       case "zh-Hant":
-        return `你的大副會短暫暫停，等它的全部紀錄轉過去，然後在 ${device} 上執行，你的其他裝置也會自動跟過去。`;
+        return `你的大副在紀錄傳過去時繼續工作，在最後一次複製時暫停，然後在 ${device} 上執行，你的其他裝置會自動跟上。`;
       case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé þáûšéš ƒöŕ á ɱöɱéñţ ŵĥîļé îţš ŵĥöļé ŕéçöŕð çŕöššéš, ţĥéñ ŕûñš öñ ${device}, áñð ýöûŕ öţĥéŕ ðéṽîçéš ƒöļļöŵ öñ ţĥéîŕ öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ķééþš ŵöŕķîñĝ ŵĥîļé îţš ŕéçöŕð çŕöššéš, þáûšéš ƒöŕ ţĥé ļášţ çöþý, ţĥéñ ŕûñš öñ ${device}, áñð ýöûŕ öţĥéŕ ðéṽîçéš ƒöļļöŵ öñ ţĥéîŕ öŵñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your first mate pauses for a moment while its whole record crosses, then runs on ‬${device}‮, and your other devices follow on their own.‬`;
+        return `‮Your first mate keeps working while its record crosses, pauses for the last copy, then runs on ‬${device}‮, and your other devices follow on their own.‬`;
     }
-    return `Your first mate pauses for a moment while its whole record crosses, then runs on ${device}, and your other devices follow on their own.`;
+    return `Your first mate keeps working while its record crosses, pauses for the last copy, then runs on ${device}, and your other devices follow on their own.`;
   }
   function settingsDevicesMoveSecretsGoApprovers(input2) {
     const device = input2.device;
@@ -213349,6 +214793,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveLookOff,
     devicesMoveLookRoom,
     devicesMoveLookStarted,
+    devicesMovePanelBarLabel,
+    devicesMovePanelBarText,
+    devicesMovePanelFoot,
+    devicesMovePanelFootMoved,
+    devicesMovePanelFootStopped,
+    devicesMovePanelLeft,
+    devicesMovePanelLeftLater,
+    devicesMovePanelPausedAt,
+    devicesMovePanelPausedFor,
+    devicesMovePanelPausedSoFar,
+    devicesMovePanelStarted,
+    devicesMovePanelStopped,
+    devicesMovePanelTitle,
+    devicesMovePanelTook,
+    devicesMovePanelWaitingFor,
     devicesMoveProject,
     devicesMoveProjects,
     devicesMoveReachAt,
@@ -213365,8 +214824,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveReachUnchecked,
     devicesMoveReached,
     devicesMoveReachedTailscale,
+    devicesMoveSizeGb,
+    devicesMoveSizeMb,
     devicesMoveSpace,
     devicesMoveSpaceHere,
+    devicesMoveSpanHours,
+    devicesMoveSpanMinutes,
+    devicesMoveSpanSeconds,
+    devicesMoveStepAboutFiles,
+    devicesMoveStepCopied,
+    devicesMoveStepCopy,
+    devicesMoveStepFiles,
+    devicesMoveStepLast,
+    devicesMoveStepLastNext,
+    devicesMoveStepList,
+    devicesMoveStepListed,
+    devicesMoveStepMoved,
+    devicesMoveStepProjectCount,
+    devicesMoveStepProjects,
+    devicesMoveStepRate,
+    devicesMoveStepRunning,
+    devicesMoveStepSent,
+    devicesMoveStepStart,
+    devicesMoveStepStarting,
+    devicesMoveStepTasks,
+    devicesMoveStepWaiting,
     devicesMoveStoppedAnswering,
     devicesMoveTask,
     devicesMoveTasks,
@@ -219447,6 +220929,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveLookOff": [],
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],
+    "devicesMovePanelBarLabel": ["computer"],
+    "devicesMovePanelBarText": ["percent", "step"],
+    "devicesMovePanelFoot": [],
+    "devicesMovePanelFootMoved": [],
+    "devicesMovePanelFootStopped": [],
+    "devicesMovePanelLeft": ["duration"],
+    "devicesMovePanelLeftLater": [],
+    "devicesMovePanelPausedAt": ["paused", "time"],
+    "devicesMovePanelPausedFor": ["duration"],
+    "devicesMovePanelPausedSoFar": ["duration"],
+    "devicesMovePanelStarted": ["time"],
+    "devicesMovePanelStopped": ["computer"],
+    "devicesMovePanelTitle": ["computer"],
+    "devicesMovePanelTook": ["duration"],
+    "devicesMovePanelWaitingFor": ["computer"],
     "devicesMoveProject": ["computer"],
     "devicesMoveProjects": ["computer", "count", "index"],
     "devicesMoveReachAt": ["address", "why"],
@@ -219463,8 +220960,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveReachUnchecked": ["computer", "devices"],
     "devicesMoveReached": ["address", "computer"],
     "devicesMoveReachedTailscale": ["address", "computer"],
+    "devicesMoveSizeGb": ["size"],
+    "devicesMoveSizeMb": ["size"],
     "devicesMoveSpace": ["computer", "free", "needs", "short"],
     "devicesMoveSpaceHere": ["computer", "free", "needs", "short"],
+    "devicesMoveSpanHours": ["hours", "minutes"],
+    "devicesMoveSpanMinutes": ["minutes"],
+    "devicesMoveSpanSeconds": ["seconds"],
+    "devicesMoveStepAboutFiles": ["count"],
+    "devicesMoveStepCopied": ["done", "total"],
+    "devicesMoveStepCopy": [],
+    "devicesMoveStepFiles": ["count"],
+    "devicesMoveStepLast": [],
+    "devicesMoveStepLastNext": [],
+    "devicesMoveStepList": [],
+    "devicesMoveStepListed": ["done", "total"],
+    "devicesMoveStepMoved": ["done", "total"],
+    "devicesMoveStepProjectCount": ["count"],
+    "devicesMoveStepProjects": [],
+    "devicesMoveStepRate": ["size"],
+    "devicesMoveStepRunning": [],
+    "devicesMoveStepSent": ["done", "total"],
+    "devicesMoveStepStart": ["computer"],
+    "devicesMoveStepStarting": [],
+    "devicesMoveStepTasks": [],
+    "devicesMoveStepWaiting": [],
     "devicesMoveStoppedAnswering": ["computer"],
     "devicesMoveTask": ["computer"],
     "devicesMoveTasks": ["computer", "done", "total"],

@@ -595,7 +595,7 @@
   "settingsDevicesMoveNothing": "問題はありません。",
   "settingsDevicesMoveNow": "今すぐ移す",
   "settingsDevicesMoveQuestion": "一等航海士を {device} へ移しますか？",
-  "settingsDevicesMoveSay": "一等航海士は記録をすべて移す間だけ少し止まり、その後 {device} で動きます。ほかのデバイスも自動でついていきます。",
+  "settingsDevicesMoveSay": "一等航海士は記録を移している間も作業を続け、最後のコピーのために一時停止してから {device} で動きます。ほかのデバイスも自動でついていきます。",
   "settingsDevicesMoveSecretsGoApprovers": "「今すぐ移す」でこのコンピューターで確認すると、シークレットも {device} 自身の鍵で封をして一緒に移ります。承認するデバイスも一緒に移ります。保存された判断は、そこでは空から始まります。",
   "settingsDevicesMoveSecretsGoApproversHere": "「今すぐ移す」でこのコンピューターで確認すると、シークレットも {device} 自身の鍵で封をして一緒に移ります。承認するデバイスも一緒に移り、このコンピューターもその一つになります。保存された判断は、そこでは空から始まります。",
   "settingsDevicesMoveSecretsGoOwn": "「今すぐ移す」でこのコンピューターで確認すると、シークレットも {device} 自身の鍵で封をして一緒に移ります。{device} には独自のシークレットがあるため、そこで一等航海士がどちらを使うか尋ねます。",

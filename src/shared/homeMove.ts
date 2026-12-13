@@ -517,6 +517,49 @@ export const homeMoveReadySchema = z.object({
 });
 export type HomeMoveReady = z.infer<typeof homeMoveReadySchema>;
 
+/**
+ * The move's six steps in the order they run, each one segment of the move
+ * panel's bar (docs/devices.md, "Where a move stands").
+ */
+export const HOME_MOVE_STEPS = ["tasks", "projects", "list", "copy", "last", "start"] as const;
+export type HomeMoveStepId = (typeof HOME_MOVE_STEPS)[number];
+
+/** Times are milliseconds since the epoch on the computer the first mate moves from. */
+export const homeMoveStepSchema = z.object({
+  id: z.enum(HOME_MOVE_STEPS),
+  /** `waiting` and `failed` are the running step's own states: it waits for the destination, or the move failed there. */
+  state: z.enum(["next", "now", "waiting", "failed", "done"]),
+  /** Whole percent of the move this step stands for; the six add up to 100. */
+  share: z.number().int().min(0).max(100),
+  /** How much of this step is done, from 0 to 1; it only grows across one move. */
+  fill: z.number().min(0).max(1),
+  /** Items: started tasks moved of those asked, projects sent of all, files listed of the files counted. */
+  done: z.number().int().nonnegative().optional(),
+  total: z.number().int().nonnegative().optional(),
+  /** Bytes crossed of the bytes to cross; before the step starts, `ofBytes` is its measured size. */
+  bytes: z.number().int().nonnegative().optional(),
+  ofBytes: z.number().int().nonnegative().optional(),
+  startedAt: z.number().int().nonnegative().optional(),
+  endedAt: z.number().int().nonnegative().optional(),
+});
+export type HomeMoveStep = z.infer<typeof homeMoveStepSchema>;
+
+/** Each step of a move with when it began, when the first mate stopped, and the copy's recent rate. */
+export const homeMoveStepsSchema = z.object({
+  /** Absent on a move a launch took up again after the stop, whose start this computer no longer knows. */
+  startedAt: z.number().int().nonnegative().optional(),
+  pausedAt: z.number().int().nonnegative().optional(),
+  steps: z.array(homeMoveStepSchema).max(HOME_MOVE_STEPS.length),
+  /** Bytes a minute the record's copy crossed over its last two minutes, once it has copied for a minute. */
+  rate: z.number().nonnegative().optional(),
+});
+export type HomeMoveSteps = z.infer<typeof homeMoveStepsSchema>;
+
+/** The whole move's share done, from 0 to 1: each step's share times how much of it is done. */
+export function moveShare(steps: readonly Pick<HomeMoveStep, "share" | "fill">[]): number {
+  return steps.reduce((sum, step) => sum + step.share * step.fill, 0) / 100;
+}
+
 /** Where a move stands, pushed whole at each change (`inf:home-move:progress`). */
 export const homeMoveProgressSchema = z.object({
   deviceId: z.string().min(1).max(64),
@@ -531,5 +574,7 @@ export const homeMoveProgressSchema = z.object({
    * the first mate here again (docs/devices.md, "A destination that never answers").
    */
   startHere: z.literal(true).optional(),
+  /** Each step of the move, beside `stage` and `text` (contract change `home-move-steps`); an older home sends none. */
+  move: homeMoveStepsSchema.optional(),
 });
 export type HomeMoveProgress = z.infer<typeof homeMoveProgressSchema>;

@@ -609,7 +609,7 @@
   "settingsDevicesMoveNothing": "Nada impede.",
   "settingsDevicesMoveNow": "Mudar agora",
   "settingsDevicesMoveQuestion": "Mudar seu imediato para {device}?",
-  "settingsDevicesMoveSay": "Seu imediato pausa por um momento enquanto todo o registro passa e depois roda em {device}, e seus outros dispositivos o seguem sozinhos.",
+  "settingsDevicesMoveSay": "Seu imediato continua trabalhando enquanto o registro passa, pausa para a última cópia e então roda em {device}, e seus outros dispositivos acompanham sozinhos.",
   "settingsDevicesMoveSecretsGoApprovers": "Seus Segredos vão junto, selados com o próprio cadeado de {device}, assim que você confirmar neste computador em Mudar agora. Seus dispositivos que aprovam também vão junto. Escolhas salvas começam vazias lá.",
   "settingsDevicesMoveSecretsGoApproversHere": "Seus Segredos vão junto, selados com o próprio cadeado de {device}, assim que você confirmar neste computador em Mudar agora. Seus dispositivos que aprovam vão junto, e este computador passa a ser um deles. Escolhas salvas começam vazias lá.",
   "settingsDevicesMoveSecretsGoOwn": "Seus Segredos vão junto, selados com o próprio cadeado de {device}, assim que você confirmar neste computador em Mudar agora. {device} tem Segredos próprios, então seu imediato lá pergunta quais usar.",

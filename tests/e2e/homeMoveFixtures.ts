@@ -46,6 +46,7 @@ export async function moveNow(page: Page, deviceId: string) {
   const now = ready.getByRole("button", { name: m.settingsDevicesMoveNow() });
   await expect(now).toBeEnabled({ timeout: 30_000 });
   await pressKey(now, "Enter");
-  await expect(ready.locator('[role="status"]')).toBeVisible();
+  // Once the move starts, the Ready list gives way to the move panel (docs/devices.md, "Where a move stands").
+  await expect(ready.locator("[data-home-move-panel]")).toBeVisible();
   return ready;
 }

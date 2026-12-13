@@ -338,7 +338,7 @@ A task the move refuses stands under the tab as the problem, one line each, and 
 **Moving your first mate** (INF-4207 piece 5, captain: "let me move my home from macbook to mac mini").
 Turning on a computer's "Runs your first mate", or choosing it when This computer's switches ask where the first mate moves, opens an aside under the row, the Ready list.
 Shown only where the first mate lives, never in a window of another computer; a computer being removed is never offered.
-The aside holds the question "Move your first mate to Mac mini?" over one `--fg-2` sentence saying what happens ("Your first mate pauses for a moment while its whole record crosses, then runs on Mac mini, and your other devices follow on their own."), then what the switches will be ("Once your first mate runs there, Mac mini can control and run it." and what this computer keeps).
+The aside holds the question "Move your first mate to Mac mini?" over one `--fg-2` sentence saying what happens ("Your first mate keeps working while its record crosses, pauses for the last copy, then runs on Mac mini, and your other devices follow on their own."), then what the switches will be ("Once your first mate runs there, Mac mini can control and run it." and what this computer keeps).
 While that computer is checked the aside says "Checking Mac mini…".
 Then one line per gap, a plain list at `--text-sm`: a gap that keeps the move from starting in `--warn`, a note about what differs after it in `--fg-2`; with none, "Nothing stands in the way.".
 A line saying a computer lacks the disk space the move needs carries, while the Computer cleanup runbook is on, a small secondary "Look for space to free" under its words, a Tab stop pressed with Enter or Space.
@@ -366,17 +366,28 @@ Saved choices start empty there.", and Move now asks this computer's own Touch I
 Where they cannot, the note says why they stay (an older Infinitary there, no keychain there, Secrets not open here, or no way to confirm you here).
 A refused confirmation starts no move: the aside stays as it was and says "You did not confirm on this computer, so your first mate stays here.
 Press Move now to try again." in `--warn` above the actions.
-Once moving, the aside says each step as one `role="status"` line and offers a ghost "Cancel the move" until the first mate stops for the last copy.
-The first line, "Moving your first mate to Mac mini.", stands from the moment the move is accepted, so Move now never shows again while nothing has crossed yet; later lines say what the move does now, never a step already done: "Moving started tasks to Mac mini first: 2 of 3 moved so far.", "Packing and sending project 3 of 22 to Mac mini.", "Listing the files of your first mate's record to copy to Mac mini: 1,204,311 found so far." and "Copying your first mate's record to Mac mini." with a mono percentage beside it.
-A count that is not the copy's stays in the line's words, so it never reads as a step number.
-When Mac mini goes out of reach before the first mate stopped, the move waits rather than failing: the step line says "Mac mini is out of reach, so the copy waits for it.
+Once moving, the Ready list gives way to the move panel (captain: "it should not simply blend into the surrounding text. it should have a proper progress bar"), from the moment the move is accepted, so Move now never shows again while nothing has crossed yet.
+The panel is a `--bg-2` box with a `--line-2` border and `--radius-m` corners.
+Its head reads "Moving your first mate to Mac mini" in `--fg-1` with the whole move's percentage in mono at its right.
+Under it one bar 6px tall of six segments 2px apart, one per step, each as wide as its share: "Move started tasks", "Pack and send projects", "List the record's files", "Copy the record", "Last copy" and "Start on Mac mini".
+A segment fills in `--accent`, in `--warn` while its step waits or after it failed, and every segment turns `--ok` once moved; the start's segment fills with a moving stripe while it runs, held still under reduced motion, since it counts nothing until the first mate runs there.
+The bar is a `role="progressbar"` whose value text names the percentage and the step running now.
+Under the bar a `--text-sm` line: "Started 2:14 PM" in `--fg-3` at its left, and at its right in `--fg-2` "About 3 h 10 min until your first mate pauses", from the copy's last two minutes, or "Time left shows after a minute of copying" before that; while it waits, "Waiting for Mac mini" in `--warn`; from the last copy on, "Started 2:14 PM · paused at 5:31 PM" beside "Paused 4 min so far".
+Then one row per step, in order: its plan mark (done, current, next, and current in `--warn` while waiting), its name, its count in mono `--fg-2` and its time in mono at the right, the finish time once done or the time so far while it runs.
+A step not started shows what the Ready list measured: "3 projects · 2.3 GB", "about 1,204,311 files", "154.6 GB", and the last copy "your first mate pauses from here".
+A running step shows its count: "2 of 3 moved", "2 of 3 sent", "980,442 of about 1,204,311 files", "61.2 GB of 154.6 GB · 1.1 GB a minute", and the start "putting your first mate in place there".
+No row stands for a step already done, and the percentage never goes down.
+The foot says what happens next in `--fg-2`, "Your first mate keeps working until the last copy.
+The move pauses while either computer sleeps.", beside a ghost "Cancel the move" until the first mate stops for the last copy; after it, "Your first mate stopped for the last copy, so the move can no longer be cancelled." with the same second sentence.
+A Devices tab opened mid-move shows the panel as it stands at once.
+When Mac mini goes out of reach before the first mate stopped, the move waits rather than failing: the step it waits in turns `--warn` and a `role="status"` line in the panel, in `--warn`, says "Mac mini is out of reach, so the copy waits for it.
 It carries on where it stopped once Mac mini is back.", keeping the count where the copy stood, and Cancel the move stays.
-A move that fails or is cancelled says why in the same line, with "Not now" to close the aside.
-When Mac mini is out of reach for three minutes after the first mate stopped for the last copy, the step line says this computer still waits for it, and a secondary "Start my first mate here again" stands under it.
+A move that fails or is cancelled heads the panel "The move to Mac mini stopped" with no percentage, shows the question and its sentences above it again, and says why in the panel's line, in `--warn` when it failed, with "Move now" and "Not now" in the foot; a moved one heads it "Your first mate now runs on Mac mini." at 100%, its sub line saying how long the move took and the first mate paused, with "Your other devices follow on their own." and "Not now".
+When Mac mini is out of reach for three minutes after the first mate stopped for the last copy, the panel's line says this computer still waits for it, and a secondary "Start my first mate here again" stands under it.
 It never starts anything by itself: it turns the actions into a confirmation in `--warn`, "If Mac mini comes back, it may run your first mate too.
 Your devices stay with this computer and refuse Mac mini.", over a primary "Start it here", and a ghost "Keep waiting" that is focused, so Enter never starts it.
-Start it here starts the first mate on this computer again with its record as it was, and the step line says so.
-When the Secrets are kept here and do not go along, the first and last step lines say so ("Moving your first mate to Mac mini.
+Start it here starts the first mate on this computer again with its record as it was, and the panel's line says so.
+When the Secrets are kept here and do not go along, the first and last lines say so ("Moving your first mate to Mac mini.
 Your Secrets could not be sealed for Mac mini, so they stay on this computer."); when they went, the last line says they went along, sealed so only Mac mini can open them.
 On the new home, values its keychain was locked or busy to take wait under one card, "Your Secrets wait for this computer's keychain", whose Try again takes them once it is unlocked.
 Nothing moves the first mate by itself; only this click does.

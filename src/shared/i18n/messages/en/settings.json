@@ -602,7 +602,7 @@
   "settingsDevicesMoveNothing": "Nothing stands in the way.",
   "settingsDevicesMoveNow": "Move now",
   "settingsDevicesMoveQuestion": "Move your first mate to {device}?",
-  "settingsDevicesMoveSay": "Your first mate pauses for a moment while its whole record crosses, then runs on {device}, and your other devices follow on their own.",
+  "settingsDevicesMoveSay": "Your first mate keeps working while its record crosses, pauses for the last copy, then runs on {device}, and your other devices follow on their own.",
   "settingsDevicesMoveSecretsGoApprovers": "Your Secrets go along, sealed with {device}'s own lock, once you confirm on this computer at Move now. Your approving devices go along too. Saved choices start empty there.",
   "settingsDevicesMoveSecretsGoApproversHere": "Your Secrets go along, sealed with {device}'s own lock, once you confirm on this computer at Move now. Your approving devices go along, and this computer becomes one. Saved choices start empty there.",
   "settingsDevicesMoveSecretsGoOwn": "Your Secrets go along, sealed with {device}'s own lock, once you confirm on this computer at Move now. {device} keeps Secrets of its own, so your first mate there asks which to use.",

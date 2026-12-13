@@ -176,14 +176,27 @@ const MARK_COLOR: Record<PlanItemState, string> = {
  * when current, hollow when next, a dash when skipped. Shape carries the
  * state as well as color.
  */
-export function PlanMark({ state, dot = false }: { state: PlanItemState; dot?: boolean }) {
+export function PlanMark({
+  state,
+  dot = false,
+  tone,
+}: {
+  state: PlanItemState;
+  dot?: boolean;
+  /** A current item that waits or failed, such as a move's step waiting for its computer. */
+  tone?: "warn";
+}) {
   return (
     <svg
       width="12"
       height="12"
       viewBox="0 0 16 16"
       aria-hidden="true"
-      style={{ color: MARK_COLOR[state], flexShrink: 0, display: "block" }}
+      style={{
+        color: tone === "warn" ? "var(--warn)" : MARK_COLOR[state],
+        flexShrink: 0,
+        display: "block",
+      }}
     >
       {state === "skipped" ? (
         <path

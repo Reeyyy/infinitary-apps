@@ -1731,6 +1731,78 @@
       <string>%2$ld خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
     </dict>
   </dict>
+  <key>devicesMoveStepAboutFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا ملفات</string>
+      <key>one</key>
+      <string>نحو ملف واحد</string>
+      <key>two</key>
+      <string>نحو ملفين</string>
+      <key>few</key>
+      <string>نحو %1$ld ملفات</string>
+      <key>many</key>
+      <string>نحو %1$ld ملفًا</string>
+      <key>other</key>
+      <string>نحو %1$ld ملف</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا ملفات</string>
+      <key>one</key>
+      <string>ملف واحد</string>
+      <key>two</key>
+      <string>ملفان</string>
+      <key>few</key>
+      <string>%1$ld ملفات</string>
+      <key>many</key>
+      <string>%1$ld ملفًا</string>
+      <key>other</key>
+      <string>%1$ld ملف</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepProjectCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا مشاريع</string>
+      <key>one</key>
+      <string>مشروع واحد</string>
+      <key>two</key>
+      <string>مشروعان</string>
+      <key>few</key>
+      <string>%1$ld مشاريع</string>
+      <key>many</key>
+      <string>%1$ld مشروعًا</string>
+      <key>other</key>
+      <string>%1$ld مشروع</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

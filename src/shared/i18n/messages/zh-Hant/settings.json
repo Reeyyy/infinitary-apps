@@ -595,7 +595,7 @@
   "settingsDevicesMoveNothing": "沒有任何阻礙。",
   "settingsDevicesMoveNow": "立即搬移",
   "settingsDevicesMoveQuestion": "要把你的大副搬到 {device} 嗎？",
-  "settingsDevicesMoveSay": "你的大副會短暫暫停，等它的全部紀錄轉過去，然後在 {device} 上執行，你的其他裝置也會自動跟過去。",
+  "settingsDevicesMoveSay": "你的大副在紀錄傳過去時繼續工作，在最後一次複製時暫停，然後在 {device} 上執行，你的其他裝置會自動跟上。",
   "settingsDevicesMoveSecretsGoApprovers": "你在這台電腦上按「立即搬移」並確認後，你的機密也會一起搬過去，用 {device} 自己的鎖密封。你的核准裝置也會一起搬過去。已儲存的決定在那裡從空開始。",
   "settingsDevicesMoveSecretsGoApproversHere": "你在這台電腦上按「立即搬移」並確認後，你的機密也會一起搬過去，用 {device} 自己的鎖密封。你的核准裝置也會一起搬過去，這台電腦也會成為其中之一。已儲存的決定在那裡從空開始。",
   "settingsDevicesMoveSecretsGoOwn": "你在這台電腦上按「立即搬移」並確認後，你的機密也會一起搬過去，用 {device} 自己的鎖密封。{device} 有它自己的機密，所以那裡的大副會問你要用哪一套。",

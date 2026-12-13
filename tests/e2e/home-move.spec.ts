@@ -140,7 +140,7 @@ test("the captain moves the live first mate to a computer that runs work: the ol
   const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
   await test.step("Move now: the old home stops and its process ends", async () => {
     await pressKey(ready.getByRole("button", { name: m.settingsDevicesMoveNow() }), "Enter");
-    await expect(ready.locator('[role="status"]')).toBeVisible();
+    await expect(ready.locator("[data-home-move-panel]")).toBeVisible();
     await exited;
     expect(readHomeNumber(join(miniRoot, "devices"))).toBe(2);
     // The old home kept a window's grant to the new home, at its next number.
@@ -836,9 +836,12 @@ test("a computer reached only over its built-in Tailscale: the Ready list says i
  * The captain presses Move now; once the record is crossing, the work mode
  * stops, and later starts again on the same folder.
  *
- * Promised result: the move does not fail while Mac mini is gone: the step
- * line says it waits for Mac mini, and once Mac mini is back the copy
- * carries on and the first mate moves there with every file whole.
+ * Promised result: the move does not fail while Mac mini is gone: the move
+ * panel's copy row turns to waiting and its line says it waits for Mac mini,
+ * a Devices tab opened again meanwhile shows the panel as it stands (the
+ * captain: a reopened tab showed a step long finished; INF-13037's plan,
+ * part move-panel), and once Mac mini is back the copy carries on and the
+ * first mate moves there with every file whole.
  * Data: a scratch home with 160 files of 2 MB of random bytes.
  * Completion signal: the old home's process ends and Mac mini holds home
  * number 2 with the record's files.
@@ -906,21 +909,42 @@ test("a destination that drops out part way through the copy: the move waits for
 
   const exited = new Promise<void>((resolve) => pro.app.process().once("exit", () => resolve()));
   const ready = await moveNow(pro.page, joined.grant.deviceId);
-  const status = ready.locator('[role="status"]');
+  const panel = ready.locator("[data-home-move-panel]");
+  const copy = panel.locator('li[data-step="copy"]');
+  const copied = () =>
+    panel
+      .getByRole("progressbar")
+      .locator('[data-step="copy"] > i')
+      .evaluate((fill) => Number.parseFloat((fill as HTMLElement).style.width));
 
   await test.step("Mac mini stops while the record crosses: the move waits for it, saying so", async () => {
-    await expect(status).toContainText(HOME_MOVE_WORDS.copying("Mac mini"), { timeout: 120_000 });
+    await expect(copy).toHaveAttribute("data-state", "now", { timeout: 120_000 });
+    // Earlier steps read done once the copy runs: none stays current behind it.
+    for (const step of ["tasks", "projects", "list"])
+      await expect(panel.locator(`li[data-step="${step}"]`)).toHaveAttribute("data-state", "done");
     // Part of the record has crossed, so carrying on is distinct from starting over.
-    await expect(status).toContainText(/\b[1-9]\d?%/, { timeout: 120_000 });
+    await expect.poll(copied, { timeout: 120_000 }).toBeGreaterThan(0);
     await first.stop();
-    await expect(status).not.toContainText(HOME_MOVE_WORDS.copying("Mac mini"), {
-      timeout: 60_000,
-    });
+    await expect(copy).toHaveAttribute("data-state", "waiting", { timeout: 60_000 });
     await regionShot(ready, test.info().outputPath("home-move-waits.png"));
-    await expect(status).toContainText(HOME_MOVE_WORDS.waitingInCopy("Mac mini"));
+    await expect(panel.locator('[role="status"]')).toContainText(
+      HOME_MOVE_WORDS.waitingInCopy("Mac mini"),
+    );
     await expect(ready.getByRole("button", { name: m.settingsDevicesMoveCancel() })).toBeVisible();
     // The release note's hero picture pair (docs/release-notes.md, "Hero pictures").
     await heroShot(pro.app, pro.page, { region: ready, name: "home-move-picks-up" });
+  });
+
+  await test.step("Devices opened again while it waits: the panel shows where the move stands", async () => {
+    const share = await panel.getByRole("progressbar").getAttribute("aria-valuenow");
+    await pro.page.getByRole("tab", { name: "Projects", exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    await pro.page.getByRole("tab", { name: "Devices", exact: true }).click();
+    await selectDevice(pro.page, joined.grant.deviceId);
+    await expect(copy).toHaveAttribute("data-state", "waiting");
+    expect(
+      Number(await panel.getByRole("progressbar").getAttribute("aria-valuenow")),
+    ).toBeGreaterThanOrEqual(Number(share));
   });
 
   await test.step("Mac mini starts again: the copy carries on and the first mate moves there", async () => {

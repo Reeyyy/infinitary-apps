@@ -356,6 +356,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             : leave
               ? invoke("inf:home-move:start", deviceId, leave)
               : invoke("inf:home-move:start", deviceId),
+        now: () => invoke("inf:home-move:now"),
         cancel: () => invoke("inf:home-move:cancel"),
         startHere: () => invoke("inf:home-move:start-here"),
         lookForSpace: (deviceId, line) => invoke("inf:home-move:look-for-space", deviceId, line),

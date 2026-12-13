@@ -304,7 +304,7 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
     });
     const before = await confirmations();
     await pressKey(now, "Enter");
-    await expect(ready.locator('[role="status"]')).toBeVisible();
+    await expect(ready.locator("[data-home-move-panel]")).toBeVisible();
     await expect.poll(confirmations).toBe(before + 1);
     await exited;
     expect(readHomeNumber(join(miniRoot, "devices"))).toBe(2);

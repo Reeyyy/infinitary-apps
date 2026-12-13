@@ -1443,6 +1443,66 @@
       <string>Ещё %2$ld шага не начаты · ваш старпом продолжает работать на компьютере %1$@</string>
     </dict>
   </dict>
+  <key>devicesMoveStepAboutFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>примерно %1$ld файл</string>
+      <key>few</key>
+      <string>примерно %1$ld файла</string>
+      <key>many</key>
+      <string>примерно %1$ld файлов</string>
+      <key>other</key>
+      <string>примерно %1$ld файла</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepFiles</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld файл</string>
+      <key>few</key>
+      <string>%1$ld файла</string>
+      <key>many</key>
+      <string>%1$ld файлов</string>
+      <key>other</key>
+      <string>%1$ld файла</string>
+    </dict>
+  </dict>
+  <key>devicesMoveStepProjectCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld проект</string>
+      <key>few</key>
+      <string>%1$ld проекта</string>
+      <key>many</key>
+      <string>%1$ld проектов</string>
+      <key>other</key>
+      <string>%1$ld проекта</string>
+    </dict>
+  </dict>
   <key>feedBatchFormedMany</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

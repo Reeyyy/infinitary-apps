@@ -671,6 +671,7 @@ describe("ipc contract", () => {
       "inf:forges:sign-out",
       "inf:home-move:cancel",
       "inf:home-move:look-for-space",
+      "inf:home-move:now",
       "inf:home-move:ready",
       "inf:home-move:start",
       "inf:home-move:start-here",

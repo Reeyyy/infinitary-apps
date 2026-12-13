@@ -609,7 +609,7 @@
   "settingsDevicesMoveNothing": "Rien ne s’y oppose.",
   "settingsDevicesMoveNow": "Déplacer maintenant",
   "settingsDevicesMoveQuestion": "Déplacer votre second vers {device} ?",
-  "settingsDevicesMoveSay": "Votre second s’arrête un instant le temps que tout son historique passe, puis tourne sur {device}, et vos autres appareils suivent d’eux-mêmes.",
+  "settingsDevicesMoveSay": "Votre second continue de travailler pendant que sa fiche passe, se met en pause pour la dernière copie, puis tourne sur {device}, et vos autres appareils suivent d’eux-mêmes.",
   "settingsDevicesMoveSecretsGoApprovers": "Vos Secrets suivent, scellés avec le verrou propre à {device}, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. Vos appareils d’approbation suivent aussi. Les choix enregistrés repartent de zéro là-bas.",
   "settingsDevicesMoveSecretsGoApproversHere": "Vos Secrets suivent, scellés avec le verrou propre à {device}, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. Vos appareils d’approbation suivent, et cet ordinateur en devient un. Les choix enregistrés repartent de zéro là-bas.",
   "settingsDevicesMoveSecretsGoOwn": "Vos Secrets suivent, scellés avec le verrou propre à {device}, une fois que vous confirmez sur cet ordinateur avec Déplacer maintenant. {device} a ses propres Secrets, donc votre second vous demande là-bas lesquels utiliser.",

@@ -609,7 +609,7 @@
   "settingsDevicesMoveNothing": "Nada lo impide.",
   "settingsDevicesMoveNow": "Mudar ahora",
   "settingsDevicesMoveQuestion": "¿Mudar tu primer oficial a {device}?",
-  "settingsDevicesMoveSay": "Tu primer oficial se detiene un momento mientras pasa todo su registro y luego funciona en {device}, y tus otros dispositivos lo siguen solos.",
+  "settingsDevicesMoveSay": "Tu primer oficial sigue trabajando mientras su registro pasa, se pausa para la última copia y luego funciona en {device}, y tus otros dispositivos lo siguen por sí solos.",
   "settingsDevicesMoveSecretsGoApprovers": "Tus Secretos se mudan también, sellados con el propio candado de {device}, cuando confirmes en esta computadora al pulsar Mudar ahora. Tus dispositivos que aprueban también se mudan. Las decisiones guardadas empiezan vacías allí.",
   "settingsDevicesMoveSecretsGoApproversHere": "Tus Secretos se mudan también, sellados con el propio candado de {device}, cuando confirmes en esta computadora al pulsar Mudar ahora. Tus dispositivos que aprueban se mudan, y esta computadora pasa a ser uno de ellos. Las decisiones guardadas empiezan vacías allí.",
   "settingsDevicesMoveSecretsGoOwn": "Tus Secretos se mudan también, sellados con el propio candado de {device}, cuando confirmes en esta computadora al pulsar Mudar ahora. {device} tiene Secretos propios, así que tu primer oficial allí te pregunta cuáles usar.",

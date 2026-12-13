@@ -595,7 +595,7 @@
   "settingsDevicesMoveNothing": "Không có gì cản trở.",
   "settingsDevicesMoveNow": "Chuyển ngay",
   "settingsDevicesMoveQuestion": "Chuyển thuyền phó của bạn sang {device}?",
-  "settingsDevicesMoveSay": "Thuyền phó của bạn sẽ tạm dừng một lát trong khi toàn bộ hồ sơ được chuyển sang, rồi tiếp tục chạy trên {device}, còn các thiết bị khác của bạn sẽ tự động theo sang.",
+  "settingsDevicesMoveSay": "Thuyền phó vẫn làm việc trong khi hồ sơ được chuyển, tạm dừng để làm bản sao cuối, rồi chạy trên {device}, và các thiết bị khác của bạn tự đi theo.",
   "settingsDevicesMoveSecretsGoApprovers": "Bí mật của bạn sẽ chuyển theo, được niêm phong bằng khóa riêng của {device}, ngay khi bạn xác nhận trên máy tính này ở bước Chuyển ngay. Các thiết bị duyệt của bạn cũng chuyển theo. Các lựa chọn đã lưu sẽ bắt đầu trống ở đó.",
   "settingsDevicesMoveSecretsGoApproversHere": "Bí mật của bạn sẽ chuyển theo, được niêm phong bằng khóa riêng của {device}, ngay khi bạn xác nhận trên máy tính này ở bước Chuyển ngay. Các thiết bị duyệt của bạn cũng chuyển theo, và máy tính này trở thành một trong số đó. Các lựa chọn đã lưu sẽ bắt đầu trống ở đó.",
   "settingsDevicesMoveSecretsGoOwn": "Bí mật của bạn sẽ chuyển theo, được niêm phong bằng khóa riêng của {device}, ngay khi bạn xác nhận trên máy tính này ở bước Chuyển ngay. {device} có sẵn Bí mật riêng, nên thuyền phó ở đó sẽ hỏi nên dùng bộ nào.",
