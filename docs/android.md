@@ -133,7 +133,11 @@ While a required question in the body has no answer, the default is drawn muted,
 A choice, a note's button, a reply and Put aside are shown at the tap, as on the iPhone: the card leaves the row before the computer answers, and a refusal brings it back with the computer's words in the change notice.
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the choice with no intent (`PhoneSession.pressInPlace`), so the card stays on the row and the computer redraws it in place, and a refusal shows in the change notice.
-Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
+Replies keep their drafts per card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
+A card with a thread shows its latest line at the face's foot, as the iPhone does (`ThreadCue`): who wrote last and the newest words on one line, then working while the author is at work, the lines new since the back last showed, or how many lines there are.
+A press on it, or Ctrl+backslash, turns the card over to its back (`CardBack`): Card turns it over again, with a dot while the face was revised behind the thread, then the thread's count, the minus, the card's title, the thread, and the same field and choices at its foot, except Save secret and Bring into Secrets, which stay with their fields on the face.
+A reply sent from either side turns the card to its back with the keyboard down, except a secret ask's, which stays by its masked fields.
+The back's thread keeps the reader's place by the rule of `docs/card-threads.md`, "Keeping your place" (`ThreadPlace`): it opens at its foot and follows there, new lines taller than the view open at their first line, the reader's own reply goes to the foot, and once the reader scrolls up nothing else moves it, while the jump down over its foot counts the lines that came below.
 The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
 A card's pictures, project fonts, recordings, sound clips and proof logs come through the pinned connection by their minted names alone, as the iPhone's `CardAssets` reads them (`PhoneCardAssets`); any other address a body asks for loads nothing.
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
@@ -289,6 +293,7 @@ The `take-over` part (`TakeOverJourney`) starts a standby with `tests/helpers/ph
 | Ctrl+, | Settings |
 | Ctrl+I | Your computer: the arrows move among the kept computers and Enter shows one |
 | Ctrl+Enter | Send the message box or the Steer box |
+| Ctrl+backslash | Turn the shown card over to its thread, or back to its face |
 | Ctrl+C in the Crewmate tab | Stop |
 | Context-menu key on a row | Open record, Pin and the row's moves |
 | Arrow keys on the theme tiles | Pick a theme |
@@ -449,7 +454,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `cards-reader` | `testReaderCardUnsafeLine` | `CardsReaderJourney` |
 | `cards-edges` | `testCardRowEdges` | `CardsEdgesJourney` |
 | `cards-swipe` | `testCardsSwipeToDecide` | Phase 3 |
-| `cards-place` | `testThreadKeepsItsPlace` | Phase 1, pending INF-11844 |
+| `cards-place` | `testThreadKeepsItsPlace` | `CardsPlaceJourney` |
 | `cards-notes` | `testCardNotes` | Phase 1, pending INF-11845 |
 | `cards-diagram` | `testCardDiagramCover` | `CardsDiagramJourney` |
 | `cards-secret` | `testSecretAskKeptFromPhone` | `CardsSecretJourney` |

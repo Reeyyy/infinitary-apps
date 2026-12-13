@@ -65,6 +65,20 @@ class PhoneCard private constructor(val value: JsonObject) {
         return !isPast && (reading["answered"].numeric ?: 0.0) < of
     }
 
+    /**
+     * Whether the card's author is at work on it, as the iPhone's `working(firstmateBusy:taskActivity:)` reads it: the
+     * first mate's own cards, and those it answers, while it is busy; a crewmate's while its task runs or starts.
+     */
+    fun working(firstmateBusy: Boolean, taskActivity: String?): Boolean {
+        if (isPast) return false
+        val firstmateAnswers = value["replies"] != JsonPrimitive(false) && value["answeredBy"].text == "firstmate"
+        if (author == "firstmate" || firstmateAnswers) return firstmateBusy
+        return taskActivity == "running" || taskActivity == "starting"
+    }
+
+    /** The task whose activity says whether its author works: none for the first mate's own card (INF-2714). */
+    val workTaskId: String? get() = if (isFirstmateOwn) null else taskId ?: reviewTaskId
+
     override fun equals(other: Any?): Boolean = other is PhoneCard && other.value == value
     override fun hashCode(): Int = value.hashCode()
 

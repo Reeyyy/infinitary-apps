@@ -98,13 +98,15 @@ class SentRowsJourney : TalkJourney() {
     }
 
     /**
-     * The card's thread: the reply shows its words, two pictures and the paste row. The viewer opens on the pressed
-     * picture; a full read that fails keeps the picture drawn from its small copy, a gone copy says so in the viewer, and
-     * the row draws it gone only once the viewer closes.
+     * The card's thread, on its back, which the thread's cue turns to as on the iPhone: the reply shows its words, two
+     * pictures and the paste row. The viewer opens on the pressed picture; a full read that fails keeps the picture drawn
+     * from its small copy, a gone copy says so in the viewer, and the row draws it gone only once the viewer closes.
      */
     private fun thread(seeded: JSONObject, north: String, south: String, logLine: String) {
         val thread = seeded.getJSONObject("thread")
         showCard(thread.getString("title"))
+        reveal(By.res("thread-cue"), "the thread's cue on the card").click()
+        requireVisible(By.res("card-back"), "the card's back, which the thread's cue turns to")
         reveal(By.res("card-thread").hasDescendant(By.text(thread.getString("words"))), "the reply in the card's thread")
         reveal(tile(north), "the north picture in the thread")
         tileLit(north, "the north picture in the thread")

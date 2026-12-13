@@ -271,6 +271,9 @@ fun PhoneWorkspace(
                 command && event.isShiftPressed && event.key == Key.P && focus.offered -> { openFilter(fromKeys = true); true }
                 command && event.key == Key.Comma -> { sheet = PhoneSheet.Settings; true }
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
+                // Turns the shown card over to its thread or back, while Home shows with nothing over it.
+                command && event.key == Key.Backslash && (wideWindow || tab == PhoneTab.Home) && sheet == PhoneSheet.None &&
+                    CardTurnKeys.press() -> true
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
                 event.key == Key.Escape && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }

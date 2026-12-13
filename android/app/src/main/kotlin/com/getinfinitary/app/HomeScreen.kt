@@ -7,7 +7,10 @@ import android.os.Build
 import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.view.HapticFeedbackConstants
+import android.view.View
 import android.view.WindowManager
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +64,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -90,9 +97,6 @@ import com.getinfinitary.kit.PhoneIntentLedger
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
-import com.getinfinitary.kit.PhoneSentFile
-import com.getinfinitary.kit.PhoneSentLine
-import com.getinfinitary.kit.PhoneSentPictures
 import com.getinfinitary.kit.PhoneSecretAsk
 import com.getinfinitary.kit.PhoneSecretBring
 import com.getinfinitary.kit.PhoneSecrets
@@ -289,8 +293,9 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
 }
 
 /**
- * One card: the Mac's raised surface with its head, its body in a sandboxed WebView, its choices, the reply row and the
- * thread. A choice, a reply and putting the card aside show at the tap; a refusal takes them back with the computer's words.
+ * One card: the Mac's raised surface with its head, its body in a sandboxed WebView, its thread's latest line, its choices
+ * and the reply row; the latest line turns it over to its thread on the back ([CardBack]). A choice, a reply and putting the
+ * card aside show at the tap; a refusal takes them back with the computer's words.
  */
 @Composable
 private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>) {
@@ -342,6 +347,27 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     var chatting by remember(card.id) { mutableStateOf(false) }
     val chatFocus = remember { FocusRequester() }
     var problem by remember(card.id) { mutableStateOf<String?>(null) }
+    // INF-1919, the card's two sides: its face, and its thread on the back, which the face's latest line turns to.
+    var turned by rememberSaveable { mutableStateOf(false) }
+    // How many lines the back had shown, so the face counts the others' lines since; and the face's offer as it turned.
+    var readCount by rememberSaveable { mutableStateOf<Int?>(null) }
+    var faceOffer by rememberSaveable { mutableStateOf<String?>(null) }
+    val messages = if (card.isPast) card.value["messages"].list else threads[card.id]["messages"].list
+    val showsBack = turned && messages.isNotEmpty()
+    val offer = card.offerId ?: card.body
+    val unread = readCount?.takeIf { !showsBack }?.let { read -> messages.drop(read).count { it["who"].text != "captain" } } ?: 0
+    // INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
+    val updated = showsBack && faceOffer != null && faceOffer != offer
+    // A reply that lands while the face shows lights the latest line and never turns the card.
+    val threadRead = card.isPast || threads.containsKey(card.id)
+    LaunchedEffect(threadRead) { if (threadRead && readCount == null) readCount = messages.size }
+    LaunchedEffect(messages.size) { if (showsBack) readCount = messages.size }
+    LaunchedEffect(showsBack) { if (showsBack) { readCount = messages.size; faceOffer = offer } }
+    val board by session.taskBoard.collectAsState()
+    val firstmateBusy by session.firstmateBusy.collectAsState()
+    val working = card.working(firstmateBusy, card.workTaskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.activity })
+    val focusManager = LocalFocusManager.current
+    CardTurnKeys.Register(shown && messages.isNotEmpty()) { turned = !showsBack }
 
     val inReach = session.reach.collectAsState().value == PhoneReach.InReach
     // Its sound clip stops when the card leaves the front, ends or goes.
@@ -470,6 +496,9 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         if (!PhoneCard.canSendReply(text)) return
         val before = PhoneIntentLedger.captainMessages(threads[card.id])
         drafts.type(card.id, "")
+        // INF-1919: a send from either side shows its line on the back, the first included, with the keyboard down. A
+        // secret ask's reply stays by its masked fields, where Chat opened it.
+        if (ask == null) { turned = true; focusManager.clearFocus() }
         session.launch {
             runCatching {
                 session.change(
@@ -518,99 +547,140 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
 
     val shape = RoundedCornerShape(PhoneTheme.cardRadius)
     val shadow = PhoneTheme.cardShadows(dark).firstOrNull()
-    Column(
-        Modifier.fillMaxSize().padding(vertical = PhoneTheme.space2)
-            .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
-            .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
-            .verticalScroll(rememberScrollState()).testTag("card-${card.id}"),
-    ) {
-        Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
-        Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space3), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f).padding(top = 6.dp)) {
-                card.value["taskKey"].text?.let { Text(it, style = PhoneFonts.micro, color = palette.secondary) }
-                Text(card.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.testTag("card-title"))
-                // A crewmate's card from an unsafe data reader: a link or request on it may be a stranger's.
-                if (card.value["unsafeData"].flag) {
-                    Text(PhoneMessages.`cardReaderUnsafeData`(), style = PhoneFonts.caption, color = palette.secondary,
-                        modifier = Modifier.padding(top = PhoneTheme.space2).testTag("card-unsafe-data"))
-                }
-            }
-            // The card's one leave control: it puts the card aside, waiting on its task's row.
-            IconButton(onClick = ::putAside, enabled = refusal == null, modifier = Modifier.size(48.dp).testTag("card-aside")
-                .semantics { contentDescription = PhoneMessages.`phoneRecordCardAside`() }) {
-                Icon(PhoneIcons.minus, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
-            }
-        }
-        val bodyHeight = if (height > 0) height.dp else 48.dp
-        // A revision keeps the card's id, and the body is built with the card it mounts and the offer its own choices
-        // send. The computer gives a card a new offer whenever anything it shows changes, so a new offer, lifecycle,
-        // ending or marks build the body again; the drafts' fill carries the answers already given across.
-        // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
-        if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
-        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
-            modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
-            factory = { viewContext ->
-                CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {
-                    override fun drawn(height: Int) { bodyDrawn(height) }
-                    override fun answers(reading: JsonElement) {
-                        bodyRead(reading)
-                        if (!card.isPast) reading["answers"]?.let { drafts.read(card.id, it) }
-                    }
-                    override fun draft(text: String) { drafts.type(card.id, text) }
-                    override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
-                    override fun notice(words: String) { session.say(words, card.id) }
-                    override fun present(presentation: JsonElement) { opens(presentation) }
-                    override fun sound(clip: JsonElement) {
-                        if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session))
-                    }
-                    override fun expand(place: PhoneCardPlace) { expands(place) }
-                    override suspend fun action(id: String, value: JsonElement): JsonElement {
-                        CharacterReactions.pressed(card.id)
-                        return session.change(
-                            PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
-                            listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
-                        )
-                    }
-                }, scope, CardBody.assets(viewContext, session)).also { body ->
-                    // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
-                    if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
-                    drawnBody.set(body)
-                }
-            },
-            onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
-        ) }
-        if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
-        // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
-        PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
-        val enabled = !busy && refusal == null
-        ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
-        bring?.let { b ->
-            BringRows(b, ticks, bringNote(secrets, card, computer), enabled) { row ->
-                bringTicked = b.pass to (if (row.id in ticks) ticks - row.id else ticks + row.id)
-            }
-        }
-        val use = if (card.isPast) null else secrets?.use(card.id, reading?.get("answers").list)
+    val surface = Modifier.padding(vertical = PhoneTheme.space2)
+        .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
+        .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
+    // The turn: the face swings away about its upright middle while the back swings in, each shown only on its own half.
+    val angle by animateFloatAsState(
+        if (showsBack) 180f else 0f, tween(PhoneTheme.surfaceMillis, easing = PhoneTheme.surfaceMove), label = "card-turn",
+    )
+    val faceUp = angle < 90f
+    // Once the back has turned in the face's foot leaves, so the field and choices are only ever the back's.
+    val faceAway = showsBack && angle >= 180f
+    val enabled = !busy && refusal == null
+    val use = if (card.isPast) null else secrets?.use(card.id, reading?.get("answers").list)
+
+    /** The choices, on either side: Chat leads them on a secret ask's face, and the back leaves Save secret and Bring on the face. */
+    @Composable
+    fun Choices(back: Boolean) {
         if (use != null && secrets != null) {
             ApprovalFoot(card, use, secrets, computer, enabled, ::decide)
         } else {
             CardChoices(
                 card, reading, enabled = enabled, onChoose = ::choose, onNoteDone = ::noteDone,
                 waiting = if (bring != null && ticks.isEmpty()) card.actions.filter(PhoneSecretBring::isBring).mapNotNull { it["id"].text }.toSet() else emptySet(),
-                leading = if (ask != null && !chatting) {
+                leading = if (!back && ask != null && !chatting) {
                     { PhoneButton(PhoneCardWords.chat, enabled = refusal == null, tag = "card-chat") { chatting = true } }
                 } else null,
+                omitted = { back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it))) },
             )
         }
-        problem?.let {
-            Text(it, style = PhoneFonts.callout, color = palette.warning,
-                modifier = Modifier.padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-error"))
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().zIndex(if (faceUp) 1f else 0f)
+                .graphicsLayer { rotationY = angle; alpha = if (angle < 90f) 1f else 0f; cameraDistance = 12f * density }
+                // Turned away, the face is gone from a screen reader and the keys; it keeps its place under the back.
+                .then(if (faceUp) Modifier else Modifier.clearAndSetSemantics {})
+                .then(surface)
+                .verticalScroll(rememberScrollState()).testTag("card-${card.id}"),
+        ) {
+            Box(Modifier.fillMaxWidth().height(PhoneTheme.cardEdgeHeight(dark)).background(PhoneTheme.cardEdge(dark)))
+            Row(Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2, top = PhoneTheme.space3), verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f).padding(top = 6.dp)) {
+                    card.value["taskKey"].text?.let { Text(it, style = PhoneFonts.micro, color = palette.secondary) }
+                    Text(card.title, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.testTag("card-title"))
+                    // A crewmate's card from an unsafe data reader: a link or request on it may be a stranger's.
+                    if (card.value["unsafeData"].flag) {
+                        Text(PhoneMessages.`cardReaderUnsafeData`(), style = PhoneFonts.caption, color = palette.secondary,
+                            modifier = Modifier.padding(top = PhoneTheme.space2).testTag("card-unsafe-data"))
+                    }
+                }
+                // The card's one leave control: it puts the card aside, waiting on its task's row.
+                IconButton(onClick = ::putAside, enabled = refusal == null && !faceAway, modifier = Modifier.size(48.dp).testTag("card-aside")
+                    .semantics { contentDescription = PhoneMessages.`phoneRecordCardAside`() }) {
+                    Icon(PhoneIcons.minus, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
+                }
+            }
+            val bodyHeight = if (height > 0) height.dp else 48.dp
+            // A revision keeps the card's id, and the body is built with the card it mounts and the offer its own choices
+            // send. The computer gives a card a new offer whenever anything it shows changes, so a new offer, lifecycle,
+            // ending or marks build the body again; the drafts' fill carries the answers already given across.
+            // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
+            if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
+            else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme, WebRenderer.generation) { AndroidView(
+                modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
+                factory = { viewContext ->
+                    CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {
+                        override fun drawn(height: Int) { bodyDrawn(height) }
+                        override fun answers(reading: JsonElement) {
+                            bodyRead(reading)
+                            if (!card.isPast) reading["answers"]?.let { drafts.read(card.id, it) }
+                        }
+                        override fun draft(text: String) { drafts.type(card.id, text) }
+                        override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
+                        override fun notice(words: String) { session.say(words, card.id) }
+                        override fun present(presentation: JsonElement) { opens(presentation) }
+                        override fun sound(clip: JsonElement) {
+                            if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session))
+                        }
+                        override fun expand(place: PhoneCardPlace) { expands(place) }
+                        override suspend fun action(id: String, value: JsonElement): JsonElement {
+                            CharacterReactions.pressed(card.id)
+                            return session.change(
+                                PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
+                                listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
+                            )
+                        }
+                    }, scope, CardBody.assets(viewContext, session)).also { body ->
+                        // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
+                        if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
+                        drawnBody.set(body)
+                    }
+                },
+                // Turned away, the page draws nothing and takes no touch or focus.
+                update = { it.visibility = if (faceUp) View.VISIBLE else View.INVISIBLE },
+                onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
+            ) }
+            if (!faceAway) {
+                if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
+                // A card's files, open or past, each with Open, from its latest version (INF-9315 part 1).
+                PhoneCardFile.list(card.value["files"]).takeIf { it.isNotEmpty() }?.let { CardFileRows(session, card.id, it) }
+                if (messages.isNotEmpty()) ThreadCue(messages, working, unread) { turned = true }
+                ask?.let { SecretAskFields(it, secretValues, enabled, onValue = { field, value -> secretValues = secretValues + (field to value) }, onKeep = { keepSecrets(it) }) }
+                bring?.let { b ->
+                    BringRows(b, ticks, bringNote(secrets, card, computer), enabled) { row ->
+                        bringTicked = b.pass to (if (row.id in ticks) ticks - row.id else ticks + row.id)
+                    }
+                }
+                Choices(back = false)
+                problem?.let {
+                    Text(it, style = PhoneFonts.callout, color = palette.warning,
+                        modifier = Modifier.padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-error"))
+                }
+                if (ask == null || chatting) {
+                    ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send, focus = chatFocus.takeIf { ask != null })
+                    if (ask != null) LaunchedEffect(Unit) { chatFocus.requestFocus() }
+                }
+            }
+            Spacer(Modifier.height(PhoneTheme.space3))
         }
-        if (ask == null || chatting) {
-            ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send, focus = chatFocus.takeIf { ask != null })
-            if (ask != null) LaunchedEffect(Unit) { chatFocus.requestFocus() }
+        if (showsBack || angle > 0f) CardBack(
+            session, card.title, messages, working, updated, asideEnabled = refusal == null,
+            onReturn = { turned = false }, onAside = ::putAside,
+            modifier = Modifier.fillMaxSize().zIndex(if (faceUp) 0f else 1f)
+                .graphicsLayer { rotationY = angle - 180f; alpha = if (angle >= 90f) 1f else 0f; cameraDistance = 12f * density }
+                .then(if (faceUp) Modifier.clearAndSetSemantics {} else Modifier)
+                .then(surface),
+        ) {
+            problem?.let {
+                Text(it, style = PhoneFonts.callout, color = palette.warning,
+                    modifier = Modifier.padding(horizontal = PhoneTheme.space4).testTag("card-error"))
+            }
+            ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send)
+            Choices(back = true)
         }
-        threads[card.id]?.let { Thread(session, it) }
-        Spacer(Modifier.height(PhoneTheme.space3))
     }
     presentation?.let { CardPresentation(it, session) { presentation = null } }
     expansion?.let { opened ->
@@ -637,9 +707,11 @@ internal fun CardChoices(
     waiting: Set<String> = emptySet(),
     /** A control at the row's leading end, such as an ask card's Chat. */
     leading: (@Composable () -> Unit)? = null,
+    /** Choices this side leaves out, such as Save secret on the card's back, which stays with its masked fields on the face. */
+    omitted: (JsonElement) -> Boolean = { false },
 ) {
-    val actions = card.actions
-    val noteLabel = card.value["noteDone"]["label"].text.takeIf { actions.isEmpty() && !card.isPast }
+    val actions = card.actions.filterNot(omitted)
+    val noteLabel = card.value["noteDone"]["label"].text.takeIf { card.actions.isEmpty() && !card.isPast }
     if (actions.isEmpty() && noteLabel == null) return
     val waits = card.waitsOnAnswers(reading)
     // Choices that do not fit one line wrap onto the next, each line at the trailing edge, as the iPhone's row does.
@@ -684,36 +756,6 @@ private fun ReplyRow(words: String, refusal: String?, onType: (String) -> Unit, 
             }
         }
         refusal?.let { Text(it, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.padding(top = 4.dp).testTag("changes-off")) }
-    }
-}
-
-/** The card's thread: the person's words at the trailing side, marked Sending until the computer's thread carries them. */
-@Composable
-private fun Thread(session: PhoneSession, thread: JsonElement) {
-    val palette = LocalPalette.current
-    val messages = thread["messages"].list
-    if (messages.isEmpty()) return
-    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2).testTag("card-thread")) {
-        Text(PhoneMessages.`cardThreadLabel`(), style = PhoneFonts.micro, color = palette.secondary)
-        for (message in messages) {
-            val mine = message["who"].text == "captain"
-            if (message["text"].text == null) continue
-            // A captain's line shows their own words, with what they sent drawn apart (`sent-pictures`, `sent-files`).
-            val sent = if (mine) PhoneSentPictures.of(message["sent"]) else null
-            val files = if (mine) PhoneSentFile.list(message["files"]) else emptyList()
-            val text = PhoneSentLine.words(message)
-            Column(Modifier.fillMaxWidth().padding(top = PhoneTheme.space2), horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (text.isNotEmpty() || (sent == null && files.isEmpty())) Text(
-                    text, style = PhoneFonts.callout, color = palette.text,
-                    modifier = Modifier.widthIn(max = 420.dp)
-                        .background(if (mine) palette.accentDim else palette.panel, RoundedCornerShape(PhoneTheme.controlRadius))
-                        .padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2),
-                )
-                SentRows(session, sent, files)
-                if (message["sending"].flag) Text(PhoneMessages.`phoneCommonSending`(), style = PhoneFonts.micro, color = palette.muted)
-            }
-        }
     }
 }
 
