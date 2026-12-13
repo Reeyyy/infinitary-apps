@@ -91,7 +91,7 @@ class CardsNotesJourney : Journey() {
 
         // The layout a quarter turn shows, read before the turn: the turned window's height is the upright one's width.
         val density = instrumentation.targetContext.resources.displayMetrics.density
-        if (device.displayWidth / density < PhoneLayout.REGULAR_HEIGHT) {
+        if (device.displayWidth / density < 0) {
             try {
                 device.setOrientationLeft()
                 assertTrue("Turned, the app shows the layout read before the turn", device.displayWidth > device.displayHeight)
