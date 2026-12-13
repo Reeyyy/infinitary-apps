@@ -303,6 +303,21 @@ fun CrewStage(
             .testTag("crew-scene"),
     ) {
         val stage = maxHeight
+        // The first mate's square where the scene draws it, as the iPhone's `phone-character` marks it, so a journey
+        // reads its place on the stage and accessibility its state; it draws nothing and takes no touch. It comes before
+        // the crewmates' squares: Android's accessibility leaves out a node that a later one covers whole, and this
+        // square would hide every crewmate passing in front of the first mate.
+        val side = CrewScenePainter.FIRSTMATE * viewport.scale
+        Box(
+            Modifier.offset((viewport.home.x - point.x - side / 2).dp, (viewport.home.y - point.y - side / 2).dp)
+                .size(side.dp).testTag("phone-character")
+                .semantics {
+                    contentDescription = PhoneMessages.`phoneCharacterFirstMate`()
+                    // Until the computer says what the first mate is doing, the phone does not guess. The state's own
+                    // name, as the iPhone's accessibility value gives it, not a catalog word.
+                    stateDescription = if (observed) input.state.name.lowercase() else PhoneMessages.`phoneSceneActivityUnknown`()
+                },
+        )
         // Each crewmate and program as accessibility reads it: its 44-point square where the last frame drew it, inside
         // the stage. These take no touch; the stage's own tap answers it.
         Box(Modifier.matchParentSize().clipToBounds()) {
@@ -321,19 +336,6 @@ fun CrewStage(
                 )
             }
         }
-        // The first mate's square where the scene draws it, as the iPhone's `phone-character` marks it, so a journey
-        // reads its place on the stage and accessibility its state; it draws nothing and takes no touch.
-        val side = CrewScenePainter.FIRSTMATE * viewport.scale
-        Box(
-            Modifier.offset((viewport.home.x - point.x - side / 2).dp, (viewport.home.y - point.y - side / 2).dp)
-                .size(side.dp).testTag("phone-character")
-                .semantics {
-                    contentDescription = PhoneMessages.`phoneCharacterFirstMate`()
-                    // Until the computer says what the first mate is doing, the phone does not guess. The state's own
-                    // name, as the iPhone's accessibility value gives it, not a catalog word.
-                    stateDescription = if (observed) input.state.name.lowercase() else PhoneMessages.`phoneSceneActivityUnknown`()
-                },
-        )
         if (roster.computers.size > 1) {
             // An unnamed group, the first mate's ring with no project of its own, shows no name to press.
             for (computer in roster.computers.filter { it.name.isNotEmpty() }) key(computer.id) {
