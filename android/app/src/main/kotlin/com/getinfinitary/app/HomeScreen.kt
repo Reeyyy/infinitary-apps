@@ -412,7 +412,8 @@ private fun CardPage(
     // the window's focus.
     var bodyBox by remember { mutableStateOf<RectF?>(null) }
     val bodyFocused: (RectF?) -> Unit = { bodyBox = it }
-    val typingHere = shown && (replyFocused || bodyBox != null)
+    // INF-3746: the note editor's comment counts too, so the pager and the message box step aside for it.
+    val typingHere = shown && (replyFocused || bodyBox != null || (notes.pick != null && notes.typing))
     if (typing != null) DisposableEffect(typingHere) {
         if (typingHere) typing.card = card.id
         onDispose { if (typing.card == card.id) typing.card = null }
@@ -717,6 +718,7 @@ private fun CardPage(
                     onCancel = { notes.pick = null },
                     onQueue = { andSend -> notes.queue(); if (andSend) send() },
                     modifier = Modifier.padding(start = PhoneTheme.space3, end = PhoneTheme.space3, top = pick.box.bottom.dp + PhoneTheme.space2),
+                    onFocus = { notes.typing = it },
                 )
             }
         }

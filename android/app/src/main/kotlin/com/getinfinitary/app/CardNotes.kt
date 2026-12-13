@@ -90,6 +90,8 @@ internal data class CardNotePick(val note: JsonElement, val box: CardBody.NoteBo
 internal class CardNotes(private val cardId: String, private val drafts: PhoneCardDrafts, private val body: () -> CardBody?) {
     var pick by mutableStateOf<CardNotePick?>(null)
     var pointAt by mutableStateOf(false)
+    /** The open editor's comment holds the focus, which counts as the card's own field holding the keyboard. */
+    var typing by mutableStateOf(false)
     var failures by mutableStateOf(emptyMap<String, String>())
     /** Where the body last showed a note, in dp from its top; `seq` makes each showing a new one for the card to follow. */
     var revealed by mutableStateOf<Revealed?>(null)
@@ -195,6 +197,7 @@ internal fun NoteEditor(
     onCancel: () -> Unit,
     onQueue: (send: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onFocus: (Boolean) -> Unit = {},
 ) {
     val palette = LocalPalette.current
     var hint by remember(pick.note) { mutableStateOf(false) }
@@ -222,7 +225,7 @@ internal fun NoteEditor(
             },
             PhoneCardWords.notePlaceholder, tag = "note-comment", enabled = enabled, label = PhoneCardWords.noteCommentLabel,
             singleLine = compact, keyboard = KeyboardOptions(imeAction = ImeAction.Done), onDone = { onQueue(false) },
-            modifier = fieldModifier.onFocusChanged { focused = it.isFocused },
+            modifier = fieldModifier.onFocusChanged { focused = it.isFocused; onFocus(it.isFocused) },
         )
     }
     val excerpt: @Composable (Modifier) -> Unit = { excerptModifier ->
