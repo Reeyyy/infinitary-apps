@@ -142,6 +142,9 @@ A card's pictures, project fonts, recordings, sound clips and proof logs come th
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
 A recording or clip arrives in 1 MB pieces up to 16 MB, any other file up to 8 MB, and a body keeps up to 32 MB of what it read, in memory only.
 A body's `inf.data(src)` reaches native code only for a data file the body names; native code checks the minted name again and reads the computer's copy as text, up to 8 MB, each time it is asked (`inf:cards:data`, `docs/card-authoring.md`, "Data by reference").
+A card's own script reads live what its crewmate declared, as on the iPhone (`docs/ui-plugins.md`, "A card's reads"): native code grants the card's `reads` and `sql` to its body only while the card is neither past nor ended, and never to a cover (the kit's `PhoneCardReads`).
+The page's `ask` goes to the computer only on a read's channel (`PhonePanelRequest.cardReads`) through `PhoneSession.panelAsk`, and while the body grants any read it hears the session's pushes and reloads (`PhoneSession.hearReads`), so it redraws as the record changes.
+A card its author ended keeps its offer, so its body stays, shown or beside the shown card: each read it no longer grants ends with `read_not_declared` and the body keeps what it drew; a past card's body is granted nothing.
 A tap on a picture or a diagram opens it full screen in a web view with no script and no message listener: fitted, a pinch up to eight times fitted, a double-tap to its own size centred where tapped and back, and Done, a swipe down while fitted, Back or Escape to close; a diagram carries the bundled faces it names inside it.
 A part that opens live, such as the architecture map, opens instead in a full-screen cover titled Card diagram (`CardDiagramCover`, INF-3881): in the card one finger on the map scrolls the card, and a tap on it or on its Full screen asks for the cover with where the map stands.
 The cover is a second host of the same body, with no choices, draft or sound, opened at that place with its frame filling the cover; a drag moves the map, a pinch zooms and a tap chooses a box, and Done, Back or Escape hands the last place back to the card's map, which goes there.
@@ -464,7 +467,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `cards-secret-bring` | `testSecretBringFromPhone` | `CardsSecretBringJourney` |
 | `cards-drafts` | `testCardDrafts` | Phase 1, pending INF-11846, INF-11845 |
 | `cards-run` | `testRunCard` | `CardsRunJourney` |
-| `cards-reads` | `testCardLiveReads` | Phase 1, pending INF-11843 |
+| `cards-reads` | `testCardLiveReads` | `CardsReadsJourney` |
 | `keyboard-pinned` | `testKeyboardOverPinnedCard` | Phase 1, pending INF-11880 |
 | `keyboard-scrolling` | `testKeyboardOverScrollingCard` | Phase 1, pending INF-11880, INF-11881 |
 | `keyboard-ways-out` | `testKeyboardWaysOut` | Phase 1, pending INF-11881, INF-11812 |

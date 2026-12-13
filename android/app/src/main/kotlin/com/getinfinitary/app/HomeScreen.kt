@@ -596,12 +596,14 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                             listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
                         )
                     }
-                }, scope, CardBody.assets(viewContext, session)).also { body ->
+                }, scope, CardBody.assets(viewContext, session), session).also { body ->
                     // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
                     if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
                     drawnBody.set(body)
                 }
             },
+            // A card its author ended keeps its offer, so the same body stays and only stops its live reads.
+            update = { it.declare(card) },
             onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
         ) }
         if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()

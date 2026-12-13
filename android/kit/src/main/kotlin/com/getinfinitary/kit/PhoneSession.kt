@@ -385,6 +385,17 @@ class PhoneSession(
     /** A welcome reloaded what the phone held: every panel read runs again once the phone is back in reach. */
     var onPanelResync: (() -> Unit)? = null
 
+    /** The card bodies that read live ([hearReads]), each with the push and reload it hears. */
+    private val readPages = mutableMapOf<Any, Pair<(PhonePanelPush) -> Unit, () -> Unit>>()
+
+    /**
+     * A card's body that reads live hears each push a panel's page hears, as it arrives, a replayed one included, and each
+     * reload once the phone is back in reach, until [stopHearingReads] with the returned handle.
+     */
+    fun hearReads(push: (PhonePanelPush) -> Unit, resync: () -> Unit): Any = Any().also { readPages[it] = push to resync }
+
+    fun stopHearingReads(handle: Any) { readPages.remove(handle) }
+
     /**
      * A welcome reloaded what the phone held, and the pages hear it once the phone is back in reach: a page's store
      * catch-up lists its slice over `inf:plugins:db`, which is sent once and refused until then.
@@ -945,11 +956,14 @@ class PhoneSession(
                     if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
                 }
             }
-            if (onPanelPush != null && _servesPanels.value && channel != null && channel in PhonePanelRequest.pushes && payload != null) {
+            if ((onPanelPush != null || readPages.isNotEmpty()) && _servesPanels.value && channel != null &&
+                channel in PhonePanelRequest.pushes && payload != null
+            ) {
                 val push = PhonePanelPush(channel, payload)
-                // Each page's reads then run once for the whole replay rather than once a push.
+                // Each panel's reads then run once for the whole replay rather than once a push.
                 val catchUp = held
                 if (catchUp != null) catchUp.panelPushes += push else onPanelPush?.invoke(listOf(push))
+                for ((page, _) in readPages.values.toList()) page(push)
             }
         } finally {
             if (seq >= welcomeSeq) { showHeld(); settleCatchUp() }
@@ -1026,7 +1040,11 @@ class PhoneSession(
             wakeReachWaiters()
             readDrafts()
             handUsage()
-            if (resyncOnReach) { resyncOnReach = false; onPanelResync?.invoke() }
+            if (resyncOnReach) {
+                resyncOnReach = false
+                onPanelResync?.invoke()
+                for ((_, resync) in readPages.values.toList()) resync()
+            }
             onReached?.invoke()
             serving?.let { address ->
                 val preferred = PhoneAddresses.preferred(_mac.value.addresses + address).take(25)

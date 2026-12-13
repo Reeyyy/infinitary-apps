@@ -66,7 +66,7 @@ fun CardDiagramCover(card: PhoneCard, opened: PhoneCardPlace, session: PhoneSess
                         override suspend fun action(id: String, value: JsonElement): JsonElement = throw IllegalStateException()
                     }
                     // Rebuilt after a turn of the phone, the cover opens where its part last stood.
-                    CardBody(context, card, dark, colorTheme, JsonArray(emptyList()), events, scope, CardBody.assets(context, session), covering = place ?: opened)
+                    CardBody(context, card, dark, colorTheme, JsonArray(emptyList()), events, scope, CardBody.assets(context, session), session, covering = place ?: opened)
                         // The part's frame fills the page, so the view fills the room under the head.
                         .apply { layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT) }
                 },

@@ -18,6 +18,7 @@ import androidx.webkit.WebViewFeature
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardAssets
 import com.getinfinitary.kit.PhoneCardPlace
+import com.getinfinitary.kit.PhoneCardReads
 import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
@@ -54,6 +55,9 @@ import java.util.Base64
  * With `covering`, the view is the cover of one of the body's parts, such as the architecture map (the iPhone's Card
  * diagram cover, INF-3881): the same body again, with no choices or draft, its part opened at `covering` and its frame
  * filling the view.
+ *
+ * The body's own script reads live what its open card declared (`PhoneCardReads`), asking `session` on a read's channel
+ * and hearing its pushes and reloads while the card grants any; a cover reads nothing live.
  */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 class CardBody(
@@ -66,6 +70,7 @@ class CardBody(
     private val events: Events,
     private val scope: CoroutineScope,
     private val assets: PhoneCardAssets,
+    private val session: PhoneSession,
     private val covering: PhoneCardPlace? = null,
 ) : PressWebView(context) {
     /** What the body tells the card around it. */
@@ -93,6 +98,9 @@ class CardBody(
     private val reads = CoroutineScope(loading + Dispatchers.Main)
     private var mounted = false
     private var ready = false
+    /** The reads and views the body's script may subscribe to now, and the session's pushes it hears while it grants any. */
+    private var granted = PhoneCardReads.granted(card, cover = covering != null)
+    private var hearing: Any? = null
 
     init {
         settings.javaScriptEnabled = true
@@ -121,6 +129,8 @@ class CardBody(
 
     fun close() {
         closed = true
+        hearing?.let(session::stopHearingReads)
+        hearing = null
         loading.cancel()
         main.removeCallbacksAndMessages(null)
         stopLoading()
@@ -165,8 +175,40 @@ class CardBody(
             fields["card"] = JsonObject(facts)
             fields["marks"] = card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())
         } else fields["expanded"] = covering.json
+        fields += granted
+        hearReads()
         evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(JsonObject(fields))})", null)
         mounted = true
+    }
+
+    /**
+     * The card changed under the body, as when its author ended it: a read it no longer grants ends at once in the page,
+     * whose body keeps what it drew.
+     */
+    fun declare(next: PhoneCard) {
+        val reads = PhoneCardReads.granted(next, cover = covering != null)
+        if (closed || reads == granted) return
+        granted = reads
+        hearReads()
+        if (mounted) evaluateJavascript("window.phoneCard?.reads(${PhoneJson.write(reads)})", null)
+    }
+
+    /** While the body may read live, the session hands the page each push and reload its reads read again on. */
+    private fun hearReads() {
+        val current = hearing
+        if (granted.isNotEmpty() && current == null) {
+            hearing = session.hearReads(
+                push = { push ->
+                    if (mounted && !closed) {
+                        evaluateJavascript("window.phoneCard?.push(${PhoneJson.write(JsonPrimitive(push.channel))}, ${PhoneJson.write(push.payload)})", null)
+                    }
+                },
+                resync = { if (mounted && !closed) evaluateJavascript("window.phoneCard?.resync()", null) },
+            )
+        } else if (granted.isEmpty() && current != null) {
+            session.stopHearingReads(current)
+            hearing = null
+        }
     }
 
     /** Where the part stood when its cover closed, so the card's own part goes there too. */
@@ -245,8 +287,18 @@ class CardBody(
                     }
                 }
             }
+            "ask" -> {
+                // One of the live reads the open card declared, asked as a panel's page asks it, on a read's channel alone:
+                // never a change, a panel's store, files or background work. The page holds the grant per read and view.
+                val channel = PhoneCardReads.allows(payload["channel"].text, granted) ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                reads.launch {
+                    try { answer(session.panelAsk(channel, payload["args"].list)) } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        answer(null, error.message ?: PhoneMessages.`phoneCardWebCannotDo`())
+                    }
+                }
+            }
             "pong", "mounted", "questioned", "annotation-idle", "point-exit" -> answer(null)
-            // Live reads and notes on a card arrive with the screens that show them.
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
         }
     }
