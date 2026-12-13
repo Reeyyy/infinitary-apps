@@ -19,8 +19,9 @@ class CardTyping {
 }
 
 /**
- * Takes no room, draws nothing and reads to no one while `aside`, yet stays composed, so what it holds, such as the message
- * box's draft and a send still in flight, is there again when it comes back.
+ * Takes no room, draws nothing and says nothing to a screen reader while `aside`, yet stays composed, so what it holds,
+ * such as the message box's draft and a send still in flight, is there again when it comes back. Its parts keep their
+ * places in the semantics tree a test reads, so a part a test looks for answers to another name while aside.
  */
 fun Modifier.stepAside(aside: Boolean): Modifier =
     if (!aside) this else clearAndSetSemantics {}.layout { _, _ -> layout(0, 0) {} }
