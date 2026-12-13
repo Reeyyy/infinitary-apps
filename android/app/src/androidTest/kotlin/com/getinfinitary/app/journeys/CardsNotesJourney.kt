@@ -106,6 +106,7 @@ class CardsNotesJourney : Journey() {
                 val side = requireVisible(By.res(CARD_PAGE), "the notes card on its side").visibleBounds
                 assertTrue("The editor ${turned.visibleBounds} runs past the card $side on its side", side.contains(turned.visibleBounds))
                 requireVisible(By.res("note-excerpt"), "the words the note names, on its side")
+                picture("3-note-comment-on-its-side")
                 if (CardNodes.keyboard(instrumentation) != null) back()
                 tap(By.res("note-cancel"))
                 assertTrue("Cancel leaves the note editor up\n${dump()}", waitForGone(By.res("note-editor")))
