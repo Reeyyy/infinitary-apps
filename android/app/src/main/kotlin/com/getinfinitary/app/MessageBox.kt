@@ -79,7 +79,10 @@ private const val READING_MS = 15_000L
  * Enter sends from a keyboard; dictation is the keyboard's own.
  */
 @Composable
-fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
+fun MessageBox(
+    session: PhoneSession, draft: MessageDraft, focus: String?, cardInView: () -> String?, haze: HazeState, frosted: Boolean, over: OverScene?,
+    openConversation: () -> Unit,
+) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -129,12 +132,14 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         val words = text
         val pictures = photos.toList()
         // Reading only, words alone go, as one plain string, as the iPhone sends them. A project focus goes with the
-        // words as a window's focus does on the Mac; All projects says nothing.
+        // words as a window's focus does on the Mac; All projects says nothing. The card in view goes as a hint, never as
+        // the message's topic.
         val args: List<JsonElement> = if (!canChange) listOf(JsonPrimitive(words)) else listOf(
             JsonObject(buildMap {
                 put("text", JsonPrimitive(words))
                 put("images", JsonArray(pictures.map { it.wire }))
                 focus?.let { put("focusedProjectId", JsonPrimitive(it)) }
+                cardInView()?.let { put("visibleCardId", JsonPrimitive(it)) }
             }),
         )
         val mark = TurnMark.of(lastTurn)
