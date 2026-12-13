@@ -163,6 +163,9 @@ fun PhoneWorkspace(
     var tab by rememberSaveable { mutableStateOf(PhoneTab.Home) }
     var rail by rememberSaveable { mutableStateOf(PhoneTab.Tasks) }
     var record by rememberSaveable { mutableStateOf<String?>(null) }
+    // A record a crewmate's summary opened on a compact window's Home: it covers the window, as the iPhone's sheet over
+    // the scene does, and closing it goes back to the scene. A wide window opens it in the sidebar instead.
+    var sceneRecord by rememberSaveable { mutableStateOf<String?>(null) }
     var sheet by rememberSaveable { mutableStateOf(PhoneSheet.None) }
     // The Settings page a panel's pointing opened Settings at.
     var settingsAt by remember { mutableStateOf<String?>(null) }
@@ -217,15 +220,16 @@ fun PhoneWorkspace(
     var turnedFor by rememberSaveable { mutableLongStateOf(0L) }
     LaunchedEffect(shownCard) {
         val ask = shownCard ?: return@LaunchedEffect
-        if (ask.id != turnedFor) { turnedFor = ask.id; tab = PhoneTab.Home }
+        if (ask.id != turnedFor) { turnedFor = ask.id; tab = PhoneTab.Home; sceneRecord = null }
     }
     // A panel's pointing, from the captain's own tap in its page (docs/android.md, "Panels").
     panels.onDraft = { words ->
         draft.text.value = if (draft.text.value.isEmpty()) words else "$words ${draft.text.value}"
         record = null
+        sceneRecord = null
         tab = PhoneTab.Home
     }
-    panels.onTask = { id -> tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id }
+    panels.onTask = { id -> tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id; sceneRecord = null }
     // Android's Settings has its list, Appearance, Integrations and Devices among the desktop's sections; any other, or a
     // page whose row is hidden, opens nothing.
     val secrets = LocalSecrets.current
@@ -251,6 +255,7 @@ fun PhoneWorkspace(
     }
     fun find() {
         record = null
+        sceneRecord = null
         tab = PhoneTab.Tasks; rail = PhoneTab.Tasks
         findAsked += 1
     }
@@ -265,17 +270,22 @@ fun PhoneWorkspace(
                     tab = picked
                     if (picked != PhoneTab.Home) rail = picked
                     record = null
+                    sceneRecord = null
                     true
                 }
+                // Ctrl+Shift+C browses the crew while the stage shows it, as Shift-Command-C does on the iPhone.
+                command && event.isShiftPressed && event.key == Key.C && sceneRecord == null -> scene.browse()
                 command && event.isShiftPressed && event.key == Key.F -> { find(); true }
                 command && event.isShiftPressed && event.key == Key.P && focus.offered -> { openFilter(fromKeys = true); true }
                 command && event.key == Key.Comma -> { sheet = PhoneSheet.Settings; true }
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
+                event.key == Key.Escape && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
                 event.key == Key.Escape && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
                 // A Back key reaching Compose while the record holds focus would only move focus out of it (Compose
                 // reads Back as leaving the focused node), so the first Back would close nothing.
+                event.key == Key.Back && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
                 event.key == Key.Back && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
                 else -> false
             }
@@ -287,15 +297,18 @@ fun PhoneWorkspace(
             wideWindow = wide
             panels.visible = if (wide) rail == PhoneTab.Panels && record == null else shown == PhoneTab.Panels
         }
-        val recordShown = record != null && (wide || tab != PhoneTab.Home)
+        val overScene = sceneRecord?.takeIf { !wide && shown == PhoneTab.Home }
+        val recordShown = record != null && (wide || tab != PhoneTab.Home) || overScene != null
         // An empty stage on a shown Home draws the crew scene under the whole window, as on the iPhone; a card on stage,
         // or another tab on a compact window, takes its place. A wide window's sidebar keeps its own panel over it.
-        val sceneShown = stage.isEmpty() && shown == PhoneTab.Home
+        val sceneShown = stage.isEmpty() && shown == PhoneTab.Home && overScene == null
         fun over(key: String, radius: androidx.compose.ui.unit.Dp) = if (sceneShown) OverScene(scene, key, radius) else null
         if (sceneShown) SceneSurface(scene.renderer, Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize().background(palette.background))
         PanelsOutOfSight(panels)
         LaunchedEffect(tab, record, recordShown) { if (!recordShown) runCatching { keys.requestFocus() } }
+        // Open task in a crewmate's summary: the sidebar's record on a wide window, else the record over Home.
+        fun openFromScene(id: String) { if (wide) { rail = PhoneTab.Tasks; record = id } else sceneRecord = id }
 
         @Composable
         fun side(which: PhoneTab, modifier: Modifier) {
@@ -343,10 +356,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, ::openFromScene, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, ::openFromScene, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -373,6 +386,7 @@ fun PhoneWorkspace(
                 if (!wide) TabStrip(tabs, tab, haze, frosted, over("tabs", 24.dp)) { picked ->
                     tab = picked
                     if (picked != PhoneTab.Home) rail = picked
+                    sceneRecord = null
                 }
             }
             if (focus.offered) {
@@ -411,6 +425,9 @@ fun PhoneWorkspace(
                 dismiss = { session.dismissNotice(newCard) },
                 modifier = Modifier.safeDrawingPadding().padding(top = TOP_BAR + underBar + PhoneTheme.space2).align(Alignment.TopCenter),
             )
+        }
+        overScene?.let { id ->
+            RecordPane(session, id, focus, onClose = { sceneRecord = null }, Modifier.fillMaxSize().background(palette.background).safeDrawingPadding())
         }
     }
 
@@ -472,10 +489,11 @@ private fun HomeColumn(
     frosted: Boolean,
     over: OverScene?,
     openConversation: () -> Unit,
+    openTask: (String) -> Unit,
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels)
+        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, frosted, openTask)
         MessageBox(session, draft, focus, haze, frosted, over, openConversation)
     }
 }

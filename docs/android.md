@@ -215,6 +215,7 @@ The strip under the panel, or under its card on Home, shows Waiting for your com
 
 Settings opens from the bar's leading button: your computers with Leave and Forget and Add another computer ("Several computers"), Appearance, Notifications ("Card alerts"), Integrations once the computer in use answered its connections, Devices while the computer offers Secrets approvals ("Secrets approvals"), and the app's version with that computer's own update under it.
 Appearance offers Device, Dark, Light, the built-in color themes and the computer's own themes, set on this phone only.
+Above them it shows the computer's own Group crew animation by project switch, as the computer's Appearance does, once the computer reads that switch (`crew-grouping`) and two projects of the person's own are on its board, or once it is on; turning it changes the computer's setting with `inf:settings:crew-grouping:set`, so the computer's scene and every phone's follow, and a computer that cannot group the crew leaves it out and groups by computer.
 Text size follows the system font scale into cards through `text-scale`, and the language is Android's per-app language on Android 13 and later and the phone's language before that.
 
 #### Google in Settings
@@ -285,6 +286,7 @@ The `take-over` part (`TakeOverJourney`) starts a standby with `tests/helpers/ph
 | Ctrl+1, Ctrl+2, Ctrl+3 | Home, Tasks, Activity |
 | Ctrl+4 | Panels, while the computer has one to show |
 | Ctrl+Shift+F | Search Tasks |
+| Ctrl+Shift+C on Home's crew scene | Browse the crew: Tab selects each crewmate in turn, Space opens its summary, Escape stops |
 | Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
 | Ctrl+, | Settings |
 | Ctrl+I | Your computer: the arrows move among the kept computers and Enter shows one |
@@ -292,6 +294,7 @@ The `take-over` part (`TakeOverJourney`) starts a standby with `tests/helpers/ph
 | Ctrl+C in the Crewmate tab | Stop |
 | Context-menu key on a row | Open record, Pin and the row's moves |
 | Arrow keys on the theme tiles | Pick a theme |
+| Arrow keys, + and -, 0 on the crew scene | Pan, zoom, and back to the opening size |
 | Escape | Close the record or the sheet on top |
 
 The Meta key works in place of Ctrl, except for Stop, and every control is reached with Tab and pressed with Enter or Space.
@@ -304,6 +307,12 @@ A GLES 3.0 pen ports the iPhone's GPU pen and its shaders, and an `android.graph
 The scene asks for its frame rate with `Surface.setFrameRate`, reports its work to an ADPF performance hint session on Android 12 and later, and reads the thermal headroom on Android 11 and later, or the thermal status on Android 10 and on a phone that gives no headroom forecast.
 Home shows the scene under the whole window while no card is on its stage, as the iPhone does; `SceneRenderer` owns the thread, `CrewSceneHost` keeps it for as long as Home lives, and `SceneRendererThreadTest` holds that a stalled main thread never stops it.
 The first second after the surface arrives is never judged late, while the pen builds its programs, and neither is the first frame after the scene rested.
+The first mate's state reaches accessibility as the iPhone's does: idle or working once the computer has said which, and Activity unknown until it has, such as on an older computer that sends no scene state.
+Each crewmate and program the last frame drew is a part a person can press, this computer's and another's: a tap finds the one the frame on screen drew under the finger as it landed, and while an accessibility service listens each also stands as a button named by its key and title and read with its state (`crew-task-<id>`), refreshed ten times a second; with none listening, no control is laid out per crewmate.
+A press opens the crewmate's summary in a sheet, as the iPhone's `PhoneCrewSummary` (`CrewSummary`): the board row at once, then the task record's own read polled each second, in the desktop's words, with a program's parts counted; a key in it shows that task in the same sheet, and Open task opens the task's record over Home, or in the sidebar on a wide window.
+While a summary is open the scene stands still, its brackets on the crewmate, and the scene lights that crewmate's project.
+With more than one group on the scene each computer's name sits under its formation, Activity unknown under one out of reach, and a press on the name lists that computer's crew.
+A pinch shows more of the scene and stops at the opening size, and Ctrl+Shift+C browses the crew from the keyboard, as Shift-Command-C does on the iPhone ("Keyboard").
 As on the iPhone, the first character a person sees after joining greets them, the scene a person's own presses uncover by emptying the stage fidgets once, and every shown character plays the emotes the computer's first mate plays.
 The level it settles at is kept in the app's preferences for the next start and handed to the computer's diagnostics where sharing is on (`docs/sharing.md`).
 
@@ -479,6 +488,6 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11932, INF-11933, INF-11856 |
 | `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
 | `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895 to INF-11898 |
-| `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
+| `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11874, INF-11875 |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

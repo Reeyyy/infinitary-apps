@@ -155,6 +155,13 @@ class PhoneSession(
     private var primed = false
     private val _firstmateBusy = MutableStateFlow(false)
     val firstmateBusy: StateFlow<Boolean> = _firstmateBusy.asStateFlow()
+    private val _firstmateObserved = MutableStateFlow(false)
+    /**
+     * Whether this connection has heard the first mate's activity: the computer's busy read, a numbered
+     * `firstmate_state` or a replay's busy. Until it has, the scene says Activity unknown rather than guess idle, as the
+     * iPhone's `firstmateObserved` does; an older computer that sends neither keeps it unknown.
+     */
+    val firstmateObserved: StateFlow<Boolean> = _firstmateObserved.asStateFlow()
     private val _computers = MutableStateFlow<List<PhoneComputerPresence>>(emptyList())
     /** The joined home's computers and whether each is in reach, read where the home offers scene observations. */
     val computers: StateFlow<List<PhoneComputerPresence>> = _computers.asStateFlow()
@@ -218,6 +225,15 @@ class PhoneSession(
     private var homeHearsWhileReading = false
     private var homeHoldsTranscripts = false
     private var sceneObservations = false
+    private val _crewGrouping = MutableStateFlow("computer")
+    /**
+     * How the computer's crew animation groups the crew (`crew-grouping`, docs/android.md, "The crew scene"): `project`
+     * seats each project's crew together, as the computer's own Appearance chose.
+     */
+    val crewGrouping: StateFlow<String> = _crewGrouping.asStateFlow()
+    private val _homeGroupsCrew = MutableStateFlow(false)
+    /** The computer reads and sets the grouping, so the phone's Appearance offers its switch. */
+    val homeGroupsCrew: StateFlow<Boolean> = _homeGroupsCrew.asStateFlow()
     /** The computer takes the scene's settled level: it lists the Android device kinds and the event's change. */
     private var homeTakesSceneLevel = false
     private val usageWaiting = PhoneDiagnosticsQueue()
@@ -460,7 +476,7 @@ class PhoneSession(
         finishLeave(PhoneError.Unavailable)
         failCalls()
         _notice.value = null
-        _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
+        _access.value = "read"; _firstmateBusy.value = false; _firstmateObserved.value = false; refreshChangesOff()
         socket?.cancel(1001); socket = null; serving = null
         // A deliberate close has nothing to be patient about: a reopen reads Reaching until its dial is in reach.
         heard = null
@@ -476,7 +492,7 @@ class PhoneSession(
             failCalls()
             pending.clear(); waitingSince.clear(); dirty.clear(); ready.clear()
             _catchingUp.value = null
-            _access.value = "read"; _firstmateBusy.value = false; refreshChangesOff()
+            _access.value = "read"; _firstmateBusy.value = false; _firstmateObserved.value = false; refreshChangesOff()
             // Out of reach stays while later rounds try again on their own; a reopen says it is reaching.
             if (attempt == 0 || woken) setContact(PhoneReach.Reaching)
             woken = false
@@ -645,7 +661,7 @@ class PhoneSession(
         }
         if (current == generation) showHeld()
         owed += pending.values
-        failCalls(); _firstmateBusy.value = false
+        failCalls(); _firstmateBusy.value = false; _firstmateObserved.value = false
         socket.cancel(1001)
         if (current != generation) return reached
         this.socket = null; serving = null; checking = null
@@ -838,6 +854,8 @@ class PhoneSession(
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
+        _homeGroupsCrew.value = PhoneContract.crewGrouping in changes
+        if (!_homeGroupsCrew.value) _crewGrouping.value = "computer"
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
@@ -945,6 +963,10 @@ class PhoneSession(
                     if (!replayed && !holding) supersede(PhoneRequest.`computers`.raw)
                 }
             }
+            // The look, pushed whole whenever a screen changes it; a computer that lists the change always names its grouping's absence.
+            if (_homeGroupsCrew.value && channel == "inf:shell:preferences") (payload["appearance"] as? JsonObject)?.let { look ->
+                _crewGrouping.value = look["crewGrouping"].text ?: "computer"
+            }
             if (onPanelPush != null && _servesPanels.value && channel != null && channel in PhonePanelRequest.pushes && payload != null) {
                 val push = PhonePanelPush(channel, payload)
                 // Each page's reads then run once for the whole replay rather than once a push.
@@ -959,7 +981,7 @@ class PhoneSession(
     private suspend fun event(event: JsonElement, replayed: Boolean, holding: Boolean, socket: PhoneSocket) {
         val type = event["type"].text ?: return
         if (type == "firstmate_state") event["busy"].bool?.let { busy ->
-            if (holding) held?.busy = busy else _firstmateBusy.value = busy
+            if (holding) held?.busy = busy else { _firstmateBusy.value = busy; _firstmateObserved.value = true }
             if (sceneObservations) supersede(PhoneRequest.`conversationState`.raw)
         }
         if (contact == PhoneReach.InReach && !replayed) {
@@ -999,7 +1021,7 @@ class PhoneSession(
             }
             PhoneContract.feed -> _feed.value = value
             PhoneRequest.`board`.raw -> { val board = decoded.board(); syncedBoard = board; saw(PhoneSnapshot.Board(board)) }
-            PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
+            PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it; _firstmateObserved.value = true }
             PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
             PhoneRequest.`lastTurn`.raw -> { _lastTurn.value = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(_lastTurn.value)) }
         }
@@ -1025,6 +1047,7 @@ class PhoneSession(
             onSecretsChanged?.invoke()
             wakeReachWaiters()
             readDrafts()
+            readCrewGrouping()
             handUsage()
             if (resyncOnReach) { resyncOnReach = false; onPanelResync?.invoke() }
             onReached?.invoke()
@@ -1059,7 +1082,7 @@ class PhoneSession(
         foldHeldBoard()
         val catchUp = held ?: return
         held = null
-        catchUp.busy?.let { _firstmateBusy.value = it }
+        catchUp.busy?.let { _firstmateBusy.value = it; _firstmateObserved.value = true }
         catchUp.computers?.let { _computers.value = it }
         if (catchUp.cardsChanged) {
             if (drafts.cards(syncedCards)) readDrafts()
@@ -1416,6 +1439,21 @@ class PhoneSession(
         _cards.value = emptyList(); _threads.value = emptyMap(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null
     }
 
+    /** Reads the computer's crew grouping at each reach; a look push carries each later change. */
+    private fun readCrewGrouping() {
+        if (!_homeGroupsCrew.value || contact != PhoneReach.InReach) return
+        scope.launch {
+            val value = runCatching { read(PhoneRequest.`crewGrouping`.raw) }.getOrNull() ?: return@launch
+            if (_homeGroupsCrew.value) value["grouping"].text?.let { _crewGrouping.value = it }
+        }
+    }
+
+    /** The phone's Appearance switch: the computer's own look changes, and every screen of it follows. */
+    suspend fun setCrewGrouping(grouping: String) {
+        val value = change(PhoneRequest.`crewGroupingSet`, listOf(PhoneJson.obj("grouping" to JsonPrimitive(grouping))))
+        _crewGrouping.value = value["grouping"].text ?: grouping
+    }
+
     private fun readDrafts() {
         if (!homeKeepsDrafts || contact != PhoneReach.InReach) return
         scope.launch {
@@ -1498,6 +1536,8 @@ class PhoneSession(
             // A panel that reads the computer's settings is sent to a phone that says it reads them.
             PhoneContract.settingsCurrent,
             PhoneGoogleWords.signInReturn,
+            // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it.
+            PhoneContract.crewGrouping,
         )
 
         /**

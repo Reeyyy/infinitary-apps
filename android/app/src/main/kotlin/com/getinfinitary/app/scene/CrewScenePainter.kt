@@ -20,6 +20,8 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         val palette: CharacterPainter.Palette,
         /** The crewmate keyboard browsing selects, by its touch identity. */
         val selection: String? = null,
+        /** The crewmate whose summary is open, by task id and the group it was opened in, which the brackets mark. */
+        val bracketed: Pair<String, String>? = null,
         /** The project in light (`PhoneFocusLight`); null lights all. */
         val lit: String? = null,
         /** Whether `lit` names a computer rather than a project. */
@@ -71,7 +73,7 @@ class CrewScenePainter : SceneRenderer.ScenePainter {
         firstmate.translateBy(roster.homeX - FIRSTMATE / 2, roster.height / 2 - FIRSTMATE / 2)
         CharacterPainter.draw(pose, firstmate, PenSize(FIRSTMATE, FIRSTMATE), cache, palette, "scene")
         meteors?.let { CharacterMeteors.drawSky(it, home, ring, palette, true, pen) }
-        PhoneCrewPainter.drawMarks(frame, input.selection, null, pen, palette)
+        PhoneCrewPainter.drawMarks(frame, input.selection, input.bracketed, pen, palette)
         return lightMoving
     }
 

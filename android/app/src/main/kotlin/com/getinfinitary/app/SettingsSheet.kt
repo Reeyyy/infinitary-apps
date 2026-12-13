@@ -29,12 +29,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,12 +66,14 @@ import com.getinfinitary.kit.PhoneOwnTheme
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSecrets
 import com.getinfinitary.kit.PhoneSession
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 private enum class SettingsPage { List, Computer, Appearance, Integrations, Devices }
 
 /**
  * Settings, the iPhone's `PhoneSettingsSheet` with what this phone does: Your computer (Leave and Forget), Appearance
- * (theme, text size, language), Integrations (Google's sign-in on the computer), Devices while the computer offers
+ * (the computer's crew grouping, theme, text size, language), Integrations (Google's sign-in on the computer), Devices while the computer offers
  * Secrets approvals, Notifications, and the version with the computer's own update. A page opens over the list and back,
  * Escape or its Back returns to it.
  */
@@ -192,7 +198,7 @@ fun SettingsSheet(
                 }
                 SettingsPage.Appearance -> if (appearance != null) {
                     Heading(PhoneMessages.`phoneSettingsAppearance`())
-                    AppearancePage(appearance, mac.name)
+                    AppearancePage(session, appearance, mac.name)
                 }
             }
         }
@@ -200,13 +206,14 @@ fun SettingsSheet(
 }
 
 @Composable
-private fun AppearancePage(appearance: PhoneAppearance, computer: String) {
+private fun AppearancePage(session: PhoneSession, appearance: PhoneAppearance, computer: String) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val look by appearance.look.collectAsState()
     val ownThemes by appearance.ownThemes.collectAsState()
     val device = deviceName(context)
 
+    CrewGrouping(session, computer)
     Text(PhoneMessages.`phoneSettingsTheme`(), style = PhoneFonts.headline, color = palette.text)
     ThemeTiles(look, ownThemes, appearance::choose, appearance::step)
     Text(PhoneMessages.`phoneSettingsThemeScope`(`computer` = computer, `device` = device), style = PhoneFonts.caption, color = palette.secondary)
@@ -237,6 +244,53 @@ private fun AppearancePage(appearance: PhoneAppearance, computer: String) {
             context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
+}
+
+/**
+ * Group crew animation by project is the computer's own switch (docs/android.md, "Grouping the crew by project"), shown
+ * as the computer shows it and where it shows it, ahead of Theme: once the computer reads the switch and two projects of
+ * the person's own are on its board, or once it is on. Turning it changes the computer's setting, so its scene and every
+ * phone's follow.
+ */
+@Composable
+private fun CrewGrouping(session: PhoneSession, computer: String) {
+    val palette = LocalPalette.current
+    val scope = rememberCoroutineScope()
+    val groups by session.homeGroupsCrew.collectAsState()
+    val grouping by session.crewGrouping.collectAsState()
+    val board by session.taskBoard.collectAsState()
+    val reach by session.reach.collectAsState()
+    val access by session.access.collectAsState()
+    var problem by remember { mutableStateOf<String?>(null) }
+    val own = board?.projects.orEmpty().count { project -> project.archived != true && project.repo?.let { it.kind != "personal" } == true }
+    if (!groups || (grouping != "project" && own < 2)) return
+    val words = PhoneMessages.`phoneSettingsCrewGrouping`()
+    fun turn(on: Boolean) {
+        if (!session.canChange) return
+        problem = null
+        scope.launch {
+            try { session.setCrewGrouping(if (on) "project" else "computer") }
+            catch (error: CancellationException) { throw error } catch (error: Exception) { problem = error.message }
+        }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(words, style = PhoneFonts.headline, color = palette.text, modifier = Modifier.weight(1f))
+            Switch(
+                checked = grouping == "project",
+                onCheckedChange = ::turn,
+                enabled = reach == PhoneReach.InReach && access == "full",
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = palette.onAccent, checkedTrackColor = palette.accent,
+                    uncheckedThumbColor = palette.secondary, uncheckedTrackColor = palette.panel, uncheckedBorderColor = palette.lineStrong,
+                ),
+                modifier = Modifier.testTag("phone-crew-grouping").semantics { contentDescription = words },
+            )
+        }
+        Text(PhoneMessages.`phoneSettingsCrewGroupingScope`(`computer` = computer), style = PhoneFonts.callout, color = palette.secondary)
+        problem?.let { Text(it, style = PhoneFonts.callout, color = palette.danger, modifier = Modifier.testTag("phone-crew-grouping-problem")) }
+    }
+    Spacer(Modifier.height(PhoneTheme.space2))
 }
 
 /**

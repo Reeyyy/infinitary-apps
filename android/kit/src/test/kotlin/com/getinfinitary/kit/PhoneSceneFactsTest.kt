@@ -6,14 +6,18 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
 /**
  * INF-10376's goal ports the iPhone's crew scene, which reads each computer's presence and plays the effects heard live
  * (`PhoneSceneFacts.swift`): a report, a steer that reached its crewmate, a crewmate's failed turn and a turn's tokens.
- * A replay while reconnecting plays none of them, as on the iPhone (INF-2773).
+ * A replay while reconnecting plays none of them, as on the iPhone (INF-2773). The first mate's activity is unknown until
+ * the computer says it, and the crew grouping follows the computer's look, as the iPhone's `ReadOnlySession` reads them.
  */
 class PhoneSceneFactsTest {
     private val mac = JoinedMac(listOf("192.168.1.20:47623"), "a".repeat(43), "phone-1", "Studio")
@@ -85,5 +89,80 @@ class PhoneSceneFactsTest {
         computer.frame("t" to "push", "seq" to 3, "channel" to "inf:event", "payload" to mapOf("type" to "firstmate_emote"))
         runCurrent()
         assertEquals(listOf("cheer"), heard)
+    }
+
+    @Test fun theFirstMatesActivityIsUnknownUntilTheComputerSaysIt() = runTest {
+        // An older computer reads no busy state: only a numbered firstmate_state tells the phone, as on the iPhone.
+        val older = StandInComputer()
+        val session = session(older)
+        session.start(); runCurrent()
+        older.welcome(seq = 0, catchUp = "reload"); runCurrent()
+        older.answer(); runCurrent()
+        assertFalse(session.firstmateObserved.value)
+        older.frame("t" to "push", "seq" to 1, "channel" to "inf:event", "payload" to mapOf("type" to "firstmate_state", "busy" to true))
+        runCurrent()
+        assertTrue(session.firstmateBusy.value)
+        assertTrue(session.firstmateObserved.value)
+        session.stop(); runCurrent()
+        assertFalse(session.firstmateObserved.value)
+
+        // A current computer answers the busy read as the phone comes in reach.
+        val current = StandInComputer(mapOf(PhoneRequest.`conversationState`.raw to PhoneJson.obj("busy" to JsonPrimitive(false))))
+        val again = session(current)
+        again.start(); runCurrent()
+        current.welcome(seq = 0, catchUp = "reload", changes = listOf(PhoneContract.sceneObservations)); runCurrent()
+        assertFalse(again.firstmateObserved.value)
+        current.answer(); runCurrent()
+        assertFalse(again.firstmateBusy.value)
+        assertTrue(again.firstmateObserved.value)
+    }
+
+    @Test fun theCrewGroupingFollowsTheComputersLookAndTheSwitchSetsIt() = runTest {
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`crewGrouping`.raw to PhoneJson.obj("grouping" to JsonPrimitive("project")),
+            PhoneRequest.`crewGroupingSet`.raw to PhoneJson.obj("grouping" to JsonPrimitive("computer")),
+        ))
+        val session = session(computer)
+        session.start(); runCurrent()
+        val hello = computer.sent.first { it["t"].text == "hello" }
+        assertTrue("The hello lists the grouping, or the computer leaves it out of the look", hello["changes"].list.any { it.text == PhoneContract.crewGrouping })
+        computer.welcome(seq = 0, catchUp = "reload", changes = listOf(PhoneContract.crewGrouping)); runCurrent()
+        computer.answer(); runCurrent()
+        // The grouping is read once the phone is in reach.
+        computer.answer(); runCurrent()
+        assertTrue(session.homeGroupsCrew.value)
+        assertEquals("project", session.crewGrouping.value)
+
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:shell:preferences", "payload" to mapOf("appearance" to mapOf("crewGrouping" to "computer")))
+        runCurrent()
+        assertEquals("computer", session.crewGrouping.value)
+        computer.frame("t" to "push", "seq" to 2, "channel" to "inf:shell:preferences", "payload" to mapOf("appearance" to mapOf("crewGrouping" to "project")))
+        runCurrent()
+        assertEquals("project", session.crewGrouping.value)
+        // A look without the grouping groups by computer, as the computer's own default.
+        computer.frame("t" to "push", "seq" to 3, "channel" to "inf:shell:preferences", "payload" to mapOf("appearance" to mapOf("theme" to "dark")))
+        runCurrent()
+        assertEquals("computer", session.crewGrouping.value)
+
+        backgroundScope.launch { session.setCrewGrouping("project") }
+        runCurrent()
+        val set = computer.invokes.last()
+        assertEquals("inf:settings:crew-grouping:set", set["channel"].text)
+        assertEquals("project", set["args"].list.single()["grouping"].text)
+        computer.answer(); runCurrent()
+        assertEquals("The computer's answer is the grouping it saved", "computer", session.crewGrouping.value)
+    }
+
+    @Test fun aComputerThatDoesNotGroupTheCrewIsNeverAsked() = runTest {
+        val computer = StandInComputer()
+        val session = session(computer)
+        session.start(); runCurrent()
+        computer.welcome(seq = 0, catchUp = "reload"); runCurrent()
+        computer.answer(); runCurrent()
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:shell:preferences", "payload" to mapOf("appearance" to mapOf("crewGrouping" to "project")))
+        runCurrent()
+        assertFalse(session.homeGroupsCrew.value)
+        assertEquals("computer", session.crewGrouping.value)
+        assertTrue(computer.invokes.none { it["channel"].text == PhoneRequest.`crewGrouping`.raw })
     }
 }
