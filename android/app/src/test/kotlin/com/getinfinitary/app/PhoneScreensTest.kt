@@ -962,6 +962,56 @@ class PhoneScreensTest {
         compose.onNodeWithTag("last-turn-menu-edit").assertDoesNotExist()
     }
 
+    /**
+     * INF-11874, as on the iPhone: a closed card the computer opens again stands alone on Home, read-only, with its Past
+     * mark, how it ended and the words its choice carried, and a message sent beside it names it as `pastCardId`. Hide
+     * gives the stage back, and the next message names no card.
+     */
+    @Test fun aClosedCardOpenedAgainStandsAloneOnHomeAsAPastCard() {
+        val chart = StandInComputer.home.list.first { it["id"].text == "c-chart" }.jsonObject
+        // The computer's past card (`pastCardSchema` in src/shared/cards.ts): the fixture's card as it closed, which has no
+        // offer any more, with how it ended, the answers its choice sent and its thread.
+        val past = JsonObject(chart - setOf("lifecycleId", "offerId", "currentUpdateId") + mapOf(
+            "meta" to JsonPrimitive("firstmate"),
+            "ending" to PhoneJson.obj(
+                "how" to JsonPrimitive("chose"), "at" to JsonPrimitive(1_797_199_000_000), "actionId" to JsonPrimitive("publish"),
+                "label" to JsonPrimitive("Publish the chart"), "by" to JsonPrimitive("captain"),
+            ),
+            "answers" to JsonArray(listOf(PhoneJson.obj(
+                "name" to JsonPrimitive(PhoneCardWords.anythingElse), "values" to JsonArray(emptyList()),
+                "changed" to JsonPrimitive(true), "written" to JsonPrimitive("Use the March soundings"),
+            ))),
+            "messages" to JsonArray(emptyList()),
+        ))
+        val computer = StandInComputer(mapOf(PhoneCardRequest.`past`.raw to past))
+        inReach(computer, cards = JsonArray(StandInComputer.home.list.filter { it["id"].text != "c-chart" }))
+        compose.onNodeWithTag("card-c-buoys").assertIsDisplayed()
+        computer.frame("t" to "push", "seq" to 1, "channel" to "inf:event", "payload" to mapOf("type" to "past_card_shown", "cardId" to "c-chart"))
+        until { computer.answer(); compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("card-c-buoys").assertDoesNotExist()
+        compose.onNodeWithTag("card-kind").assertTextEquals("Past")
+        compose.onNodeWithTag("past-ending").assertTextContains("You chose Publish the chart · ", substring = true)
+        compose.onNodeWithTag("past-sent-words").assertTextEquals("${PhoneCardWords.sentWithChoice} Use the March soundings")
+        compose.onNodeWithTag("card-action-publish").assertIsNotEnabled()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Chosen"))
+        compose.onNodeWithTag("card-action-hold").assertIsNotEnabled()
+        compose.onNodeWithTag("card-reply").assertDoesNotExist()
+        picture("home-past-card")
+
+        fun send(words: String): JsonElement {
+            val before = computer.invokes.size
+            compose.onNodeWithTag("message-input").performTextInput(words)
+            compose.onNodeWithTag("send-button").performClick()
+            until { computer.invokes.drop(before).any { it["channel"].text == PhoneRequest.`converse`.raw } }
+            return computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]
+        }
+        assertEquals("c-chart", send("Why was the chart published?")["pastCardId"].text)
+        compose.onNodeWithTag("card-aside").assertContentDescriptionEquals("Hide").performClick()
+        until { compose.onAllNodesWithTag("card-c-buoys").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("card-c-chart").assertDoesNotExist()
+        assertEquals(null, send("And the buoys?")["pastCardId"])
+    }
+
     @Test fun theConversationSheetReadsThePagesOldestFirst() {
         val page = conversation["pages"].list[0]
         val computer = StandInComputer(mapOf(

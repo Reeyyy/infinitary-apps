@@ -141,6 +141,9 @@ A change runs on the session's own scope, so a card that leaves at the tap still
 Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the choice with no intent (`PhoneSession.pressInPlace`), so the card stays on the row and the computer redraws it in place, and a refusal shows in the change notice.
 Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 The shown card reads its thread and is marked seen once the computer is in reach, again each time it comes back.
+A closed card the computer opens again (`inf:cards:show-past`, heard as `past_card_shown`) is read with `inf:cards:past` into `PhoneSession.pastCards` and then shown, standing alone on Home, read-only, as the iPhone's past card does (`PastCard.kt`): the Past mark, how it ended and when, the answers and the words its closing choice sent, its thread as it closed, and its choices with no press, the one chosen drawn with an accent edge.
+It has no reply field and is not marked seen; its minus is Hide, which gives the row back on the card it covered, and it also goes once another card is shown or the stack holds it again.
+A message sent while it stands names it as `pastCardId`.
 A card's pictures, project fonts, recordings, sound clips and proof logs come through the pinned connection by their minted names alone, as the iPhone's `CardAssets` reads them (`PhoneCardAssets`); any other address a body asks for loads nothing.
 A read waits until the computer is in reach and asks again after a reconnect, so a card drawn before its pictures could be read still shows them.
 A recording or clip arrives in 1 MB pieces up to 16 MB, any other file up to 8 MB, and a body keeps up to 32 MB of what it read, in memory only.
@@ -201,7 +204,7 @@ The pictures and files the captain sent show under their words in the Conversati
 ### Files on a card
 
 A card draws its latest version's files for the captain (`docs/card-authoring.md`, "Files for the captain") as the iPhone does (`docs/ios.md`, "Files on a card"; `CardFileRows`): the micro label, the name in mono and its size, folding at five files into three rows and a counting row with Show all and Show fewer, and no Save all; a reference's `kind` is the desktop's, which the phone ignores (`card-file-kind`).
-A past card draws them too, though past cards do not reach Home on Android yet.
+A past card draws them too.
 Open reads the file a piece of 1 MB at a time through `inf:cards:file`, with a progress bar and Cancel, and a folded list keeps the row of a file still opening; each piece and the whole file are checked against the card's size and sha256, and a mismatch, a refusal or Cancel removes everything written, the row saying why in the refusal's own words (`PhoneCardFileFetch`, `PhoneCardFileOpening`).
 The copy waits in a folder of its own inside `card-files` in the app's private cache (`PhoneCardFileStore`) and is shown through the app's FileProvider with a read grant, in the app that views its type or, where none does, the share sheet (`CardFileViewer`).
 The viewer is started for a result, so its return removes the copy.
@@ -481,7 +484,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
 | `google` | `testGoogleSignInAndOut` | `GoogleJourney` |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
-| `languages` | `testLanguages` | Phase 1, pending INF-11905, INF-11874 |
+| `languages` | `testLanguages` | Phase 1, pending INF-11905 |
 | `sample` | `testSample` | `SampleJourney` |
 | `panels-files` | `testPanelFiles` | `PanelFilesJourney` |
 | `panels` | `testPanelsTab` | `PanelsTabJourney` |
@@ -494,8 +497,8 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `sent-rows` | `testSentPicturesAndFiles` | `SentRowsJourney` |
 | `tailscale` | `testTailscaleInApp` | `TailscaleJourney` |
 | `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11894, INF-11856 |
-| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876, INF-11874 |
+| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876 |
 | `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11895, INF-11896, INF-11898 |
-| `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11874, INF-11875 |
+| `rest` | `testCharacterAndPastChoices` | Phase 1, pending INF-11877, INF-11875 |
 
 The approved exceptions have no part in `PHONE_PARTS` beyond `sample` and `cards-swipe`: the widget and app shortcuts are checked by their own tests in Phase 3, as `PhoneGlanceTests` and `PhoneShortcutTests` check them on the iPhone.

@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.app.scene.sceneFrost
+import com.getinfinitary.kit.PhoneMessages
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -42,7 +44,8 @@ import dev.chrisbanes.haze.blur.hazeBlur
  * The phone's button, the Mac's row: a rounded rectangle at the control radius drawn 37 dp tall inside a 48 dp touch
  * area, its own width; the default filled with the accent, a danger choice in a red outline, the rest in a hairline.
  * A muted button, the default while a required question waits, keeps only a faint hairline and muted words, as the
- * iPhone's muted choice does; it still takes its press.
+ * iPhone's muted choice does; it still takes its press. On a past card the choice that was made is `chosen`: an accent
+ * edge at full contrast, though it takes no press, as on the Mac.
  */
 @Composable
 fun PhoneButton(
@@ -52,13 +55,16 @@ fun PhoneButton(
     muted: Boolean = false,
     enabled: Boolean = true,
     tag: String? = null,
+    chosen: Boolean = false,
     onClick: () -> Unit,
 ) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
+    val chosenWords = if (chosen) PhoneMessages.`phoneCardsChosen`() else null
     Box(
         Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .then(if (tag != null) Modifier.testTag(tag) else Modifier)
+            .then(if (chosenWords != null) Modifier.semantics { stateDescription = chosenWords } else Modifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -67,10 +73,10 @@ fun PhoneButton(
             primary -> Modifier.background(palette.accent, shape)
             danger -> Modifier.border(1.dp, palette.danger, shape)
             else -> Modifier.border(1.dp, palette.lineStrong, shape)
-        }
+        }.then(if (chosen) Modifier.border(1.5.dp, palette.accent, shape) else Modifier)
         // A label wider than the row wraps inside a taller button, as the iPhone's choice does, instead of being cut.
         Box(
-            face.heightIn(min = 37.dp).alpha(if (enabled) 1f else 0.45f).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
+            face.heightIn(min = 37.dp).alpha(if (enabled || chosen) 1f else 0.45f).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space2),
             contentAlignment = Alignment.Center,
         ) {
             Text(label, style = PhoneFonts.callout, color = when {

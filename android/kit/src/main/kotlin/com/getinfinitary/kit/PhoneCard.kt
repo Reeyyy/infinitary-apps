@@ -58,6 +58,13 @@ class PhoneCard private constructor(val value: JsonObject) {
             ending["label"].text?.let { words["label"] = JsonPrimitive(PhoneWords.cardText(it, body)) }
             return JsonObject(words)
         }
+
+    /** A past card's ending as its line reads, in words (`endingForWords`, then the contract's `PhonePastEnding`). */
+    val endingWords: String?
+        get() {
+            val ending = endingForWords as? JsonObject ?: return null
+            return PhonePastEnding.words(ending["how"].text, ending["by"].text, ending["label"].text)
+        }
     val minimized: Boolean get() = value["minimized"].flag
 
     /** The panel card this row entry stands for, or null for one of the computer's cards. */

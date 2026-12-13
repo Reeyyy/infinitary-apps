@@ -98,7 +98,10 @@ private const val READING_MS = 15_000L
  * Edit, whose send replaces it (docs/android.md, "The message box and the Conversation").
  */
 @Composable
-fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit) {
+fun MessageBox(
+    session: PhoneSession, draft: MessageDraft, focus: String?, haze: HazeState, frosted: Boolean, over: OverScene?, openConversation: () -> Unit,
+    pastCard: String? = null,
+) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -187,13 +190,15 @@ fun MessageBox(session: PhoneSession, draft: MessageDraft, focus: String?, haze:
         val pictures = photos.toList()
         val replaced = replaces
         // Reading only, words alone go, as one plain string, as the iPhone sends them. A project focus goes with the
-        // words as a window's focus does on the Mac; All projects says nothing.
+        // words as a window's focus does on the Mac; All projects says nothing. A past card on Home goes as the one the
+        // words were sent beside, as the iPhone names it.
         val args: List<JsonElement> = if (!canChange) listOf(JsonPrimitive(words)) else listOf(
             JsonObject(buildMap {
                 put("text", JsonPrimitive(words))
                 put("images", JsonArray(pictures.map { it.wire }))
                 focus?.let { put("focusedProjectId", JsonPrimitive(it)) }
                 replaced?.let { put("replaces", JsonPrimitive(it)) }
+                pastCard?.let { put("pastCardId", JsonPrimitive(it)) }
             }),
         )
         val mark = TurnMark.of(lastTurn)

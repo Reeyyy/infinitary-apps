@@ -180,6 +180,9 @@ class PhoneSession(
     /** The computer's last turn, with each message this phone is taking back marked taken back at the tap. */
     val lastTurn: StateFlow<JsonElement?> = _lastTurn.asStateFlow()
     private var syncedTurn: JsonElement? = null
+    private val _pastCards = MutableStateFlow<List<PhoneCard>>(emptyList())
+    /** Closed cards the computer opened again, newest first, each as its last read gave it (the iPhone's `pastCards`). */
+    val pastCards: StateFlow<List<PhoneCard>> = _pastCards.asStateFlow()
     private val _shownCard = MutableStateFlow<PhoneShown?>(null)
     /** A card another screen showed, which Home turns to; each show is its own value, so the same card shows again. */
     val shownCard: StateFlow<PhoneShown?> = _shownCard.asStateFlow()
@@ -979,6 +982,14 @@ class PhoneSession(
         }
         if (type == "user_turn" || type == "firstmate_reply") refresh(PhoneRequest.`lastTurn`.raw, socket)
         if (type == "open_card_shown" && !replayed) event["cardId"].text?.let(::show)
+        // A closed card is read first, so Home finds it among the past cards when the show reaches it; the read runs off
+        // the frame loop, which must not wait on its own answer. Home still turns to it when the read fails, as on the iPhone.
+        if (type == "past_card_shown" && !replayed) event["cardId"].text?.let { id ->
+            scope.launch {
+                try { readPast(id) } catch (error: CancellationException) { throw error } catch (_: Exception) {}
+                show(id)
+            }
+        }
         // The computer owns the feed's wording; only the kinds that can change it are read again.
         if (FeedChange.entries.any { it.raw == type } && (type != "task_event" || event["feed"].flag)) {
             refresh(PhoneContract.feed, socket)
@@ -1394,6 +1405,14 @@ class PhoneSession(
         }
     }
 
+    /** Reads a closed card again, as `inf:cards:past` gives it, and keeps it first among the past cards; one gone reads nothing. */
+    suspend fun readPast(id: String) {
+        val value = read(PhoneCardRequest.`past`.raw, listOf(JsonPrimitive(id)))
+        if (value is JsonNull) return
+        val card = PhoneCard.read(value)
+        _pastCards.value = listOf(card) + _pastCards.value.filter { it.id != id }
+    }
+
     /** Reads a card's thread; its pushes keep it current while the card is open. */
     suspend fun readThread(id: String) {
         val value = read(PhoneCardRequest.`thread`.raw, listOf(JsonPrimitive(id)))
@@ -1483,7 +1502,7 @@ class PhoneSession(
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
         syncedBoard = null
         _notice.value = null; unprime()
-        _cards.value = emptyList(); _threads.value = emptyMap(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null
+        _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null
     }
 
     private fun readDrafts() {
