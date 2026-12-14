@@ -185,6 +185,7 @@
   "devicesMoveLookOff": "Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.",
   "devicesMoveLookRoom": "{computer} ya tiene espacio para la mudanza.",
   "devicesMoveLookStarted": "Tu primer oficial está empezando una revisión en {computer}. Su tarjeta listará lo que se puede quitar.",
+  "devicesMoveProgramMissing": "{server} inicia {program}, que {computer} no tiene. Instálalo allí o cambia el comando del servidor en Configuración, Integraciones, después de la mudanza.",
   "devicesMoveProject": "Empaquetando y enviando tu proyecto a {computer}.",
   "devicesMoveProjects": "Empaquetando y enviando el proyecto {index} de {count} a {computer}.",
   "devicesMoveReachAt": "En {address}: {why}.",

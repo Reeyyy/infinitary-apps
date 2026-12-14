@@ -1123,6 +1123,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     HOME_MOVE_TEXT_MAX: record(
       "the home cuts a longer line to it with an ellipsis (`homeMoveText`), the firewall's command before the addresses so a cut loses addresses",
     ),
+    // An older or newer destination checks `inf:home:programs` against this schema (`home-move-programs`).
+    HOME_PROGRAMS_MAX: record(
+      "the Ready list asks about the first local servers only and names no missing program for the rest; each still shows in Settings, Integrations",
+    ),
   },
   "src/shared/emotes.ts": {
     EMOTE_WORDS_MAX: record("refused in words naming 40; nothing shows; resend fewer words"),

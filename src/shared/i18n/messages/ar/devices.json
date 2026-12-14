@@ -194,6 +194,7 @@
   "devicesMoveLookOff": "لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.",
   "devicesMoveLookRoom": "في {computer} الآن مساحة تكفي للنقل.",
   "devicesMoveLookStarted": "يبدأ نائب القبطان فحصًا على {computer}. ستعرض بطاقته ما يمكن حذفه.",
+  "devicesMoveProgramMissing": "يشغّل {server} البرنامج {program}، وهو غير موجود على {computer}. ثبّته هناك، أو غيّر أمر الخادم من الإعدادات، التكاملات، بعد النقل.",
   "devicesMoveProject": "يجري تجميع مشروعك وإرساله إلى {computer}.",
   "devicesMoveProjects": "يجري تجميع المشروع {index} من {count} وإرساله إلى {computer}.",
   "devicesMoveReachAt": "على {address}: {why}.",

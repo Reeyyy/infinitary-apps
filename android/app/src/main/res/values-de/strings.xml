@@ -1917,6 +1917,7 @@
     <string name="devicesMoveLookOff">Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.</string>
     <string name="devicesMoveLookRoom">%1$s hat jetzt Platz für den Umzug.</string>
     <string name="devicesMoveLookStarted">Dein erster Offizier beginnt eine Durchsicht auf %1$s. Seine Karte listet, was weg kann.</string>
+    <string name="devicesMoveProgramMissing">%3$s startet %2$s, das auf %1$s fehlt. Installiere es dort oder ändere nach dem Umzug den Befehl des Servers unter Einstellungen, Integrationen.</string>
     <string name="devicesMoveProject">Dein Projekt wird gepackt und an %1$s gesendet.</string>
     <string name="devicesMoveProjects">Projekt %3$s von %2$s wird gepackt und an %1$s gesendet.</string>
     <string name="devicesMoveReachAt">Unter %1$s: %2$s.</string>

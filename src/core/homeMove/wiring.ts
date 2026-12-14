@@ -7,6 +7,7 @@ import {
   HOME_MOVE_ADDED_ADDRESS_CHANGE,
   HOME_MOVE_CHANGE,
   HOME_MOVE_PACKS_CHANGE,
+  HOME_MOVE_PROGRAMS_CHANGE,
   HOME_MOVE_REACH_CHANGE,
   HOME_MOVE_REACH_DEVICES_CHANGE,
   HOME_MOVE_REACH_PHONE_CHANGE,
@@ -28,6 +29,7 @@ import { localNetworkRefused } from "../devices/nearby";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
+import { type McpRuns, parseRuns } from "../integrations/providers/mcp/runs";
 import { hostPlatform } from "../platform";
 import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
@@ -213,6 +215,8 @@ export function outgoingHomeMove(
       false,
     speaksResume: (deviceId) =>
       services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_RESUME_CHANGE) ?? false,
+    speaksPrograms: (deviceId) =>
+      services.workDevices.version(deviceId)?.changes?.includes(HOME_MOVE_PROGRAMS_CHANGE) ?? false,
     pinOf: (deviceId) => services.devices.keyPinOf(deviceId),
     dial: pinnedReach,
     // A window here dials a Tailscale address through this built-in Tailscale after the move, so the check does too.
@@ -335,6 +339,25 @@ export function outgoingHomeMove(
             ...(inSecrets ? { inSecrets } : {}),
           };
         }),
+    localServers: () =>
+      services.integrations.view().integrations.flatMap((integration) => {
+        if (integration.kind !== "mcp" || integration.runs === undefined) return [];
+        let runs: McpRuns;
+        try {
+          runs = parseRuns(integration.runs);
+        } catch {
+          return [];
+        }
+        if (runs.kind !== "program") return [];
+        const path = runs.env.PATH;
+        return [
+          {
+            name: integration.name,
+            program: runs.command,
+            ...(path === undefined ? {} : { path }),
+          },
+        ];
+      }),
     dictationOn: () => services.settings.getDictation().enabled,
     quiesce: () => quiesce(services, stopCopies),
     hold: (why) => services.workDevices.hold(why),

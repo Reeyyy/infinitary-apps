@@ -1,6 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import {
@@ -10,6 +18,7 @@ import {
   HOME_MOVE_MANIFEST_LINES,
   HOME_MOVE_ORDERS_IN_FLIGHT,
   HOME_PACK_ORDER,
+  HOME_PROGRAMS_ORDER,
   HOME_REACH_ORDER,
   type HomeMoveOrderChannel,
   type HomeMoveProgress,
@@ -29,6 +38,7 @@ import {
   sh,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DeviceOutOfReachError } from "../connection/connection";
 import type { CoreServices } from "../coreServices";
 import { readHomeNumber } from "../devices/homeNumber";
@@ -1604,5 +1614,64 @@ describe("the record crossing in packs", () => {
       ).rejects.toThrow("did not arrive whole");
       expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR, other, "files"))).toEqual([]);
     }
+  });
+});
+
+// Intent: INF-13018 Fix 3. After a move, two local servers started a Node the new
+// computer did not have, and the Ready list said nothing; it now asks that computer.
+
+describe("the Ready list's local server programs", () => {
+  /** A folder holding one program the destination has, as nvm keeps one Node. */
+  function installed() {
+    const bin = join(scratchDir("infinitary-move-programs-"), "v24.13.1", "bin");
+    mkdirSync(bin, { recursive: true });
+    const node = join(bin, "node");
+    writeFileSync(node, "#!/bin/sh\n");
+    chmodSync(node, 0o755);
+    return { bin, node, absent: join(bin, "..", "..", "v24.14.1", "bin", "node") };
+  }
+
+  it("names each server whose program that computer does not have, by path or on the command's own search path", async () => {
+    const { bin, node, absent } = installed();
+    const servers = [
+      { name: "Umami growth", program: absent },
+      { name: "Cloudflare traffic", program: node },
+      { name: "Notes", program: "node", path: bin },
+      { name: "Linear tools", program: "linear-mcp", path: bin },
+    ];
+    const { outgoing, orders } = move(oldHome(), destination(), {
+      providers: () => [],
+      speaksPrograms: () => true,
+      localServers: () => servers,
+    });
+    const gaps = (await outgoing.ready("mini")).gaps.filter((gap) => gap.id.startsWith("program-"));
+    expect(gaps).toEqual([
+      {
+        id: "program-0",
+        level: "notes",
+        tone: "warn",
+        text: HOME_MOVE_WORDS.programMissing("Umami growth", absent, "Mac mini"),
+      },
+      {
+        id: "program-3",
+        level: "notes",
+        tone: "warn",
+        text: HOME_MOVE_WORDS.programMissing("Linear tools", "linear-mcp", "Mac mini"),
+      },
+    ]);
+    expect(orders).toContain(HOME_PROGRAMS_ORDER);
+  });
+
+  it("asks a computer without the change nothing, and blocks no move", async () => {
+    const { absent } = installed();
+    const older = move(oldHome(), destination(), {
+      providers: () => [],
+      speaksPrograms: () => false,
+      localServers: () => [{ name: "Umami growth", program: absent }],
+    });
+    const ready = await older.outgoing.ready("mini");
+    expect(older.orders).not.toContain(HOME_PROGRAMS_ORDER);
+    expect(ready.gaps.map((gap) => gap.id)).not.toContain("program-0");
+    expect(ready.gaps.filter((gap) => gap.level === "blocks")).toEqual([]);
   });
 });

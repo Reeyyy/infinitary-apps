@@ -185,6 +185,7 @@
   "devicesMoveLookOff": "Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.",
   "devicesMoveLookRoom": "{computer} agora tem espaço para a mudança.",
   "devicesMoveLookStarted": "Seu imediato está começando uma verificação em {computer}. O cartão dele vai listar o que pode sair.",
+  "devicesMoveProgramMissing": "{server} inicia {program}, que não existe em {computer}. Instale-o lá ou mude o comando do servidor em Ajustes, Integrações, depois da mudança.",
   "devicesMoveProject": "Empacotando e enviando seu projeto para {computer}.",
   "devicesMoveProjects": "Empacotando e enviando o projeto {index} de {count} para {computer}.",
   "devicesMoveReachAt": "Em {address}: {why}.",

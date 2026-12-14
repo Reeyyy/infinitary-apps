@@ -178,6 +178,29 @@ export const HOME_PACK_ORDER = "inf:home:pack";
 export const HOME_HOLDS_ORDER = "inf:home:holds";
 export const HOME_REACH_ORDER = "inf:home:reach";
 export const HOME_DIAL_ORDER = "inf:home:dial";
+export const HOME_PROGRAMS_ORDER = "inf:home:programs";
+
+/**
+ * The Ready list asking the destination whether each local server's
+ * program is there (docs/devices.md, "The Ready list"): the contract
+ * change's name (`src/shared/contract-changes/home-move-programs.md`). A
+ * home asks `inf:home:programs` only of a computer whose hello lists it.
+ */
+export const HOME_MOVE_PROGRAMS_CHANGE = "home-move-programs";
+
+/** How many local servers' programs one `inf:home:programs` names at most. */
+export const HOME_PROGRAMS_MAX = 64;
+
+/**
+ * One local server's program as its command names it: a path, read from the
+ * home folder when relative, or a name found on `path`, the search path the
+ * command sets, or else the computer's own.
+ */
+export const homeProgramAskSchema = z.object({
+  program: z.string().min(1).max(4096),
+  path: z.string().max(32_768).optional(),
+});
+export type HomeProgramAsk = z.infer<typeof homeProgramAskSchema>;
 
 /**
  * Small files crossing many to an order, and a large file's pieces with
@@ -410,6 +433,18 @@ export const homeMoveOrders = {
    * asks each computer that runs work this while the destination listens
    * for its reach check (`home-move-reach-devices`).
    */
+  /**
+   * Which of these programs the destination does not have, by their place
+   * in the list (`home-move-programs`): what each local server the
+   * integrations run would start there after the move.
+   */
+  [HOME_PROGRAMS_ORDER]: {
+    effect: "read",
+    request: z.tuple([z.array(homeProgramAskSchema).min(1).max(HOME_PROGRAMS_MAX)]),
+    response: z.object({
+      missing: z.array(z.number().int().nonnegative()).max(HOME_PROGRAMS_MAX),
+    }),
+  },
   [HOME_DIAL_ORDER]: {
     effect: "read",
     request: z.tuple([homeDialAskSchema]),

@@ -1917,6 +1917,7 @@
     <string name="devicesMoveLookOff">Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.</string>
     <string name="devicesMoveLookRoom">%1$s has room for the move now.</string>
     <string name="devicesMoveLookStarted">Your first mate is starting a look on %1$s. Its card will list what can go.</string>
+    <string name="devicesMoveProgramMissing">%3$s starts %2$s, which %1$s does not have. Install it there, or change the server\'s command in Settings, Integrations, after the move.</string>
     <string name="devicesMoveProject">Packing and sending your project to %1$s.</string>
     <string name="devicesMoveProjects">Packing and sending project %3$s of %2$s to %1$s.</string>
     <string name="devicesMoveReachAt">At %1$s: %2$s.</string>

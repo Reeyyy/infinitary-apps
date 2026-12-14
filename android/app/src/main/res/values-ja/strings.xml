@@ -1845,6 +1845,7 @@
     <string name="devicesMoveLookOff">Computer cleanup ランブックがオフの間は、一等航海士は空き容量を探せません。先に 設定、ランブック でオンにしてください。</string>
     <string name="devicesMoveLookRoom">%1$s に移動するための空きができました。</string>
     <string name="devicesMoveLookStarted">一等航海士が %1$s で調査を始めています。そのカードに削除できるものが並びます。</string>
+    <string name="devicesMoveProgramMissing">%3$s は %2$s を起動しますが、%1$s にはありません。そこにインストールするか、移動後に 設定、連携 でサーバーのコマンドを変更してください。</string>
     <string name="devicesMoveProject">プロジェクトをまとめて %1$s へ送っています。</string>
     <string name="devicesMoveProjects">プロジェクト %2$s 件中 %3$s 件目をまとめて %1$s へ送っています。</string>
     <string name="devicesMoveReachAt">%1$s：%2$s。</string>

@@ -1627,6 +1627,7 @@
 "devicesMoveLookOff" = "Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.";
 "devicesMoveLookRoom" = "%1$@ a maintenant la place pour le déplacement.";
 "devicesMoveLookStarted" = "Votre second commence un examen sur %1$@. Sa carte listera ce qui peut partir.";
+"devicesMoveProgramMissing" = "%3$@ lance %2$@, qui n’est pas sur %1$@. Installez-le là-bas, ou modifiez la commande du serveur dans Réglages, Intégrations, après le déplacement.";
 "devicesMoveProject" = "Préparation et envoi de votre projet vers %1$@.";
 "devicesMoveProjects" = "Préparation et envoi du projet %3$@ sur %2$@ vers %1$@.";
 "devicesMoveReachAt" = "À %1$@ : %2$@.";

@@ -2061,6 +2061,7 @@
     <string name="devicesMoveLookOff">Старпом не может искать место, пока руководство «Очистка компьютера» выключено. Сначала включите его в разделе Настройки → Руководства.</string>
     <string name="devicesMoveLookRoom">На компьютере %1$s теперь хватает места для переноса.</string>
     <string name="devicesMoveLookStarted">Старпом начинает проверку на компьютере %1$s. В его карточке будет список того, что можно удалить.</string>
+    <string name="devicesMoveProgramMissing">%3$s запускает %2$s, а на %1$s этой программы нет. Установите её там или измените команду сервера в разделе Настройки → Интеграции после переноса.</string>
     <string name="devicesMoveProject">Ваш проект упаковывается и отправляется на компьютер %1$s.</string>
     <string name="devicesMoveProjects">Проект %3$s из %2$s упаковывается и отправляется на компьютер %1$s.</string>
     <string name="devicesMoveReachAt">По адресу %1$s: %2$s.</string>

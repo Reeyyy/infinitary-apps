@@ -1989,6 +1989,7 @@
     <string name="devicesMoveLookOff">Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.</string>
     <string name="devicesMoveLookRoom">%1$s ya tiene espacio para la mudanza.</string>
     <string name="devicesMoveLookStarted">Tu primer oficial está empezando una revisión en %1$s. Su tarjeta listará lo que se puede quitar.</string>
+    <string name="devicesMoveProgramMissing">%3$s inicia %2$s, que %1$s no tiene. Instálalo allí o cambia el comando del servidor en Configuración, Integraciones, después de la mudanza.</string>
     <string name="devicesMoveProject">Empaquetando y enviando tu proyecto a %1$s.</string>
     <string name="devicesMoveProjects">Empaquetando y enviando el proyecto %3$s de %2$s a %1$s.</string>
     <string name="devicesMoveReachAt">En %1$s: %2$s.</string>

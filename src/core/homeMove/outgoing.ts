@@ -51,6 +51,7 @@ import { git } from "../workspace/git";
 import { type DialFound, devicesDialAt, devicesLines } from "./devicesReach";
 import { packedSize, readRemotes } from "./outgoingProjectReads";
 import { Inflight, type ListedFile, MoveList, PACK_BYTES, packBytes, sha256Of } from "./packs";
+import { programsMissing } from "./programs";
 import {
   answeredFirst,
   dialReach,
@@ -173,6 +174,8 @@ export type OutgoingHost = {
    * unfinished move left there, and drops that once a move is cancelled.
    */
   speaksResume?: (deviceId: string) => boolean;
+  /** Its version lists `home-move-programs`: it answers which programs it does not have. */
+  speaksPrograms?: (deviceId: string) => boolean;
   inReach: (deviceId: string) => boolean;
   /** The pin of the key this home keeps for that computer, which its reach answer must show; undefined when none. */
   pinOf: (deviceId: string) => string | undefined;
@@ -265,6 +268,11 @@ export type OutgoingHost = {
    * such as GitHub's row, which is the github.com sign-in.
    */
   integrationsSignedIn: () => { name: string; forgeHost?: string; inSecrets?: boolean }[];
+  /**
+   * The local servers the integrations run here, each by its name, the
+   * program its command starts and the search path the command sets, if any.
+   */
+  localServers?: () => { name: string; program: string; path?: string }[];
   dictationOn: () => boolean;
   /** Stops everything the first mate does but its connection to its devices. */
   quiesce: () => Promise<void>;
@@ -610,6 +618,7 @@ export class OutgoingHomeMove {
         level: "notes",
         text: words.integrations(name, integrations),
       });
+    gaps.push(...(await programsMissing(this.host, deviceId, name)));
     for (const project of await this.uncommitted())
       gaps.push({
         id: `uncommitted-${project.id}`.slice(0, 64),

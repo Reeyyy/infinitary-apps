@@ -1845,6 +1845,7 @@
     <string name="devicesMoveLookOff">Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。</string>
     <string name="devicesMoveLookRoom">%1$s 現在有足夠空間進行移動。</string>
     <string name="devicesMoveLookStarted">你的大副正在 %1$s 上開始查看。它的卡片會列出可以刪除的內容。</string>
+    <string name="devicesMoveProgramMissing">%3$s 會啟動 %2$s，但 %1$s 上沒有它。請在那裡安裝，或在移動後到 設定、整合 中修改該伺服器的命令。</string>
     <string name="devicesMoveProject">正在打包你的專案並傳送到 %1$s。</string>
     <string name="devicesMoveProjects">正在打包第 %3$s 個專案（共 %2$s 個）並傳送到 %1$s。</string>
     <string name="devicesMoveReachAt">%1$s：%2$s。</string>

@@ -179,6 +179,7 @@
   "devicesMoveLookOff": "Thuyền phó của bạn không thể tìm dung lượng trống khi quy trình Dọn dẹp máy tính đang tắt. Hãy bật nó trong Cài đặt, Quy trình trước.",
   "devicesMoveLookRoom": "{computer} hiện đã đủ chỗ cho việc chuyển sang.",
   "devicesMoveLookStarted": "Thuyền phó của bạn đang bắt đầu kiểm tra trên {computer}. Thẻ của thuyền phó sẽ liệt kê những gì có thể dọn bớt.",
+  "devicesMoveProgramMissing": "{server} chạy {program}, nhưng {computer} không có chương trình này. Hãy cài nó trên máy đó, hoặc đổi lệnh của máy chủ trong Cài đặt, Tích hợp sau khi chuyển.",
   "devicesMoveProject": "Đang đóng gói và gửi dự án của bạn sang {computer}.",
   "devicesMoveProjects": "Đang đóng gói và gửi dự án thứ {index} trong số {count} sang {computer}.",
   "devicesMoveReachAt": "Tại {address}: {why}.",

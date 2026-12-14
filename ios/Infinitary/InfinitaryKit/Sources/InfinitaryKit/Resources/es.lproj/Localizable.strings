@@ -1627,6 +1627,7 @@
 "devicesMoveLookOff" = "Tu primer oficial no puede buscar espacio mientras el manual Computer cleanup esté desactivado. Actívalo primero en Configuración, Manuales.";
 "devicesMoveLookRoom" = "%1$@ ya tiene espacio para la mudanza.";
 "devicesMoveLookStarted" = "Tu primer oficial está empezando una revisión en %1$@. Su tarjeta listará lo que se puede quitar.";
+"devicesMoveProgramMissing" = "%3$@ inicia %2$@, que %1$@ no tiene. Instálalo allí o cambia el comando del servidor en Configuración, Integraciones, después de la mudanza.";
 "devicesMoveProject" = "Empaquetando y enviando tu proyecto a %1$@.";
 "devicesMoveProjects" = "Empaquetando y enviando el proyecto %3$@ de %2$@ a %1$@.";
 "devicesMoveReachAt" = "En %1$@: %2$@.";

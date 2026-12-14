@@ -1627,6 +1627,7 @@
 "devicesMoveLookOff" = "Dein erster Offizier kann nicht nach Platz suchen, solange der Leitfaden Computer cleanup aus ist. Schalte ihn zuerst unter Einstellungen, Leitfäden ein.";
 "devicesMoveLookRoom" = "%1$@ hat jetzt Platz für den Umzug.";
 "devicesMoveLookStarted" = "Dein erster Offizier beginnt eine Durchsicht auf %1$@. Seine Karte listet, was weg kann.";
+"devicesMoveProgramMissing" = "%3$@ startet %2$@, das auf %1$@ fehlt. Installiere es dort oder ändere nach dem Umzug den Befehl des Servers unter Einstellungen, Integrationen.";
 "devicesMoveProject" = "Dein Projekt wird gepackt und an %1$@ gesendet.";
 "devicesMoveProjects" = "Projekt %3$@ von %2$@ wird gepackt und an %1$@ gesendet.";
 "devicesMoveReachAt" = "Unter %1$@: %2$@.";

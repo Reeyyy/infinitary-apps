@@ -179,6 +179,7 @@
   "devicesMoveLookOff": "Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。",
   "devicesMoveLookRoom": "{computer} 現在有足夠空間進行移動。",
   "devicesMoveLookStarted": "你的大副正在 {computer} 上開始查看。它的卡片會列出可以刪除的內容。",
+  "devicesMoveProgramMissing": "{server} 會啟動 {program}，但 {computer} 上沒有它。請在那裡安裝，或在移動後到 設定、整合 中修改該伺服器的命令。",
   "devicesMoveProject": "正在打包你的專案並傳送到 {computer}。",
   "devicesMoveProjects": "正在打包第 {index} 個專案（共 {count} 個）並傳送到 {computer}。",
   "devicesMoveReachAt": "{address}：{why}。",
