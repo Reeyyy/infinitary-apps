@@ -2605,10 +2605,12 @@ public enum PhoneMessages {
     public static func `mergeButtonSendForReview`() -> String { PhoneWords.format("mergeButtonSendForReview", []) }
     public static func `mergeButtonWhenChecksPass`() -> String { PhoneWords.format("mergeButtonWhenChecksPass", []) }
     public static func `mergeContinues`() -> String { PhoneWords.format("mergeContinues", []) }
+    public static func `mergeHeldCommitted`() -> String { PhoneWords.format("mergeHeldCommitted", []) }
     public static func `mergeHeldEarlier`() -> String { PhoneWords.format("mergeHeldEarlier", []) }
     public static func `mergeHeldOther`() -> String { PhoneWords.format("mergeHeldOther", []) }
     public static func `mergeHeldPushed`() -> String { PhoneWords.format("mergeHeldPushed", []) }
     public static func `mergeHeldUnpushed`() -> String { PhoneWords.format("mergeHeldUnpushed", []) }
+    public static func `mergeRefusedCommitted`() -> String { PhoneWords.format("mergeRefusedCommitted", []) }
     public static func `mergeRefusedEarlier`() -> String { PhoneWords.format("mergeRefusedEarlier", []) }
     public static func `mergeRefusedUnpushed`() -> String { PhoneWords.format("mergeRefusedUnpushed", []) }
     public static func `mergeRepairValidationEarlier`(`result`: String) -> String { PhoneWords.format("mergeRepairValidationEarlier", [`result`]) }
@@ -10028,10 +10030,12 @@ extension PhoneWords {
         "mergeButtonSendForReview": [],
         "mergeButtonWhenChecksPass": [],
         "mergeContinues": [],
+        "mergeHeldCommitted": [],
         "mergeHeldEarlier": [],
         "mergeHeldOther": [],
         "mergeHeldPushed": [],
         "mergeHeldUnpushed": [],
+        "mergeRefusedCommitted": [],
         "mergeRefusedEarlier": [],
         "mergeRefusedUnpushed": [],
         "mergeRepairValidationEarlier": ["result"],

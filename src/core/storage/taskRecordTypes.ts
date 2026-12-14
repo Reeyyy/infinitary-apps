@@ -586,6 +586,16 @@ export type TaskDelivery = {
    */
   unpushed?: { pushed: string; head: string; commits: string[] };
   /**
+   * The commit a local-only task's working copy has checked out, read by
+   * the host after the crewmate's turn (#483): a local change has no
+   * version where the project lives, so this is the version a land would
+   * take. `at` is when it was read, so a reading taken before a merge card
+   * offered its version says nothing about that card. Absent until read,
+   * and on a change that goes where the project lives; a read the
+   * working copy cannot answer keeps the last reading.
+   */
+  localTip?: { head: string; at: number };
+  /**
    * The lines the whole offered change adds and deletes (INF-820), read by
    * the host from git at `head` against its starting commit `base`; the fact
    * strip shows them only while `head` is the offered version. Absent

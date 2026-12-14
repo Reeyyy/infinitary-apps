@@ -287,8 +287,9 @@ export type DeliveryFacts =
       /**
        * `earlier`: an earlier version of Infinitary showed the card, and its change did not move.
        * `unpushed`: the task's working copy holds commits past the card's version, up to `current`.
+       * `committed`: a local-only change's working copy is at `current`, a newer commit.
        */
-      why: "pushed" | "other" | "earlier" | "unpushed";
+      why: "pushed" | "other" | "earlier" | "unpushed" | "committed";
       /** The version the card shows. */
       shown?: string;
       /** The change's version now. */
@@ -938,7 +939,10 @@ function renderMergeCardBehind(facts: Extract<WakeFacts, { kind: "merge-card-beh
   const moved =
     facts.why === "other"
       ? "another pull request became the task's current change"
-      : `the pull request is at ${facts.current ? facts.current.slice(0, 7) : "a newer version"} now`;
+      : facts.why === "committed"
+        ? // i18n-exempt: served to the card's author, not shown to a person
+          `the task's branch is at a newer commit${facts.current ? `, ${facts.current.slice(0, 7)},` : ""} in its working copy now`
+        : `the pull request is at ${facts.current ? facts.current.slice(0, 7) : "a newer version"} now`;
   if (facts.lane === "firstmate")
     return `[fm-op] Your merge card ${facts.card} for task ${facts.task.id} "${facts.task.title}"${shows} ${moved}. The app took its Merge button off, so the captain cannot click a merge it would refuse. When the current version is ready to merge, revise that card with emit_card under the same id.`;
   return `Your merge card ${facts.card}${shows} ${moved}. The app took its Merge button off until the card shows the current version. Call ${appTool("show_merge_card")} when this version is ready: it revises this card, whatever id you give it.`;
@@ -952,7 +956,7 @@ export function mergeCardBehindWake(
   card: { id: string },
   task: { id: string; title: string },
   behind: {
-    why: "pushed" | "other" | "earlier" | "unpushed" | "story";
+    why: "pushed" | "other" | "earlier" | "unpushed" | "committed" | "story";
     shown?: string;
     current?: string;
   },

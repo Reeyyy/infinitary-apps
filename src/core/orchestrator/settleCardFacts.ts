@@ -126,8 +126,10 @@ export type MergeBehind = {
    * card is shown again, though the change itself did not move.
    * `unpushed`: the task's working copy holds commits newer than the card's
    * version that were never pushed (INF-7438), so a merge would leave them out.
+   * `committed`: a local-only change's working copy is at a newer commit
+   * than the card's version (#483), which no push ever names.
    */
-  why: "pushed" | "other" | "earlier" | "unpushed" | "story";
+  why: "pushed" | "other" | "earlier" | "unpushed" | "committed" | "story";
   /** The version the card showed. */
   shown?: string;
   /** The change's version now, when the record names one. */
@@ -145,7 +147,7 @@ export function holdsMerge(behind: MergeBehind | null | undefined): behind is Me
 
 /** The held line itself, keeping the merges it took off. */
 export function heldLine(
-  why: "pushed" | "other" | "earlier" | "unpushed",
+  why: "pushed" | "other" | "earlier" | "unpushed" | "committed",
   merges: Card["actions"],
 ): string {
   const kept = escapeCardText(JSON.stringify(merges));
@@ -156,7 +158,9 @@ export function heldLine(
         ? "mergeHeldEarlier"
         : why === "unpushed"
           ? "mergeHeldUnpushed"
-          : "mergeHeldOther",
+          : why === "committed"
+            ? "mergeHeldCommitted"
+            : "mergeHeldOther",
   );
   return `<p class="inf-panel" ${MERGE_HELD_MARK}="${kept}">${saidMark(words, "strong")}</p>`;
 }

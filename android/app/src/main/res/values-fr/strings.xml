@@ -3002,10 +3002,12 @@
     <string name="mergeButtonSendForReview">Envoyer en revue</string>
     <string name="mergeButtonWhenChecksPass">Fusionner une fois les vérifications réussies</string>
     <string name="mergeContinues">La tâche se poursuit après cette fusion.</string>
+    <string name="mergeHeldCommitted">Un commit plus récent a été fait sur la branche de cette tâche après l’apparition de cette carte. Fusionner revient quand la carte affiche le commit plus récent.</string>
     <string name="mergeHeldEarlier">Une version antérieure d’Infinitary a affiché cette carte. Fusionner revient quand la carte est affichée à nouveau. Le changement lui-même n’a pas bougé.</string>
     <string name="mergeHeldOther">Une autre demande de tirage est devenue le changement actuel de cette tâche après l’apparition de cette carte. Fusionner revient quand la carte l’affiche.</string>
     <string name="mergeHeldPushed">Une version plus récente a été poussée après l’apparition de cette carte. Fusionner revient quand la carte affiche la version plus récente.</string>
     <string name="mergeHeldUnpushed">La branche de cette tâche a des commits plus récents qui n’ont pas été poussés. Fusionner revient quand l’équipier les pousse et affiche à nouveau cette carte.</string>
+    <string name="mergeRefusedCommitted">Un commit plus récent a été fait sur la branche de cette tâche après l’apparition de cette carte, donc je n’ai pas fusionné. Fusionner revient quand la carte l’affiche.</string>
     <string name="mergeRefusedEarlier">Une version antérieure d’Infinitary a affiché cette carte, donc je n’ai pas fusionné. Fusionner revient quand la carte est affichée à nouveau.</string>
     <string name="mergeRefusedUnpushed">La branche de cette tâche a des commits plus récents qui n’ont pas été poussés, donc je n’ai pas fusionné. L’équipier doit les pousser et afficher à nouveau la carte.</string>
     <string name="mergeRepairValidationEarlier">Preuve antérieure : %1$s</string>

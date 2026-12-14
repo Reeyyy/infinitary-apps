@@ -83,6 +83,29 @@ export async function recordUnpushed(
 }
 
 /**
+ * Saves a local-only task's committed tip as the check watch reads it after
+ * each turn (`TaskDelivery.localTip`, #483), read where the working copy
+ * lives as a story reads it. Written only when the tip moved, so `at` is
+ * when the tip was first read at that commit. A working copy that cannot
+ * answer saves nothing, so the last reading stands.
+ */
+export async function recordLocalTip(
+  options: {
+    tasks: Pick<TaskService, "get" | "delivery">;
+    machines?: Pick<CrewMachines, "checkedOut">;
+    workspace: Pick<WorkspaceService, "branchHead">;
+  },
+  taskId: string,
+  now: number,
+): Promise<void> {
+  const record = options.tasks.get(taskId);
+  if (!record || TaskService.isClosed(record)) return;
+  const head = await checkedOutHead(options, record);
+  if (!head || record.delivery?.localTip?.head === head) return;
+  options.tasks.delivery.recordChangeEvidence(taskId, { localTip: { head, at: now } });
+}
+
+/**
  * The branch a task's working copy has checked out where it lives, when
  * that is not the task's own: the branch its crewmate committed on, as a
  * story follows it (INF-2490). A successor handed the task's own branch

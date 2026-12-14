@@ -2902,10 +2902,12 @@
     <string name="mergeButtonSendForReview">Zum Review senden</string>
     <string name="mergeButtonWhenChecksPass">Zusammenführen, sobald die Überprüfungen erfolgreich sind</string>
     <string name="mergeContinues">Die Aufgabe geht nach diesem Zusammenführen weiter.</string>
+    <string name="mergeHeldCommitted">Nachdem diese Karte erschienen ist, wurde auf dem Branch dieser Aufgabe ein neuerer Commit erstellt. Zusammenführen ist wieder verfügbar, sobald die Karte den neueren Commit zeigt.</string>
     <string name="mergeHeldEarlier">Eine frühere Version von Infinitary hat diese Karte gezeigt. Zusammenführen ist wieder verfügbar, sobald die Karte erneut gezeigt wird. Die Änderung selbst ist unverändert.</string>
     <string name="mergeHeldOther">Nachdem diese Karte erschienen ist, wurde ein anderer Pull Request zur aktuellen Änderung dieser Aufgabe. Zusammenführen ist wieder verfügbar, sobald die Karte ihn zeigt.</string>
     <string name="mergeHeldPushed">Nachdem diese Karte erschienen ist, wurde eine neuere Version gepusht. Zusammenführen ist wieder verfügbar, sobald die Karte die neuere Version zeigt.</string>
     <string name="mergeHeldUnpushed">Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden. Zusammenführen ist wieder verfügbar, sobald das Crewmitglied sie pusht und diese Karte erneut zeigt.</string>
+    <string name="mergeRefusedCommitted">Nachdem diese Karte erschienen ist, wurde auf dem Branch dieser Aufgabe ein neuerer Commit erstellt, deshalb habe ich nicht zusammengeführt. Zusammenführen ist wieder verfügbar, sobald die Karte ihn zeigt.</string>
     <string name="mergeRefusedEarlier">Eine frühere Version von Infinitary hat diese Karte gezeigt, deshalb habe ich nicht zusammengeführt. Zusammenführen ist wieder verfügbar, sobald die Karte erneut gezeigt wird.</string>
     <string name="mergeRefusedUnpushed">Der Branch dieser Aufgabe hat neuere Commits, die nicht gepusht wurden, deshalb habe ich nicht zusammengeführt. Das Crewmitglied muss sie pushen und die Karte erneut zeigen.</string>
     <string name="mergeRepairValidationEarlier">Früherer Nachweis: %1$s</string>
