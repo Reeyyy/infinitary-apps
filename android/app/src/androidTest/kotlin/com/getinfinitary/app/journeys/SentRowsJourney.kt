@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiObject2
 import org.json.JSONObject
 import org.junit.Test
@@ -107,12 +108,14 @@ class SentRowsJourney : TalkJourney() {
         showCard(thread.getString("title"))
         reveal(By.res("thread-cue"), "the thread's cue on the card").click()
         requireVisible(By.res("card-back"), "the card's back, which the thread's cue turns to")
+        // The reader goes up to the reply's start, which leaves the jump down floating over the thread's foot.
+        requireVisible(By.res("card-thread"), "the card's thread").scroll(Direction.UP, 4f)
         reveal(By.res("card-thread").hasDescendant(By.text(thread.getString("words"))), "the reply in the card's thread")
         reveal(tile(north), "the north picture in the thread")
         tileLit(north, "the north picture in the thread")
         tileLit(south, "the south picture in the thread")
-        // The paste row sits under the pictures, past the card's fold on a small screen.
-        pasteRow(logLine, reveal(By.res("card-thread").hasDescendant(By.res("sent-file-1")), "the paste row in the card's thread"))
+        // The paste row sits under the pictures, past the thread's foot on a small screen.
+        pasteRow(logLine, reveal(By.res("card-thread").hasDescendant(By.res("sent-file-1")), "the paste row in the card's thread", ::besideTheJump))
         picture("4-thread-rows")
 
         // The viewer opens on the picture pressed, the second here.
@@ -140,6 +143,17 @@ class SentRowsJourney : TalkJourney() {
         picture("7-row-draws-the-copy-gone")
         gate("card-message", 1, "release")
     }
+
+    /**
+     * The card's thread, dragged down its left side as a person reads down: the jump down floats over the middle of the
+     * thread's foot and, as a button over the iPhone's thread does, takes a drag that starts on it, so a drag up the
+     * thread's middle would move nothing.
+     */
+    private fun besideTheJump(): UiObject2? =
+        device.findObject(By.res("card-thread"))?.apply {
+            val view = visibleBounds
+            setGestureMargins(view.width() / 10, view.height() / 10, view.width() * 3 / 5, view.height() / 10)
+        }
 
     /**
      * The task's Crewmate tab: the steer shows its words, pictures and paste row. With the first picture's read failing,
