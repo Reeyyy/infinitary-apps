@@ -2,7 +2,13 @@ import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type RunJob, runJobs } from "./helpers/ciJobNames";
-import { githubScript, loadYamlFile, root, workflowValue } from "./helpers/releaseWorkflows";
+import {
+  githubScript,
+  jobStarts,
+  loadYamlFile,
+  root,
+  workflowValue,
+} from "./helpers/releaseWorkflows";
 
 // The Android check starts from caches written on main, so a brief miss on a public repository no longer fails a
 // merge batch: batch pull request #895's Android job started from an empty Gradle home and failed when the Kotlin
@@ -12,7 +18,10 @@ import { githubScript, loadYamlFile, root, workflowValue } from "./helpers/relea
 // junit-platform-launcher, part of AGP's test platform, which only connectedDebugAndroidTest resolves, so main's run
 // fetches what that task reads too. Main's first fill (run 48239145582) then failed from an empty start when Maven
 // Central answered 429, and setup-gradle still saved a 25 KB Gradle home entry that every request restored first and
-// no later fill at that commit could replace; a fill that fails keeps nothing now.
+// no later fill at that commit could replace; a fill that fails keeps nothing now. Three fills on main then failed on
+// 429 within one day (runs 48941657739, 48989396627 and 49041279271), each once Gradle had asked three times in three
+// seconds, and nothing filled the caches again for about 31 hours, so every Android job fetched what those pushes
+// added until a burst of them took 429 too: a fill now gives a refused download minutes, then tries once more.
 
 const FILE = "android-cache.yml";
 const SHA = "a".repeat(40);
@@ -29,6 +38,7 @@ type Workflow = {
 };
 type Step = {
   id?: string;
+  name?: string;
   if?: string;
   uses?: string;
   run?: string;
@@ -63,15 +73,30 @@ function writes(
   });
 }
 
-/** The script of the step that deletes a failed fill's Gradle home entry, from the job that runs when the fill failed. */
-function discardScript(): string {
-  const discard = runJobs(FILE, { github: PUSH, needs: { fill: { result: "failure" } } }).find(
-    (each) => !each.name.includes(" / "),
-  );
-  const script = steps(discard ?? { name: "", job: {}, contexts: {} }).find((step) =>
-    step.uses?.startsWith("actions/github-script@"),
-  )?.with?.script;
-  if (typeof script !== "string") throw new Error("No discard step runs after a failed fill.");
+/**
+ * The jobs that run when both fills failed, the first one's discard having passed: each fill's call of the build job
+ * and each job of this workflow's own, which deletes the Gradle home entry a failed fill saved.
+ */
+function failedTwice(): { fills: RunJob[]; discards: RunJob[] } {
+  const jobs = runJobs(FILE, {
+    github: PUSH,
+    needs: {
+      fill: { result: "failure" },
+      discard: { result: "success" },
+      refill: { result: "failure" },
+    },
+  });
+  return {
+    fills: jobs.filter((each) => each.name.includes(" / ")),
+    discards: jobs.filter((each) => !each.name.includes(" / ")),
+  };
+}
+
+/** The script of the step that deletes a failed fill's Gradle home entry, from a job that runs after a failed fill. */
+function discardScript(discard: RunJob): string {
+  const script = steps(discard).find((step) => step.uses?.startsWith("actions/github-script@"))
+    ?.with?.script;
+  if (typeof script !== "string") throw new Error(`${discard.name} runs no deletion.`);
   return script;
 }
 
@@ -140,6 +165,203 @@ describe("the Android check's caches", () => {
     expect(discards("cancelled")).toEqual([]);
   });
 
+  it("give a download Maven Central refused minutes to recover in a fill", () => {
+    const [fill] = runJobs(FILE, { github: PUSH });
+    if (!fill) throw new Error("No fill job on a push to main.");
+    const all = steps(fill);
+    const at = all.findIndex(
+      (step) => step.name === "Give a refused download minutes to recover in the fill",
+    );
+    const step = all[at];
+    if (!step?.run) throw new Error("The fill's build job sets no patience for Gradle.");
+    expect(Boolean(workflowValue(String(step.if), fill.contexts))).toBe(true);
+    // Gradle reads its home's gradle.properties when a build starts, so the step comes before the first one.
+    expect(at).toBeLessThan(all.findIndex((each) => each.run?.includes("./gradlew")));
+    // Gradle 9's ErrorHandlingModuleComponentRepository asks max.tentatives times, waiting initial.backoff
+    // milliseconds after the first refusal and twice as long after each later one, and then stops reading the
+    // repository for the rest of the build. Unset, 3 tries from 1000 ms give up after 3 seconds, as each failed
+    // fill did.
+    const tries = Number(step.env?.MAX_TENTATIVES);
+    const first = Number(step.env?.INITIAL_BACKOFF_MS);
+    let waited = 0;
+    for (let retry = 0; retry < tries - 1; retry += 1) waited += first * 2 ** retry;
+    expect(waited).toBeGreaterThanOrEqual(5 * 60_000);
+  });
+
+  it("try a failed fill once more on a new machine, after deleting what it saved", () => {
+    const { fills, discards } = failedTwice();
+    expect(fills.map((each) => each.name)).toEqual([
+      "Main push · Fill the Android Gradle cache / Main push · Android build, JVM tests and pictures (Linux)",
+      "Main push · Fill the Android Gradle cache again / Main push · Android build, JVM tests and pictures (Linux)",
+    ]);
+    expect(discards.map((each) => each.name)).toEqual([
+      "Main push · Discard the Gradle cache of a failed fill",
+      "Main push · Discard the Gradle cache of a failed second fill",
+    ]);
+    // The second try builds the same commit and writes the same caches as the first.
+    const [first, second] = fills;
+    if (!first || !second) throw new Error("A failed fill is not tried again.");
+    expect(second.contexts.inputs).toEqual(first.contexts.inputs);
+    expect(writes(second)).toEqual([true, true, true]);
+    // The deletion of every entry saved at this commit since the run started, which the test below runs, also
+    // deletes what a failed second try saved.
+    const [discard, rediscard] = discards;
+    if (!discard || !rediscard) throw new Error("A failed second fill is not discarded.");
+    expect(discardScript(rediscard)).toBe(discardScript(discard));
+  });
+
+  // Formal verification, a bounded check: every result each of this workflow's jobs can end with, and a newer push
+  // cancelling the run before or during any of them, run through the workflow's own conditions as GitHub reads them.
+  it("fill again only once a failed fill's entry is gone, never after a cancel, and keep no failed entry", () => {
+    const workflow = loadYamlFile(`.github/workflows/${FILE}`) as {
+      jobs: Record<string, { needs?: string | string[]; if?: string; uses?: string }>;
+    };
+    const jobs = Object.entries(workflow.jobs).map(([id, job]) => ({
+      id,
+      needs: [job.needs ?? []].flat(),
+      condition: job.if ?? "true",
+      fills: job.uses === "./.github/workflows/android.yml",
+    }));
+    // Each job needs only jobs above it, so the file's order is an order GitHub can run them in.
+    for (const [index, job] of jobs.entries()) {
+      for (const need of job.needs) {
+        expect(jobs.findIndex((each) => each.id === need)).toBeLessThan(index);
+      }
+    }
+    const ancestors = (id: string): string[] =>
+      (jobs.find((each) => each.id === id)?.needs ?? []).flatMap((need) => [
+        need,
+        ...ancestors(need),
+      ]);
+
+    type Entry = { by: string; whole: boolean };
+    type Path = {
+      results: Record<string, string>;
+      cancelled: boolean;
+      kept: Entry[];
+      deleted: Entry[];
+      // Each fill as it started: whether the run was cancelled, the result of the fill before it and the entries
+      // of failed fills still kept.
+      starts: { cancelled: boolean; before?: string; failedKept: number }[];
+      discards: { after: string[]; result: string }[];
+    };
+    const finished: Path[] = [];
+    const walk = (index: number, path: Path) => {
+      const job = jobs[index];
+      if (!job) {
+        finished.push(path);
+        return;
+      }
+      // A newer push may cancel the run before this job is weighed.
+      for (const cancelled of path.cancelled ? [true] : [false, true]) {
+        const failed = ancestors(job.id).some((id) => path.results[id] === "failure");
+        const passed = job.needs.every((need) => path.results[need] === "success");
+        const starts = (cancel: boolean) =>
+          jobStarts(
+            job.condition,
+            {
+              needs: Object.fromEntries(
+                job.needs.map((need) => [need, { result: path.results[need] }]),
+              ),
+            },
+            { success: passed && !cancel, failure: failed, always: true, cancelled: cancel },
+          );
+        const next = (result: string, cancel: boolean, started = true) => {
+          const results = { ...path.results, [job.id]: result };
+          let { kept, deleted } = path;
+          const ended = result === "success" || result === "failure";
+          if (job.fills && ended) {
+            // setup-gradle saves Gradle's home after a build that ended, passed or failed, never after a cancel.
+            kept = [...kept, { by: job.id, whole: result === "success" }];
+          }
+          if (!job.fills && result === "success") {
+            // The discard deletes every Gradle home entry saved at this commit since the run started.
+            deleted = [...deleted, ...kept];
+            kept = [];
+          }
+          const fills = jobs.filter((each) => each.fills && path.results[each.id] !== undefined);
+          const starts =
+            job.fills && started
+              ? [
+                  ...path.starts,
+                  {
+                    cancelled,
+                    before: fills.length > 0 ? path.results[fills.at(-1)?.id ?? ""] : undefined,
+                    failedKept: path.kept.filter((entry) => !entry.whole).length,
+                  },
+                ]
+              : path.starts;
+          const discards =
+            !job.fills && started
+              ? [...path.discards, { after: path.kept.map((entry) => entry.by), result }]
+              : path.discards;
+          walk(index + 1, { results, cancelled: cancel, kept, deleted, starts, discards });
+        };
+        if (!starts(cancelled)) {
+          next(cancelled ? "cancelled" : "skipped", cancelled, false);
+          continue;
+        }
+        for (const result of ["success", "failure"]) next(result, cancelled);
+        // A cancel that arrives while the job runs: GitHub weighs its condition again and stops it unless it holds.
+        if (!cancelled) {
+          if (starts(true)) for (const result of ["success", "failure"]) next(result, true);
+          else next("cancelled", true);
+        }
+      }
+    };
+    walk(0, {
+      results: {},
+      cancelled: false,
+      kept: [],
+      deleted: [],
+      starts: [],
+      discards: [],
+    });
+
+    for (const path of finished) {
+      const where = JSON.stringify(path.results);
+      // At most two fills, the second only after the first failed, its entry deleted, with the run not cancelled.
+      expect(path.starts.length, where).toBeLessThanOrEqual(2);
+      for (const later of path.starts.slice(1)) {
+        expect(later, where).toEqual({ cancelled: false, before: "failure", failedKept: 0 });
+      }
+      // A failed fill's entry is gone once every discard that ran passed; each failed fill is followed by a discard,
+      // even after a cancel; and a whole fill's entry is never deleted.
+      if (path.discards.every((each) => each.result === "success")) {
+        expect(
+          path.kept.filter((entry) => !entry.whole),
+          where,
+        ).toEqual([]);
+      }
+      for (const entry of [...path.kept, ...path.deleted].filter((each) => !each.whole)) {
+        expect(
+          path.discards.some((each) => each.after.includes(entry.by)),
+          where,
+        ).toBe(true);
+      }
+      expect(
+        path.deleted.filter((entry) => entry.whole),
+        where,
+      ).toEqual([]);
+    }
+    // The walk reaches the runs the rule turns on: a cancel after the second fill failed, a discard that failed and
+    // a cancel during the second fill.
+    expect(
+      finished.some(
+        (path) =>
+          path.cancelled &&
+          path.results.refill === "failure" &&
+          path.results["discard-refill"] === "success",
+      ),
+    ).toBe(true);
+    expect(finished.some((path) => path.results.discard === "failure")).toBe(true);
+    expect(
+      finished.some(
+        (path) => path.results.discard === "success" && path.results.refill === "cancelled",
+      ),
+    ).toBe(true);
+  });
+
   it("delete only the Gradle home entry the failed fill saved", async () => {
     // Main's caches as run 48239145582's failed fill left them, beside entries the discard leaves alone.
     const started = "2026-12-09T05:47:12Z";
@@ -192,7 +414,9 @@ describe("the Android check's caches", () => {
         created_at: "2026-12-09T05:52:30Z",
       },
     ];
-    const script = discardScript();
+    const [discard] = failedTwice().discards;
+    if (!discard) throw new Error("No discard runs after a failed fill.");
+    const script = discardScript(discard);
     const deleted: number[] = [];
     const logged: string[] = [];
     const run = async (held: typeof caches, remove: (id: number) => Promise<unknown>) => {

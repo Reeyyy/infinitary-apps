@@ -22,6 +22,12 @@ name: android-cache
 # only after its build passed. setup-gradle saves Gradle's home after the job even when the build failed, under a key
 # that names the commit, and GitHub keeps one entry per key, so not even a later fill at that commit could replace it:
 # the discard job deletes the Gradle home entry a failed fill saved, and later runs restore the last whole one.
+#
+# Maven Central answers bursts from GitHub's shared addresses with 429 Too Many Requests, and nothing else fills the
+# caches again until the next such push or the weekly run, so every Android job meanwhile fetches what the push added.
+# The fill's builds give a refused download minutes to recover (android.yml), and a fill that still fails is tried
+# once more on a new machine, after the discard, since its entry would hold the same key; that try's failure is
+# discarded too.
 on:
   push:
     branches: [main]
@@ -50,7 +56,7 @@ jobs:
   fill:
     name: ${{ format('{0} · Fill the Android Gradle cache', github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request') }}
     uses: ./.github/workflows/android.yml
-    with:
+    with: &fill
       trigger: ${{ github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request' }}
       ref: ${{ github.sha }}
       journeys: false
@@ -67,7 +73,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       actions: write
-    steps:
+    steps: &discard
       - name: Delete the Gradle home entry this run saved
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
@@ -92,3 +98,22 @@ jobs:
               core.info(`Deleted ${entry.key} (${entry.size_in_bytes} bytes), which this failed fill saved.`);
             }
             if (saved.length === 0) core.info(`This failed fill saved no Gradle home entry on ${context.ref}.`);
+
+  # Not after a cancel, since a newer run fills the newer main, nor when the discard failed, since the failed fill's
+  # entry would still hold the key this try saves under.
+  refill:
+    needs: [fill, discard]
+    if: ${{ !cancelled() && needs.fill.result == 'failure' && needs.discard.result == 'success' }}
+    name: ${{ format('{0} · Fill the Android Gradle cache again', github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request') }}
+    uses: ./.github/workflows/android.yml
+    with: *fill
+
+  discard-refill:
+    needs: refill
+    if: ${{ always() && needs.refill.result == 'failure' }}
+    name: ${{ format('{0} · Discard the Gradle cache of a failed second fill', github.event_name == 'push' && 'Main push' || github.event_name == 'schedule' && 'Weekly' || 'Manual request') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps: *discard
