@@ -58,6 +58,7 @@ import { NO_RECORDED_WORDS_LEAD } from "./intentBrief";
 import { guidanceHold, keptApprovalLine, keptFeedLine, keptNote } from "./mergeAuthorization";
 import { POLICY_GUIDANCE_HEADING } from "./noticeWakes";
 import { closingNoteTitle } from "./settleWords";
+import { Ticker } from "./ticker";
 import { renderWake } from "./wakes";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -567,6 +568,44 @@ describe("CrewSupervisor", () => {
       expect(h.crewmate.promptCalls.slice(prompts).join("\n")).not.toContain(
         "offer its merge when ready",
       );
+    });
+
+    // Issue #1170: GitHub's branch rules held the pull request for a minute
+    // after its checks passed. The watch's try met them, and the read a
+    // minute later found it clean and did nothing, so the merge waited for
+    // the rules' timed try minutes later. The kept merge's own words promise
+    // it "runs once GitHub allows it".
+    it("merges on the shared tick's next read once GitHub's rules let go, before their timed try", async () => {
+      const h = await approved({ checkWatch: true });
+      const ticker = new Ticker({
+        now: () => Date.now(),
+        timers: { repeat: () => 0, cancel: () => {} },
+      });
+      h.supervisor.watch.startWatchdog(ticker);
+      h.forge.states = ["success", "pending"];
+      await h.declare({});
+      h.supervisor.cardActions.act(h.card.id, "merge");
+      await vi.waitFor(() => expect(h.authorization()?.waiting).toMatchObject({ on: "checks" }));
+      await vi.waitFor(() => expect(h.supervisor.settling.locks.holder(h.taskId)).toBeUndefined());
+      const prompts = h.crewmate.promptCalls.length;
+      h.forge.states = ["success"];
+      h.forge.readiness = "blocked";
+      vi.setSystemTime(Date.now() + 60_000);
+      ticker.tick();
+      await vi.waitFor(() =>
+        expect(h.authorization()?.waiting).toMatchObject({ on: "protected", head: APPROVED }),
+      );
+      await vi.waitFor(() => expect(h.supervisor.settling.locks.holder(h.taskId)).toBeUndefined());
+      const retryAt = h.authorization()?.retryAt ?? 0;
+      expect(h.forge.merges).toEqual([]);
+
+      h.forge.readiness = "clean";
+      vi.setSystemTime(Date.now() + 60_000);
+      expect(Date.now()).toBeLessThan(retryAt);
+      ticker.tick();
+      await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+      // No turn of the crewmate's was spent on it.
+      expect(h.crewmate.promptCalls).toHaveLength(prompts);
     });
 
     // The saved story of a kept merge's card (INF-3623, INF-3799): the app's

@@ -11,6 +11,7 @@ import {
   keptNote,
   parseRepairAssessment,
   putInFront,
+  retryAfter,
   samePullTarget,
   waitingInLine,
 } from "./mergeAuthorization";
@@ -136,6 +137,26 @@ describe("the line a kept merge waits in", () => {
     expect(
       waitingInLine(kept(standingApproval({ waiting: waitingOn("queue"), queued: [behind] }))),
     ).toBeUndefined();
+  });
+});
+
+// Issue #1170: an approved merge landed 9 to 19 minutes after GitHub allowed
+// it, because a try that met the branch's rules was retried 5, 10, 20 and
+// then 30 minutes later. The rule, from the kept merge's own words ("runs
+// once GitHub allows it") and the review wait beside it: the next try comes
+// at most five minutes after a try the rules held, however many came before.
+describe("how soon a kept merge the branch's rules hold is tried again", () => {
+  const FIVE_MINUTES = 5 * 60_000;
+  const now = 1_000_000;
+
+  it("tries again within five minutes after every try, for every count of tries up to 40", () => {
+    for (let retries = 0; retries <= 40; retries++) {
+      const next = retryAfter("protected", retries, now);
+      expect(next, `after ${retries} tries`).toBeDefined();
+      const wait = (next ?? 0) - now;
+      expect(wait, `after ${retries} tries`).toBeGreaterThan(0);
+      expect(wait, `after ${retries} tries`).toBeLessThanOrEqual(FIVE_MINUTES);
+    }
   });
 });
 

@@ -2018,6 +2018,8 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   Changed raw readings retain a durable `ciObservation` identity until a crew tool response or the existing inbox forwards them.
   The quiet reader forwards changed observations once, including across a restart; only the crew's declaration changes readiness.
   Unchanged readings start no model turn.
+  A reading of finished checks also carries how GitHub reads the open pull request at that version (`WatchedReading.readiness`); when it reads clean at the version a kept approval waits on GitHub's branch rules (`protected`), the reader runs that approval at once, with no turn of the crewmate's (issue #1170, `waitsOnRulesAt`).
+  GitHub announces nothing when its rules let go, which can be moments after the checks pass, so the read on the tick after the watch's end, or the next quiet refresh, sends the merge without waiting for the rules' next timed try ([delivery rigor](delivery-rigor.md), "Waits").
   The same tick reads each live task's recorded pull request by number, independently of check completion, dependencies or a captain gate.
   A confirmed external merge immediately records `ci: merged`, but PR ownership alone never closes its task.
   The crewmate's open merge card for that pull request declares with `after: close` that its merge finishes all the task's work, at the version the card was shown for (INF-2744); the card is the one writer of that declaration.
