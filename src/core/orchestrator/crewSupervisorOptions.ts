@@ -1002,6 +1002,8 @@ export type PersonalLiveDelegate = {
   beginLiveTask: (taskId: string) => void;
   endLiveTask: (taskId: string) => void;
   commitTurn: (taskId: string, message: string) => Promise<LiveTurnCommit>;
+  /** A live task's own write or edit tool is writing `path`, relative to the workspace. */
+  wrote: (taskId: string, path: string) => void;
   lint: (input: { id?: string }) => Promise<string>;
   place: (input: { id?: string; taskId: string }) => Promise<PanelPlaceResult>;
   capture: (input: { id: string; taskId: string }) => Promise<PanelCaptureResult>;

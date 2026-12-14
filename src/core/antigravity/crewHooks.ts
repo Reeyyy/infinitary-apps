@@ -8,7 +8,7 @@ import {
   type CrewHooks,
   hookAction,
 } from "../hooks/hookStep";
-import { acpPass, gateAction } from "../policy/actionKinds";
+import { acpPass, editedPaths, gateAction } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import type { SessionSpec } from "../session/session";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
@@ -127,7 +127,7 @@ export class CrewGate {
     /** The session's spec, with the program's conversation id, which a person's hook reads as its session. */
     private readonly spec: () => Pick<
       SessionSpec,
-      "cwd" | "approval" | "actionGate" | "tools" | "hooks"
+      "cwd" | "approval" | "actionGate" | "tools" | "hooks" | "edits"
     > & {
       sessionId?: string;
     },
@@ -168,7 +168,11 @@ export class CrewGate {
     // The protocol's answer carries no words, so a hook's words lead the next prompt.
     const said = beforeWords(ran.notes);
     if (said) this.stopped.push(said);
-    if (verdict.run) return pickOption(options, "allow_once");
+    if (verdict.run) {
+      if (action.pass === "edit")
+        for (const path of editedPaths("antigravity", spec.cwd, tool, call)) spec.edits?.(path);
+      return pickOption(options, "allow_once");
+    }
     if (verdict.text) this.stopped.push(verdict.text);
     return pickOption(options, "reject_once");
   }

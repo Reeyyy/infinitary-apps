@@ -421,6 +421,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/bench-patch-pool.test.ts` | real git, python3's tomllib (benchmark tooling, `scripts/bench/`) | 5 s default |
 | `src/core/personal/personalExtensions.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/personal/personalExtensionsKeptFiles.test.ts` | real git and the real panel process, at the run's own priority | 5 s default |
+| `src/core/personal/personalExtensions.twoBuilds.test.ts` | real git, two live panel builds at once, at the run's own priority | 5 s default |
 | `tests/test-workload.test.ts` | node | 5 s default |
 | `src/core/jobs/jobManager.test.ts` | bash jobs, the login shell | 5 s default |
 | `src/core/personal/workspace.test.ts` | real git, at the run's own priority | 5 s default |

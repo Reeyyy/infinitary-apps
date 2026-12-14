@@ -167,6 +167,18 @@ describe("liveWorkspace", () => {
     expect(await changedExtensionIds(dir)).toEqual(["clock", "weather"]);
   });
 
+  it("leaves out each top-level folder it is told to by its own name, never as a pattern", async () => {
+    // Outside issue #1111: a turn commit leaves out the folders another live
+    // task wrote, a half-built one with no entry file included.
+    const dir = repo();
+    for (const folder of ["be*", "beta", "mine"]) {
+      mkdirSync(join(dir, folder));
+      writeFileSync(join(dir, folder, "notes.md"), `${folder}\n`);
+    }
+    const commit = await commitWorkspace(dir, "chore: mine", { leaveOut: ["be*"] });
+    expect(commit.paths).toEqual(["beta/notes.md", "mine/notes.md"]);
+  });
+
   it("stamps origin.taskId onto the manifest, creating one, leaving broken JSON alone, and is idempotent", async () => {
     const dir = repo();
     mkdirSync(join(dir, "clock"));

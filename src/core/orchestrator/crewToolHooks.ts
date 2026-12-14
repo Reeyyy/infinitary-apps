@@ -834,17 +834,20 @@ export class CrewToolHooks {
   /**
    * The live-build checks a crewmate on the personal workspace gets (Step 4):
    * absent on every other posture, so the tools never appear where there is
-   * no panel to check.
+   * no panel to check. Its own writes and edits are told to the workspace,
+   * so a turn's commit carries the folders this task wrote and leaves out
+   * those another live task wrote.
    */
   private panelToolHooks(
     task: TaskRuntime,
     personal: PersonalLiveDelegate | undefined,
-  ): Pick<CrewmateSpec, "onLintPanel" | "onPlacePanel" | "onCapturePanel"> {
+  ): Pick<CrewmateSpec, "onLintPanel" | "onPlacePanel" | "onCapturePanel" | "edits"> {
     if (!personal) return {};
     return {
       onLintPanel: (input) => personal.lint(input),
       onPlacePanel: (input) => this.placePanel(task, personal, input.id),
       onCapturePanel: (input) => personal.capture({ id: input.id, taskId: task.id }),
+      edits: (path) => personal.wrote(task.id, path),
     };
   }
 

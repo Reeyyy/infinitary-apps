@@ -412,6 +412,7 @@ export async function approvalHost(
         surfaces: () => [],
         beginLiveTask: () => {},
         endLiveTask: () => {},
+        wrote: () => {},
         commitTurn: async () => ({ committed: false, touched: [], findings: [] }),
         lint: async () => "Evaluation has no panels to check",
         place: async () => ({ ok: false, reason: "Evaluation has no rails to place a panel on" }),

@@ -9,7 +9,7 @@ import {
   type CrewHooks,
   hookAction,
 } from "../hooks/hookStep";
-import { claudePass, gateAction } from "../policy/actionKinds";
+import { claudePass, editedPaths, gateAction } from "../policy/actionKinds";
 import { type ActionGateAsk, gateCall } from "../policy/gateCall";
 
 /**
@@ -48,6 +48,8 @@ export type ClaudeActionGateInput = {
   clientMode: () => string;
   /** The person's turned-on hooks for this task; none while Hooks is off. */
   hooks?: CrewHooks;
+  /** Told each file a write or edit the hook lets run writes (`SessionSpec.edits`). */
+  edits?: (path: string) => void;
 };
 
 /** The most hook verdicts kept for the permission check that may follow. */
@@ -104,6 +106,14 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
           permissionDecisionReason: [verdict.text ?? "", said].filter(Boolean).join("\n"),
         },
       };
+    if (claudePass(input.cwd, hookInput.tool_name, hookInput.tool_input) === "edit")
+      for (const path of editedPaths(
+        "claude",
+        input.cwd,
+        hookInput.tool_name,
+        hookInput.tool_input,
+      ))
+        input.edits?.(path);
     const id = toolUseId ?? hookInput.tool_use_id;
     if (id) keep(id, verdict);
     return said

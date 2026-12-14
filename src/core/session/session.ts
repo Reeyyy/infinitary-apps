@@ -331,6 +331,14 @@ export type SessionSpec = {
    * is off. A runtime fills the session's own id and record.
    */
   hooks?: Omit<import("../hooks/hookStep").CrewHooks, "sessionId" | "transcriptPath">;
+  /**
+   * Told each file one of the runtime's own write or edit tools is about to
+   * write inside the working copy, relative to it, once the gate lets the
+   * call run (`editedPaths`); a shell command's writes are never told. The
+   * personal workspace reads it to know which live task wrote each folder
+   * (docs/personal-panels.md, "Build, live").
+   */
+  edits?: (path: string) => void;
   needs?: Partial<Pick<ControlProfile, "steer">>;
   /**
    * What the session's shell carries beyond the host's environment: a

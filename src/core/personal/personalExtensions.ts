@@ -463,6 +463,7 @@ export class PersonalExtensions {
    * ("Built apart"): one more pass says so.
    */
   endLiveTask(taskId: string): void {
+    this.liveBuilds.forget(taskId);
     const unplaced = this.liveBuilds.unplace(taskId);
     if (!this.liveTasks.delete(taskId) && !unplaced) return;
     void this.refresh();
@@ -474,6 +475,15 @@ export class PersonalExtensions {
 
   commitTurn(taskId: string, message: string): Promise<LiveTurnCommit> {
     return this.liveBuilds.commitTurn(taskId, message);
+  }
+
+  /**
+   * A live task's own write or edit tool is writing `path`, relative to the
+   * workspace: the folder it names is that task's to commit
+   * (docs/personal-panels.md, "Build, live").
+   */
+  wrote(taskId: string, path: string): void {
+    this.liveBuilds.wrote(taskId, path);
   }
 
   lint(id?: string): Promise<string> {
