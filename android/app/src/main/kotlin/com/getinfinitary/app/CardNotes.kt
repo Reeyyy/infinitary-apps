@@ -209,10 +209,12 @@ internal fun NoteEditor(
     // As on the iPhone, the editor opens without the keyboard: a tap on the comment, or Tab, brings it.
     LaunchedEffect(pick.note) { whole.bringIntoView() }
     // The keyboard takes the bottom of the window: once it settles, the comment and the buttons that act on it come back
-    // into view, which on a small phone is more than the card has room for beside the part's own lines.
-    LaunchedEffect(focused) {
+    // into view, which on a small phone is more than the card has room for beside the part's own lines. On its side they
+    // are the box's one row, so the whole box comes back, its border included.
+    LaunchedEffect(focused, compact) {
         if (!focused) return@LaunchedEffect
-        snapshotFlow { ime.getBottom(density) }.collectLatest { delay(KEYBOARD_SETTLE_MS); acting.bringIntoView() }
+        val back = if (compact) whole else acting
+        snapshotFlow { ime.getBottom(density) }.collectLatest { delay(KEYBOARD_SETTLE_MS); back.bringIntoView() }
     }
     val shape = RoundedCornerShape(PhoneTheme.cardRadius)
     val field: @Composable (Modifier) -> Unit = { fieldModifier ->
@@ -259,7 +261,7 @@ internal fun NoteEditor(
             if (hint) Text(PhoneCardWords.noteDiscardHint, style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.testTag("note-hint"))
         }
         if (compact) {
-            Row(Modifier.bringIntoViewRequester(acting), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
                 excerpt(Modifier.widthIn(max = 160.dp))
                 field(Modifier.weight(1f))
                 buttons()
