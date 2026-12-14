@@ -80,6 +80,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           cache-read-only: ${{ !inputs.fill || github.ref != 'refs/heads/main' }}
+      # Gradle asks again for a file a repository refused with 429 Too Many Requests twice, within three seconds, then
+      # stops reading that repository for the rest of the build; Maven Central's refusals outlast that. A fill that
+      # fails keeps nothing, so the fill's builds ask seven times over about five minutes (5 s, doubling). Both are
+      # Gradle's own system properties (ErrorHandlingModuleComponentRepository), which every build of this job reads
+      # from the Gradle home's gradle.properties; setup-gradle's cache leaves that file out.
+      - name: Give a refused download minutes to recover in the fill
+        if: ${{ inputs.fill }}
+        env:
+          MAX_TENTATIVES: 7
+          INITIAL_BACKOFF_MS: 5000
+        run: |
+          home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$home"
+          printf 'systemProp.org.gradle.internal.repository.%s\n' \
+            "max.tentatives=$MAX_TENTATIVES" "initial.backoff=$INITIAL_BACKOFF_MS" >> "$home/gradle.properties"
       # Robolectric fetches the Android framework the JVM tests run on (android-all-instrumented, about 210 MB) from
       # Maven Central itself, outside Gradle, into ~/.m2, which Gradle's cache leaves out. Only the fill saves it, as
       # with Gradle's cache; a changed Robolectric or target level restores main's newest and fetches the new one. It
