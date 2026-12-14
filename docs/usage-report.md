@@ -119,7 +119,7 @@ A computer that runs work reads only the managed tier (`managedOnly`), needs no 
 
 Errors are `infinitary.error` log events in Claude Code's event shape (a body naming the event, `event.name` `error` and `event.timestamp`), where the setup takes logs, batched for five seconds:
 - each failed turn of a session this computer's own session factories opened (`turn_failed`), the first mate's and each crewmate's, with `error.kind` from the event's typed facts and the sign-in rules of `authFailure.ts` (`turnFailureKind`); a session another computer runs comes from other factories, so each failure is sent once, by the computer it ran on;
-- each task that ends failed, from the home, which keeps the task record (`task_failed`);
+- each task whose crewmate's session ends failed, from the home, which keeps the task record (`task_failed`), one whose change had merged and so closed as that merge included;
 - each crash of the app's own processes, a window's or a helper's, from Electron's `render-process-gone` and `child-process-gone` (`process_gone`, `followProcessesGone`): an end the app made itself (`killed`, as each task command's utility process ends once it answers) or a clean exit is not a crash; and at the next start a main process that ended without stopping in order, read from the run note (`ended_without_stop`);
 - batches the spool had to drop (`report_dropped`, with `dropped_count`).
 

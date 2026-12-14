@@ -9,7 +9,7 @@ import { isPlanCritique } from "@shared/planCritique";
 import { opensPullRequest } from "@shared/repos";
 import type { TaskDeliveryMode } from "@shared/tasks";
 import { recordsCopy, retireClosedCopy } from "../computers/copyClose";
-import { mergingClose } from "../storage/changeProjection";
+import { currentReceipt, mergingClose } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -83,6 +83,19 @@ export type TaskClose = {
 };
 
 type ClosingReason = TaskClose["reason"] | "failed";
+
+type MergedClose = "merged" | "landed";
+
+/**
+ * How an open record closes as its change's merge, read from the record's
+ * receipt (`currentReceipt`): landed when the work went into a local main
+ * line, merged otherwise; undefined while its change has not merged.
+ */
+function mergedClose(record: TaskRecord): MergedClose | undefined {
+  if (currentReceipt(record)?.outcome !== "merged") return undefined;
+  const mode = record.delivery?.landedMode;
+  return mode && mode !== "pr" ? "landed" : "merged";
+}
 
 /**
  * A card that told the captain how the work came out: shaped as its outcome
@@ -543,15 +556,19 @@ export class TaskClosing {
    * the cards of the captain's clicks a close other than a merge ended, so
    * a close of the first mate's says its sentence there.
    */
-  private endApprovals(open: TaskRecord, reason: ClosingReason): string[] {
+  private endApprovals(
+    open: TaskRecord,
+    reason: ClosingReason,
+    { spent = reason === "merged" }: { spent?: boolean } = {},
+  ): string[] {
     const standing = standingAuthorization(open.delivery);
-    const clicked = reason === "merged" ? [] : clickedMergeCards(standing);
+    const clicked = spent ? [] : clickedMergeCards(standing);
     const ended = open.delivery?.mergeAuthorization;
     if (standing) {
       this.host.tasks.delivery.recordPermissionRecords(open.id, {
         mergeAuthorization: {
           ...endedAuthorization(standing, {
-            status: reason === "merged" ? "consumed" : "revoked",
+            status: spent ? "consumed" : "revoked",
             reason: `the task closed ${reason}`,
             endedAt: this.host.now(),
             generation: standing.generation + 1,
@@ -601,6 +618,11 @@ export class TaskClosing {
    * until the captain merges, lands, or discards. A failure a typed backend
    * reported keeps that fact, so the feed line never reads its words for a
    * class (docs/quota.md "Typed cut-offs").
+   *
+   * A failure after the task's change merged, such as a session that cannot
+   * launch on the turn that hears the merge (#574), closes the record done as
+   * that merge, since the merge is what the task delivered; the failure stays
+   * on its timeline as a problem.
    */
   closeRecord(
     taskId: string,
@@ -610,6 +632,10 @@ export class TaskClosing {
     typed?: TypedFailure,
   ): void {
     const record = this.host.tasks.get(taskId);
+    const merged =
+      status === "failed" && record && !TaskService.isClosed(record)
+        ? mergedClose(record)
+        : undefined;
     // A record closed with no crewmate running - its conversation let go
     // between turns - ends its build in the personal workspace here, or
     // later edits there keep naming a closed task (INF-3307 row 16).
@@ -619,8 +645,14 @@ export class TaskClosing {
     let clicked: string[] = [];
     this.closeAndPurge([taskId], () => {
       const open = this.host.tasks.get(taskId);
-      if (open && !TaskService.isClosed(open)) clicked = this.endApprovals(open, status);
-      if (status === "cancelled") {
+      // An approval still standing did not make the merge, which would have
+      // spent it, so it ends revoked as on every close but a merge's own.
+      if (open && !TaskService.isClosed(open))
+        clicked = this.endApprovals(open, merged ?? status, { spent: false });
+      if (merged) {
+        if (error) this.host.tasks.turns.recordTurnFailure(taskId, error, typed);
+        this.host.tasks.close(taskId, { status: "done", reason: merged, actor });
+      } else if (status === "cancelled") {
         this.host.tasks.close(taskId, {
           status: "dropped",
           reason: "cancelled",
@@ -646,7 +678,12 @@ export class TaskClosing {
     });
     if (status === "cancelled") void this.closeOpenPullRequest(taskId);
     if (actor === "firstmate") writeCancelledLines(this.host.cards, clicked, sentence);
-    this.host.cards.retireTaskCards(taskId, status);
+    if (merged) {
+      // The cards end as a merge's done close ends them (`closeTask`).
+      this.host.cards.retireTaskCards(taskId, merged, { keepNotes: true });
+      if (record) this.placeOutcome(record, merged, actor, undefined);
+      this.host.cards.releaseNotes(taskId);
+    } else this.host.cards.retireTaskCards(taskId, status);
     if (record && status === "cancelled") this.placeOutcome(record, "cancelled", actor, sentence);
     this.host.asksMoved?.();
     void this.retireDeliveryChildren(taskId, this.host.tasks.get(taskId)?.title);

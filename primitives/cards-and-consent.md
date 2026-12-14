@@ -121,7 +121,7 @@ A question that needs a structured answer uses the questions in the body ([decis
 - `emit_card` under a card that awaits the author's answer is refused unless it carries `reply`.
 - A write on someone else's card that names an older revision is refused with the current one, an unknown `card-` id is refused rather than filed as a new card, and nothing is written.
 - A computer without the shared-card change is refused these writes; a desktop view without it gets thread lines without who wrote them (`SHARED_CARDS`).
-- Cancellation or terminal session failure retires the task's open cards without releasing them; notes on a task that closes done stay until the captain closes them.
+- Cancellation or terminal session failure retires the task's open cards without releasing them; notes on a task that closes done stay until the captain closes them, as do those of a task whose session failed after its change merged, which closes done as that merge.
 
 ## Uses
 
