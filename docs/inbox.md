@@ -84,6 +84,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
 - Boot's `resetInFlight` already re-delivers, so a quit during an outage heals on its own.
 - The Claude crewmate's provider error (a `result` the client marks as an error) is a `turn_failed` too: the session settles the turn the way Pi does and stays steerable, so its lane rows take the same retry instead of the task closing as failed.
   A transport that throws - the client process ending - still closes the task as failed.
+  A task whose change has already merged closes as that merge instead, merged or landed, with the failure on its timeline as a problem (#574): a client that cannot launch on the turn that hears the merge never turns delivered work into a failed task (`TaskClosing.closeRecord`), and the first mate's `task-failed` wake says it closed as merged.
 - The first mate's lane takes the same retry (W1 S9): a seat turn that failed at the provider releases its batch through `releaseAfterProviderFailure` instead of spending an attempt, and a clean turn ends the lane's outage.
   A spent allowance's rows are never due before its reset (`notBefore`, the cut-off's `resetsAt`).
   The spent-start and spent-allowance cut-off wakes name known reset times in the captain’s local zone; the stored `resetsAt` remains an absolute instant.
