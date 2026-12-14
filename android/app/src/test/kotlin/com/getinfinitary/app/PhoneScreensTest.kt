@@ -28,6 +28,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.input.key.Key
@@ -291,6 +295,52 @@ class PhoneScreensTest {
         compose.onNodeWithTag("change-notice").assertIsDisplayed()
         compose.onNodeWithText("The chart is already published").assertIsDisplayed()
         picture("home-refused")
+    }
+
+    /**
+     * Swipes a lone note's card down at its left edge, as the journeys do, then presses its minus with the clock held
+     * `framesAfterLift` frames after the finger lifts. The note has nothing to scroll, yet the swipe leaves the card's
+     * fling at its edge and then the row's settle in progress for a frame or two, and a scroll in progress takes the next
+     * press to stop itself; INF-11922 found the minus lost such a press.
+     */
+    private fun pressTheMinusRightAfterASwipe(framesAfterLift: Int): StandInComputer {
+        val note = PhoneJson.obj(
+            "id" to JsonPrimitive("c-tide"), "title" to JsonPrimitive("The tide note"), "author" to JsonPrimitive("firstmate"),
+            "body" to JsonPrimitive("<p>The next tide is in the morning.</p>"), "actions" to JsonArray(emptyList()),
+            "noteDone" to PhoneJson.obj("label" to JsonPrimitive("Got it"), "restWords" to JsonPrimitive("Got it · the note stays saved"),
+                "closesTask" to JsonPrimitive(false)),
+            "lifecycleId" to JsonPrimitive("life-tide-1"), "offerId" to JsonPrimitive("offer-tide-1"),
+        )
+        val computer = StandInComputer()
+        inReach(computer, cards = JsonArray(listOf(note)))
+        until { compose.onAllNodesWithTag("card-c-tide").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("card-aside").assertIsEnabled()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag("card-c-tide").performTouchInput {
+            val x = left + 6.dp.toPx()
+            swipe(Offset(x, top + height / 4f), Offset(x, top + height * 3 / 4f), durationMillis = 200)
+        }
+        repeat(framesAfterLift) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNodeWithTag("card-aside").performClick()
+        compose.mainClock.autoAdvance = true
+        until { computer.invokes.any { it["channel"].text == PhoneCardRequest.`minimize`.raw } }
+        return computer
+    }
+
+    @Test fun theMinusPutsTheCardAsideAsASwipeThatMovedNothingEnds() {
+        val computer = pressTheMinusRightAfterASwipe(framesAfterLift = 0)
+        val minimize = computer.invokes.single { it["channel"].text == PhoneCardRequest.`minimize`.raw }
+        assertEquals(listOf("c-tide"), minimize["args"].list.take(1).map { it.text })
+        until { compose.onAllNodesWithTag("card-c-tide").fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test fun theMinusShowsTheComputersRefusalAFrameAfterASwipeThatMovedNothing() {
+        val computer = pressTheMinusRightAfterASwipe(framesAfterLift = 1)
+        val minimize = computer.invokes.single { it["channel"].text == PhoneCardRequest.`minimize`.raw }
+        computer.frame("t" to "result", "id" to minimize["id"].whole, "ok" to false, "error" to "The tide note stays on the stage")
+        until { compose.onAllNodesWithTag("change-notice").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("The tide note stays on the stage").assertIsDisplayed()
+        compose.onNodeWithTag("card-c-tide").assertIsDisplayed()
     }
 
     // INF-10377's ask: Tasks with search and the task record, Activity, the project filter, the message box with its
