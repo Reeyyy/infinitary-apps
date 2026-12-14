@@ -320,7 +320,23 @@ object PhoneIntentFold {
         }
         return task
     }
+
+    /** A steer's words show at the end of its transcript as the person's sent line, under an id the home never writes. */
+    fun crew(synced: PhoneCrew, intents: List<PhoneIntent>): PhoneCrew {
+        val lines = intents.mapNotNull { intent ->
+            val kind = intent.kind as? PhoneIntent.Kind.Steer
+            if (kind == null || kind.task != synced.taskId) null
+            else PhoneCrew.Line("$SENDING_PREFIX${intent.id}", "sent", kind.text, from = "captain")
+        }
+        return if (lines.isEmpty()) synced else synced.copy(lines = synced.lines + lines)
+    }
+
+    /** The id prefix of a steer the home has not shown yet (the iPhone's `PhoneCrew.Line.sendingPrefix`). */
+    const val SENDING_PREFIX = "sending-"
 }
+
+/** A steer drawn at the tap that the home's transcript does not carry yet ([PhoneIntentFold.crew]). */
+val PhoneCrew.Line.sending: Boolean get() = id.startsWith(PhoneIntentFold.SENDING_PREFIX)
 
 /** The same card, put aside or brought back, as the home writes `minimized`. */
 internal fun PhoneCard.minimizing(minimized: Boolean): PhoneCard =

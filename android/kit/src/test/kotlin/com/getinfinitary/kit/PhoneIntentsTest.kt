@@ -150,4 +150,33 @@ class PhoneIntentsTest {
         ledger.saw(PhoneSnapshot.Task(row("active", "interrupted")), welcome = 1)
         assertTrue(ledger.intents.isEmpty())
     }
+
+    // The iPhone kit's transcript for the steer cases: the brief, then the captain's sent lines.
+    private fun crew(sent: List<String>, task: String = "t-buoys"): PhoneCrew = PhoneCrew.read(json(mapOf(
+        "taskId" to task, "earlier" to 0,
+        "lines" to listOf(mapOf("id" to "brief", "kind" to "brief", "text" to "Count the buoys.")) +
+            sent.mapIndexed { at, words -> mapOf("id" to "line-$at", "kind" to "sent", "from" to "captain", "text" to words) },
+    )))
+
+    /**
+     * The iPhone's INF-2553 on Android (INF-11932): a steer shows at the end of its own task's transcript as the
+     * captain's sent line, marked sending and counted among their steers, until the transcript carries it.
+     */
+    @Test fun aSteerShowsAsSentUntilTheTranscriptCarriesIt() {
+        val words = "Count the ones by the breakwater first."
+        val held = crew(listOf(words))
+        val ledger = ledger(listOf(PhoneIntent.Kind.Steer("t-buoys", words, PhoneIntentLedger.captainSteers(held))))
+        val shown = PhoneIntentFold.crew(held, ledger.intents)
+        assertEquals(listOf(false, false, true), shown.lines.map { it.sending })
+        assertEquals(Triple("sent", "captain", words), shown.lines.last().let { Triple(it.kind, it.from, it.words) })
+        assertEquals(2, PhoneIntentLedger.captainSteers(shown))
+        val other = crew(listOf(words), task = "t-chart")
+        assertEquals(other, PhoneIntentFold.crew(other, ledger.intents))
+        assertTrue(ledger.saw(PhoneSnapshot.Crew(held), welcome = 1).isEmpty())
+        assertEquals(1, ledger.intents.size)
+        val carried = crew(listOf(words, words))
+        ledger.saw(PhoneSnapshot.Crew(carried), welcome = 1)
+        assertTrue(ledger.intents.isEmpty())
+        assertEquals(carried, PhoneIntentFold.crew(carried, ledger.intents))
+    }
 }
