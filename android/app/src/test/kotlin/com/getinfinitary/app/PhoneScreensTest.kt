@@ -481,23 +481,31 @@ class PhoneScreensTest {
         val crewmate = compose.onNodeWithTag("record-tab-crewmate")
         fun focused() = crewmate.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true
         val window = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView
-        fun press(code: Int) {
-            for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
-                window.dispatchKeyEvent(android.view.KeyEvent(action, code))
-            compose.waitForIdle()
-        }
-        // A hardware key takes a phone out of touch mode, which lets buttons take focus; the window Robolectric builds
-        // never leaves it on a dispatched key, so the test leaves it as the system would.
+        leaveTouchMode(window)
+        repeat(40) { if (!focused()) press(window, android.view.KeyEvent.KEYCODE_TAB) }
+        crewmate.assertIsFocused()
+        press(window, android.view.KeyEvent.KEYCODE_ENTER)
+        compose.waitForIdle()
+        compose.onNodeWithTag("record-tab-crewmate").assertIsSelected().assertIsFocused()
+    }
+
+    /**
+     * A hardware key takes a phone out of touch mode, which lets buttons take focus; a window Robolectric builds never
+     * leaves it on a dispatched key, so a test leaves it as the system would.
+     */
+    private fun leaveTouchMode(window: android.view.View) {
         val attachInfo = android.view.View::class.java.getDeclaredField("mAttachInfo").apply { isAccessible = true }.get(window)
         attachInfo.javaClass.getDeclaredField("mInTouchMode").apply { isAccessible = true }.setBoolean(attachInfo, false)
         android.view.ViewTreeObserver::class.java.getDeclaredMethod("dispatchOnTouchModeChanged", Boolean::class.javaPrimitiveType)
             .apply { isAccessible = true }.invoke(window.viewTreeObserver, false)
         compose.waitForIdle()
-        repeat(40) { if (!focused()) press(android.view.KeyEvent.KEYCODE_TAB) }
-        crewmate.assertIsFocused()
-        press(android.view.KeyEvent.KEYCODE_ENTER)
+    }
+
+    /** One hardware key pressed and let go in `window`, the way the system hands it to the focused window. */
+    private fun press(window: android.view.View, code: Int) {
+        for (action in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP))
+            window.dispatchKeyEvent(android.view.KeyEvent(action, code))
         compose.waitForIdle()
-        compose.onNodeWithTag("record-tab-crewmate").assertIsSelected().assertIsFocused()
     }
 
     /**
@@ -825,6 +833,43 @@ class PhoneScreensTest {
         compose.onNode(hasText("ada@example.com", substring = true) and hasTestTag("google-account")).assertIsDisplayed()
         compose.onNodeWithTag("google-client-state").assertTextEquals("Drive, Docs and Sheets not added")
         picture("settings-google")
+    }
+
+    /**
+     * INF-13058: Google Play's Privacy policy declaration asks for a link to the policy within the app, and the iPhone's
+     * General ends with one (docs/ios.md, "Settings"). Android's General ends with Privacy policy too, under the computer's
+     * update; Tab reaches it from the keyboard (docs/keyboard.md, "A new feature") and Enter opens the published policy in
+     * the phone's browser.
+     */
+    @Test fun settingsGeneralEndsWithThePrivacyPolicy() {
+        val computer = StandInComputer(mapOf(
+            // The computer's answer, as src/shared/homeUpdate.ts shapes it, while it saves work before the restart.
+            PhoneRequest.`homeUpdate`.raw to PhoneJson.parse(
+                """{"version":"0.7.2-alpha.585","channel":"alpha","offered":"0.7.2-alpha.590","step":"saving","waitingFor":["Fix the footer"],"stops":{"tasks":["Fix the footer"],"jobs":0},"problem":null}""",
+            ),
+        ))
+        inReach(computer, changes = listOf(PhoneContract.homeUpdate))
+        compose.onNodeWithTag("settings-button").performClick()
+        val later = hasTestTag("home-update-later") and hasAnyAncestor(hasTestTag("settings-sheet"))
+        until { computer.answer(); compose.onAllNodes(later).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("settings-sheet").performScrollToNode(hasTestTag("privacy-policy"))
+        val link = compose.onNodeWithTag("privacy-policy").assertIsDisplayed().assertTextEquals("Privacy policy")
+        assertTrue(
+            "Privacy policy sits under the computer's update",
+            link.fetchSemanticsNode().boundsInRoot.top >= compose.onNode(later).fetchSemanticsNode().boundsInRoot.bottom,
+        )
+        picture("settings-privacy-policy")
+
+        val window = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+        fun focused() = link.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true
+        leaveTouchMode(window)
+        repeat(20) { if (!focused()) press(window, android.view.KeyEvent.KEYCODE_TAB) }
+        link.assertIsFocused()
+        press(window, android.view.KeyEvent.KEYCODE_ENTER)
+        val opened = org.robolectric.Shadows.shadowOf(context).nextStartedActivity
+        assertEquals(android.content.Intent.ACTION_VIEW, opened?.action)
+        // src/shared/sitePages.ts, PRIVACY_POLICY_PAGE.
+        assertEquals("https://getinfinitary.com/privacy/", opened?.dataString)
     }
 
     /** docs/keyboard.md, "A new feature": Ctrl+2 opens Tasks, Ctrl+1 returns Home, and Ctrl+Enter sends the message box. */
