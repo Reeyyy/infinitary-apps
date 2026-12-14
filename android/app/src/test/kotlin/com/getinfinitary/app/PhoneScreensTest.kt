@@ -845,6 +845,41 @@ class PhoneScreensTest {
         assertEquals("Check the tide table", computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]["text"].text)
     }
 
+    /**
+     * INF-11900, docs/android.md's keyboard table: Ctrl+Shift+] shows the next card on Home's stage and Ctrl+Shift+[ the
+     * previous one, going round past either end as the desktop's ⇧⌘] and ⇧⌘[ do (docs/keyboard.md); Meta works in place
+     * of Ctrl, and a held chord turns one card, as the desktop's never repeat. The chords come through the window, as a
+     * hardware keyboard's do.
+     */
+    @Test fun ctrlShiftBracketsPageHomesStageRoundEitherEnd() {
+        val three = listOf("card-1", "card-5", "card-fm").map { id -> projectFocus["cards"].list.single { it["id"].text == id } }
+        inReach(StandInComputer(), cards = JsonArray(three))
+        val window = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView
+        val ctrl = android.view.KeyEvent.META_CTRL_ON or android.view.KeyEvent.META_CTRL_LEFT_ON
+        fun chord(code: Int, command: Int = ctrl, repeats: Int = 0) {
+            val meta = command or android.view.KeyEvent.META_SHIFT_ON or android.view.KeyEvent.META_SHIFT_LEFT_ON
+            val at = android.os.SystemClock.uptimeMillis()
+            compose.runOnUiThread {
+                for (repeat in 0..repeats) window.dispatchKeyEvent(android.view.KeyEvent(at, at, android.view.KeyEvent.ACTION_DOWN, code, repeat, meta))
+                window.dispatchKeyEvent(android.view.KeyEvent(at, at, android.view.KeyEvent.ACTION_UP, code, 0, meta))
+            }
+            compose.waitForIdle()
+        }
+        fun shows(position: Int) =
+            compose.onNodeWithText(PhoneMessages.`phoneCardsPagerPosition`(`position` = "$position", `total` = "3")).assertIsDisplayed()
+        shows(1)
+        chord(android.view.KeyEvent.KEYCODE_LEFT_BRACKET)
+        // Taken before the check, so a build without the chords pictures the stage they left unturned.
+        picture("home-pager-keys")
+        shows(3)
+        chord(android.view.KeyEvent.KEYCODE_RIGHT_BRACKET)
+        shows(1)
+        chord(android.view.KeyEvent.KEYCODE_RIGHT_BRACKET, repeats = 2)
+        shows(2)
+        chord(android.view.KeyEvent.KEYCODE_RIGHT_BRACKET, command = android.view.KeyEvent.META_META_ON or android.view.KeyEvent.META_META_LEFT_ON)
+        shows(3)
+    }
+
     /*
      * The approved plan's pictures (INF-10335): each new screen in dark, Arabic, 200% text and a wide tablet beside the
      * light compact pictures above. Each walk asserts the view it pictures is on screen, so a look that loses the view,
