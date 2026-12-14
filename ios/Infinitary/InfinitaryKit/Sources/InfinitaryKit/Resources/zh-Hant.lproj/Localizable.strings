@@ -1627,6 +1627,7 @@
 "devicesMoveLookOff" = "Computer cleanup 作業手冊關閉時，你的大副無法查找可騰出的空間。請先在 設定、作業手冊 中開啟它。";
 "devicesMoveLookRoom" = "%1$@ 現在有足夠空間進行移動。";
 "devicesMoveLookStarted" = "你的大副正在 %1$@ 上開始查看。它的卡片會列出可以刪除的內容。";
+"devicesMoveProgramMissing" = "%3$@ 會啟動 %2$@，但 %1$@ 上沒有它。請在那裡安裝，或在移動後到 設定、整合 中修改該伺服器的命令。";
 "devicesMoveProject" = "正在打包你的專案並傳送到 %1$@。";
 "devicesMoveProjects" = "正在打包第 %3$@ 個專案（共 %2$@ 個）並傳送到 %1$@。";
 "devicesMoveReachAt" = "%1$@：%2$@。";

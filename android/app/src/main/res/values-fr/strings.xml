@@ -1989,6 +1989,7 @@
     <string name="devicesMoveLookOff">Votre second ne peut pas chercher d’espace tant que la procédure Computer cleanup est désactivée. Activez-la d’abord dans Réglages, Procédures.</string>
     <string name="devicesMoveLookRoom">%1$s a maintenant la place pour le déplacement.</string>
     <string name="devicesMoveLookStarted">Votre second commence un examen sur %1$s. Sa carte listera ce qui peut partir.</string>
+    <string name="devicesMoveProgramMissing">%3$s lance %2$s, qui n’est pas sur %1$s. Installez-le là-bas, ou modifiez la commande du serveur dans Réglages, Intégrations, après le déplacement.</string>
     <string name="devicesMoveProject">Préparation et envoi de votre projet vers %1$s.</string>
     <string name="devicesMoveProjects">Préparation et envoi du projet %3$s sur %2$s vers %1$s.</string>
     <string name="devicesMoveReachAt">À %1$s : %2$s.</string>

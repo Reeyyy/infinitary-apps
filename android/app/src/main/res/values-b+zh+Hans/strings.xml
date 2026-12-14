@@ -1845,6 +1845,7 @@
     <string name="devicesMoveLookOff">Computer cleanup 操作手册关闭时，你的大副无法查找可腾出的空间。请先在 设置、操作手册 中打开它。</string>
     <string name="devicesMoveLookRoom">%1$s 现在有足够空间进行移动。</string>
     <string name="devicesMoveLookStarted">你的大副正在 %1$s 上开始查看。它的卡片会列出可以删除的内容。</string>
+    <string name="devicesMoveProgramMissing">%3$s 会启动 %2$s，但 %1$s 上没有它。请在那里安装，或在迁移后到 设置、集成 中修改该服务器的命令。</string>
     <string name="devicesMoveProject">正在打包你的项目并发送到 %1$s。</string>
     <string name="devicesMoveProjects">正在打包第 %3$s 个项目（共 %2$s 个）并发送到 %1$s。</string>
     <string name="devicesMoveReachAt">%1$s：%2$s。</string>

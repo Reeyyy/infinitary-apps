@@ -1704,6 +1704,7 @@ object PhoneMessages {
     fun `devicesMoveLookOff`(): String = PhoneWords.format("devicesMoveLookOff", listOf())
     fun `devicesMoveLookRoom`(`computer`: String): String = PhoneWords.format("devicesMoveLookRoom", listOf(`computer`))
     fun `devicesMoveLookStarted`(`computer`: String): String = PhoneWords.format("devicesMoveLookStarted", listOf(`computer`))
+    fun `devicesMoveProgramMissing`(`computer`: String, `program`: String, `server`: String): String = PhoneWords.format("devicesMoveProgramMissing", listOf(`computer`, `program`, `server`))
     fun `devicesMoveProject`(`computer`: String): String = PhoneWords.format("devicesMoveProject", listOf(`computer`))
     fun `devicesMoveProjects`(`computer`: String, `count`: String, `index`: String): String = PhoneWords.format("devicesMoveProjects", listOf(`computer`, `count`, `index`))
     fun `devicesMoveReachAt`(`address`: String, `why`: String): String = PhoneWords.format("devicesMoveReachAt", listOf(`address`, `why`))

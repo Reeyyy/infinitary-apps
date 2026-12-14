@@ -182,6 +182,7 @@
   "devicesMoveLookOff": "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.",
   "devicesMoveLookRoom": "{computer} has room for the move now.",
   "devicesMoveLookStarted": "Your first mate is starting a look on {computer}. Its card will list what can go.",
+  "devicesMoveProgramMissing": "{server} starts {program}, which {computer} does not have. Install it there, or change the server's command in Settings, Integrations, after the move.",
   "devicesMoveProject": "Packing and sending your project to {computer}.",
   "devicesMoveProjects": "Packing and sending project {index} of {count} to {computer}.",
   "devicesMoveReachAt": "At {address}: {why}.",

@@ -1989,6 +1989,7 @@
     <string name="devicesMoveLookOff">Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.</string>
     <string name="devicesMoveLookRoom">%1$s agora tem espaço para a mudança.</string>
     <string name="devicesMoveLookStarted">Seu imediato está começando uma verificação em %1$s. O cartão dele vai listar o que pode sair.</string>
+    <string name="devicesMoveProgramMissing">%3$s inicia %2$s, que não existe em %1$s. Instale-o lá ou mude o comando do servidor em Ajustes, Integrações, depois da mudança.</string>
     <string name="devicesMoveProject">Empacotando e enviando seu projeto para %1$s.</string>
     <string name="devicesMoveProjects">Empacotando e enviando o projeto %3$s de %2$s para %1$s.</string>
     <string name="devicesMoveReachAt">Em %1$s: %2$s.</string>

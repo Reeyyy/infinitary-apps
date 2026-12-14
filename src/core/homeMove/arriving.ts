@@ -23,6 +23,7 @@ import {
   HOME_MOVE_MANIFEST,
   HOME_MOVE_MANIFEST_LINES,
   HOME_PACK_ORDER,
+  HOME_PROGRAMS_ORDER,
   HOME_REACH_ORDER,
   HOME_READY_ORDER,
   HOME_RECEIVE_ORDER,
@@ -31,6 +32,7 @@ import {
   type HomeMoveFacts,
   type HomeMoveManifestHead,
   type HomeMoveOrderChannel,
+  type HomeProgramAsk,
   type HomeReachAnswer,
   homeMoveIdSchema,
   homeMoveOrders,
@@ -42,6 +44,8 @@ import { writePrivate } from "../devices/identity";
 import { PairingAdded } from "../devices/pairingAdded";
 import { ADDED_ADDRESSES_FILE } from "../devices/pairingRecords";
 import { rewriteDatabases } from "../folderMove/rewrite";
+import { hostEnv } from "../hostEnv";
+import { findProgram } from "../integrations/providers/mcp/program";
 import type { SecretCustody } from "../secrets/custody";
 import { keepHalf, readStandbyLock } from "../standby/lock";
 import { makeLock } from "../standby/sealedSecrets";
@@ -123,6 +127,11 @@ export type IncomingHomeMoveOptions = {
   /** Starts the first mate here in the background; answers whether it started. */
   startHome: () => Promise<boolean>;
   /**
+   * The environment a local server the integrations run starts with here;
+   * `hostEnv` unless a test stands in its own search path and home folder.
+   */
+  env?: () => NodeJS.ProcessEnv;
+  /**
    * This computer's own lock for the first mate's Secrets, the custody a
    * copy's lock lives in (docs/devices.md, "Secrets in a move"); absent, no
    * Secrets cross to it.
@@ -184,6 +193,10 @@ export class IncomingHomeMove {
       case HOME_REACH_ORDER:
         homeMoveOrders[HOME_REACH_ORDER].request.parse(args);
         return this.options.reach.answer(signal);
+      case HOME_PROGRAMS_ORDER: {
+        const [programs] = homeMoveOrders[HOME_PROGRAMS_ORDER].request.parse(args);
+        return Promise.resolve(this.programs(programs));
+      }
       case HOME_DIAL_ORDER: {
         const [ask] = homeMoveOrders[HOME_DIAL_ORDER].request.parse(args);
         if (!this.options.dial)
@@ -210,6 +223,22 @@ export class IncomingHomeMove {
         return this.lock(move, hybrid === true);
       }
     }
+  }
+
+  /**
+   * Which local servers' programs are not here (`inf:home:programs`), each
+   * found as the first mate here would start it: from the home folder, on
+   * the search path its command sets or this computer's own.
+   */
+  private programs(programs: readonly HomeProgramAsk[]): { missing: number[] } {
+    const env = (this.options.env ?? hostEnv)();
+    const missing: number[] = [];
+    programs.forEach(({ program, path }, index) => {
+      const own = path === undefined ? env : { ...env, PATH: path };
+      const cwd = env.HOME ?? this.options.homeDir;
+      if (!("found" in findProgram(program, { cwd, env: own }))) missing.push(index);
+    });
+    return { missing };
   }
 
   async drain(): Promise<void> {

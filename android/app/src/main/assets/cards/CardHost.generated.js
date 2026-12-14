@@ -59150,6 +59150,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate is starting a look on ${computer}. Its card will list what can go.`;
   }
+  function devicesMoveProgramMissing(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    const server = input2.server;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل ${server} البرنامج ${program2}، وهو غير موجود على ${computer}. ثبّته هناك، أو غيّر أمر الخادم من الإعدادات، التكاملات، بعد النقل.`;
+      case "de":
+        return `${server} startet ${program2}, das auf ${computer} fehlt. Installiere es dort oder ändere nach dem Umzug den Befehl des Servers unter Einstellungen, Integrationen.`;
+      case "es":
+        return `${server} inicia ${program2}, que ${computer} no tiene. Instálalo allí o cambia el comando del servidor en Configuración, Integraciones, después de la mudanza.`;
+      case "fr":
+        return `${server} lance ${program2}, qui n’est pas sur ${computer}. Installez-le là-bas, ou modifiez la commande du serveur dans Réglages, Intégrations, après le déplacement.`;
+      case "ja":
+        return `${server} は ${program2} を起動しますが、${computer} にはありません。そこにインストールするか、移動後に 設定、連携 でサーバーのコマンドを変更してください。`;
+      case "ko":
+        return `${server}은(는) ${program2}을(를) 실행하지만 ${computer}에는 없어요. 그곳에 설치하거나, 이동 후 설정, 연동에서 서버의 명령을 바꾸세요.`;
+      case "pt-BR":
+        return `${server} inicia ${program2}, que não existe em ${computer}. Instale-o lá ou mude o comando do servidor em Ajustes, Integrações, depois da mudança.`;
+      case "ru":
+        return `${server} запускает ${program2}, а на ${computer} этой программы нет. Установите её там или измените команду сервера в разделе Настройки → Интеграции после переноса.`;
+      case "vi":
+        return `${server} chạy ${program2}, nhưng ${computer} không có chương trình này. Hãy cài nó trên máy đó, hoặc đổi lệnh của máy chủ trong Cài đặt, Tích hợp sau khi chuyển.`;
+      case "zh-Hans":
+        return `${server} 会启动 ${program2}，但 ${computer} 上没有它。请在那里安装，或在迁移后到 设置、集成 中修改该服务器的命令。`;
+      case "zh-Hant":
+        return `${server} 會啟動 ${program2}，但 ${computer} 上沒有它。請在那裡安裝，或在移動後到 設定、整合 中修改該伺服器的命令。`;
+      case "en-XA":
+        return `[${server} šţáŕţš ${program2}, ŵĥîçĥ ${computer} ðöéš ñöţ ĥáṽé. Îñšţáļļ îţ ţĥéŕé, öŕ çĥáñĝé ţĥé šéŕṽéŕ'š çöɱɱáñð îñ Šéţţîñĝš, Îñţéĝŕáţîöñš, áƒţéŕ ţĥé ɱöṽé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${server}‮ starts ‬${program2}‮, which ‬${computer}‮ does not have. Install it there, or change the server's command in Settings, Integrations, after the move.‬`;
+    }
+    return `${server} starts ${program2}, which ${computer} does not have. Install it there, or change the server's command in Settings, Integrations, after the move.`;
+  }
   function devicesMoveProject(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -213714,6 +213748,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveLookOff,
     devicesMoveLookRoom,
     devicesMoveLookStarted,
+    devicesMoveProgramMissing,
     devicesMoveProject,
     devicesMoveProjects,
     devicesMoveReachAt,
@@ -219821,6 +219856,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveLookOff": [],
     "devicesMoveLookRoom": ["computer"],
     "devicesMoveLookStarted": ["computer"],
+    "devicesMoveProgramMissing": ["computer", "program", "server"],
     "devicesMoveProject": ["computer"],
     "devicesMoveProjects": ["computer", "count", "index"],
     "devicesMoveReachAt": ["address", "why"],

@@ -1702,6 +1702,7 @@
   {"said":{"m":"devicesMoveLookOff"},"words":"Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first."},
   {"said":{"m":"devicesMoveLookRoom","a":{"computer":"‹computer›"}},"words":"‹computer› has room for the move now."},
   {"said":{"m":"devicesMoveLookStarted","a":{"computer":"‹computer›"}},"words":"Your first mate is starting a look on ‹computer›. Its card will list what can go."},
+  {"said":{"m":"devicesMoveProgramMissing","a":{"computer":"‹computer›","program":"‹program›","server":"‹server›"}},"words":"‹server› starts ‹program›, which ‹computer› does not have. Install it there, or change the server's command in Settings, Integrations, after the move."},
   {"said":{"m":"devicesMoveProject","a":{"computer":"‹computer›"}},"words":"Packing and sending your project to ‹computer›."},
   {"said":{"m":"devicesMoveProjects","a":{"computer":"‹computer›","count":"‹count›","index":"‹index›"}},"words":"Packing and sending project ‹index› of ‹count› to ‹computer›."},
   {"said":{"m":"devicesMoveReachAt","a":{"address":"‹address›","why":"‹why›"}},"words":"At ‹address›: ‹why›."},

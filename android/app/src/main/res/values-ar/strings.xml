@@ -2205,6 +2205,7 @@
     <string name="devicesMoveLookOff">لا يستطيع نائب القبطان البحث عن مساحة ما دام دليل التشغيل Computer cleanup متوقفًا. شغّله أولًا من الإعدادات، أدلة التشغيل.</string>
     <string name="devicesMoveLookRoom">في %1$s الآن مساحة تكفي للنقل.</string>
     <string name="devicesMoveLookStarted">يبدأ نائب القبطان فحصًا على %1$s. ستعرض بطاقته ما يمكن حذفه.</string>
+    <string name="devicesMoveProgramMissing">يشغّل %3$s البرنامج %2$s، وهو غير موجود على %1$s. ثبّته هناك، أو غيّر أمر الخادم من الإعدادات، التكاملات، بعد النقل.</string>
     <string name="devicesMoveProject">يجري تجميع مشروعك وإرساله إلى %1$s.</string>
     <string name="devicesMoveProjects">يجري تجميع المشروع %3$s من %2$s وإرساله إلى %1$s.</string>
     <string name="devicesMoveReachAt">على %1$s: %2$s.</string>

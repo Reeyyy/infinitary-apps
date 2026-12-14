@@ -179,6 +179,7 @@
   "devicesMoveLookOff": "Computer cleanup 操作手册关闭时，你的大副无法查找可腾出的空间。请先在 设置、操作手册 中打开它。",
   "devicesMoveLookRoom": "{computer} 现在有足够空间进行移动。",
   "devicesMoveLookStarted": "你的大副正在 {computer} 上开始查看。它的卡片会列出可以删除的内容。",
+  "devicesMoveProgramMissing": "{server} 会启动 {program}，但 {computer} 上没有它。请在那里安装，或在迁移后到 设置、集成 中修改该服务器的命令。",
   "devicesMoveProject": "正在打包你的项目并发送到 {computer}。",
   "devicesMoveProjects": "正在打包第 {index} 个项目（共 {count} 个）并发送到 {computer}。",
   "devicesMoveReachAt": "{address}：{why}。",

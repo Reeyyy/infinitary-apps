@@ -1698,6 +1698,7 @@ devicesMoveListing	computer
 devicesMoveLookOff		
 devicesMoveLookRoom	computer	
 devicesMoveLookStarted	computer	
+devicesMoveProgramMissing	computer,program,server	
 devicesMoveProject	computer	
 devicesMoveProjects	computer,count,index	
 devicesMoveReachAt	address,why	

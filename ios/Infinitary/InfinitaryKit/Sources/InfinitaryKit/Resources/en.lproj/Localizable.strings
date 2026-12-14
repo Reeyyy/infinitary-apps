@@ -1627,6 +1627,7 @@
 "devicesMoveLookOff" = "Your first mate cannot look for space while the Computer cleanup runbook is off. Turn it on in Settings, Runbooks, first.";
 "devicesMoveLookRoom" = "%1$@ has room for the move now.";
 "devicesMoveLookStarted" = "Your first mate is starting a look on %1$@. Its card will list what can go.";
+"devicesMoveProgramMissing" = "%3$@ starts %2$@, which %1$@ does not have. Install it there, or change the server's command in Settings, Integrations, after the move.";
 "devicesMoveProject" = "Packing and sending your project to %1$@.";
 "devicesMoveProjects" = "Packing and sending project %3$@ of %2$@ to %1$@.";
 "devicesMoveReachAt" = "At %1$@: %2$@.";

@@ -196,6 +196,13 @@ export const HOME_MOVE_WORDS = {
           : m.settingsDevicesMoveSecretsStayNoConfirm({ device: name }),
   integrations: (name: string, kinds: readonly string[]) =>
     `${list(kinds)} ${kinds.length === 1 ? "is" : "are"} signed in on ${HERE.this} only. Connect ${kinds.length === 1 ? "it" : "them"} again on ${name} after the move.`,
+  /** A path longer than the line has room for keeps its end, which names the program. */
+  programMissing: (server: string, program: string, computer: string) =>
+    m.devicesMoveProgramMissing({
+      server,
+      program: program.length > 300 ? `…${program.slice(-299)}` : program,
+      computer,
+    }),
   uncommitted: (path: string) =>
     `${path} has changes that are not committed. The move carries every commit and branch, and leaves these changes in the folder here.`,
   dictation: (name: string) =>

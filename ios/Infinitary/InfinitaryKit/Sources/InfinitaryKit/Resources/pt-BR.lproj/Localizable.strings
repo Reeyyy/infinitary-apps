@@ -1627,6 +1627,7 @@
 "devicesMoveLookOff" = "Seu imediato não pode procurar espaço enquanto o manual Computer cleanup estiver desligado. Ligue-o primeiro em Ajustes, Manuais.";
 "devicesMoveLookRoom" = "%1$@ agora tem espaço para a mudança.";
 "devicesMoveLookStarted" = "Seu imediato está começando uma verificação em %1$@. O cartão dele vai listar o que pode sair.";
+"devicesMoveProgramMissing" = "%3$@ inicia %2$@, que não existe em %1$@. Instale-o lá ou mude o comando do servidor em Ajustes, Integrações, depois da mudança.";
 "devicesMoveProject" = "Empacotando e enviando seu projeto para %1$@.";
 "devicesMoveProjects" = "Empacotando e enviando o projeto %3$@ de %2$@ para %1$@.";
 "devicesMoveReachAt" = "Em %1$@: %2$@.";
