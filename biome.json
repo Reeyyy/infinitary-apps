@@ -654,6 +654,7 @@
         "!src/core/orchestrator/taskOwnBranch.review.git.test.ts",
         "!src/core/orchestrator/changeRebuild.test.ts",
         "!src/core/orchestrator/changeRebuild.review.git.test.ts",
+        "!src/core/orchestrator/changeRebuild.local.git.test.ts",
         "!src/core/batches/workingBranchCombine.test.ts",
         "!src/core/workspace/clone.test.ts",
         "!src/core/computers/copies.bounded.test.ts",

@@ -1091,6 +1091,13 @@ export class ChangePresentations {
   /** Local completion validates the committed code and retained files without reaching a forge. */
   async assertLocal(taskId: string, destination: LocalPresentationDestination): Promise<string> {
     const head = await this.options.head(taskId);
+    if (!this.options.tasks.delivery.changePresentation(taskId)) {
+      const own = this.options.tasks.get(taskId)?.branch;
+      // i18n-exempt: served to the crewmate in show_merge_card's and emit_card's answers, never shown to a person
+      throw new Error(
+        `${own ? `This task's branch ${own}` : "This task's change"} has no prepared story. Prepare it with ${appTool("prepare_change")} before showing its merge card or merging.`,
+      );
+    }
     const story = this.publishedStory(taskId, undefined, head);
     if (!samePresentationDestination(story.destination, destination))
       throw new Error("The story's local project changed.");

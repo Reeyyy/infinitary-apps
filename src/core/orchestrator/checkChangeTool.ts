@@ -1,6 +1,7 @@
 import { repairTrialOf } from "@shared/batches";
 import type { CheckChangeInput, MergeRepairDeclaration } from "@shared/checkRepair";
 import { checksThatRan } from "@shared/checkSnapshot";
+import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
@@ -26,7 +27,7 @@ import {
   type Located,
   projectOf,
 } from "./changeContext";
-import { checkedOutBranch } from "./changePublication";
+import { checkedOutBranch, LOCAL_BRANCH_WORDS } from "./changePublication";
 import { declareRebuild, REBUILD_WORDS } from "./changeRebuild";
 import { declareCheckAction } from "./checkRepair";
 import {
@@ -182,6 +183,8 @@ export class CheckChangeTool {
       if (beside.length) return REBUILD_WORDS.beside(beside);
       const rebuilt = await declareRebuild(this.context, taskId, input.rebuild);
       if ("refused" in rebuilt) return rebuilt.refused;
+      // Work that merges locally has no checks to read.
+      if (rebuilt.local) return rebuilt.moved;
       return [rebuilt.moved, await this.checkForCrew(taskId)].join("\n");
     }
     // The reading names the change it is of (INF-1873): one of this task's
@@ -486,9 +489,13 @@ export class CheckChangeTool {
     const record = this.options.tasks.get(taskId.trim());
     if (!record?.branch || record.delivery?.checkTarget) return "";
     const checkedOut = await checkedOutBranch(this.options, record).catch(() => undefined);
-    return checkedOut && checkedOut !== record.branch
+    if (!checkedOut || checkedOut === record.branch) return "";
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    // Work that merges locally lands only the task's own branch, so another
+    // checked out is never just a delivery of someone else's change (#1119).
+    return opensPullRequest(deliveryForRecord(record, repo?.delivery, repo))
       ? REBUILD_WORDS.elsewhere(checkedOut, record.branch)
-      : "";
+      : LOCAL_BRANCH_WORDS.elsewhere(record.branch, checkedOut);
   }
 
   /** The id of the change this task currently reads, or undefined when none is recorded. */

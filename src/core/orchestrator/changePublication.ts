@@ -100,6 +100,24 @@ export const BATCH_OPEN_WORDS = {
     `Nothing was published: this project merges approved changes together, as one batch pull request, and only a stacked change onto a branch other than the one work goes into opens a pull request of its own. The branch work goes into could not be read to compare with base ${base}: ${why}. Call ${appTool("open_change")} again once it can be read.`,
 } as const;
 
+/**
+ * What a task that merges locally is told when its working copy has another
+ * branch checked out than the task's own (#1119): the local merge lands only
+ * the task's own branch (`landTaskWork`), so a story kept for another branch
+ * never reaches its merge card, and the version checked is not the one landed.
+ */
+export const LOCAL_BRANCH_WORDS = {
+  // i18n-exempt: served to the crewmate in check_change's, prepare_change's, show_merge_card's and emit_card's answers, never shown to a person
+  elsewhere: (own: string, checkedOut: string) =>
+    `This task merges locally, and its local merge lands only the task's own branch, ${own}, but the working copy has ${checkedOut} checked out. If this task's work now lives on ${checkedOut}, declare it with ${appTool("check_change")} rebuild, which makes ${checkedOut} the task's own branch, then prepare its story again with ${appTool("prepare_change")}. Otherwise check out ${own}.`,
+  // i18n-exempt: served to the crewmate in prepare_change's answer, never shown to a person
+  prepare: (own: string, checkedOut: string) =>
+    `No story was saved. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
+  // i18n-exempt: served to the crewmate in show_merge_card's answer, never shown to a person
+  card: (own: string, checkedOut: string, passed: boolean) =>
+    `No merge card was shown${passed ? ", and the story words you passed were not saved" : ""}. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
+} as const;
+
 export class ChangePublication {
   private readonly options: ChangeDeliveryOptions;
 
@@ -141,6 +159,8 @@ export class ChangePublication {
       const local = this.localStoryDestination(taskId);
       if (local) {
         if (!this.options.presentations) return said("Saved change stories are unavailable.");
+        const elsewhere = await this.localBranchElsewhere(taskId);
+        if (elsewhere) return said(LOCAL_BRANCH_WORDS.prepare(elsewhere.own, elsewhere.checkedOut));
         const revision = await this.options.presentations.prepare(taskId, staged, local, how);
         const fallback = await this.options.presentations.recordFallbackWords(taskId, revision);
         return {
@@ -357,10 +377,35 @@ export class ChangePublication {
     return { kind: "local", project: record.repoId ?? record.repoDir };
   }
 
+  /**
+   * A task that merges locally whose working copy has another branch checked
+   * out than the task's own, read where the task runs (`checkedOutBranch`).
+   * Undefined for a task whose delivery opens a pull request, a detached
+   * checkout and a working copy that cannot be read.
+   */
+  async localBranchElsewhere(
+    taskId: string,
+  ): Promise<{ own: string; checkedOut: string } | undefined> {
+    const record = this.options.tasks.get(taskId);
+    const own = record?.branch;
+    if (!record || !own || !this.localStoryDestination(taskId)) return undefined;
+    const checkedOut = await checkedOutBranch(this.options, record).catch(() => undefined);
+    return checkedOut && checkedOut !== own ? { own, checkedOut } : undefined;
+  }
+
+  /**
+   * The local story's committed version, checked before its merge card shows
+   * and again before the local merge. The version read is the working copy's
+   * checkout while the merge lands the task's own branch, so another branch
+   * checked out refuses, naming both.
+   */
   async validateLocalStory(taskId: string): Promise<string> {
     const destination = this.localStoryDestination(taskId);
     if (!destination || !this.options.presentations)
       throw new Error("The local story cannot be checked.");
+    const elsewhere = await this.localBranchElsewhere(taskId);
+    if (elsewhere)
+      throw new Error(LOCAL_BRANCH_WORDS.elsewhere(elsewhere.own, elsewhere.checkedOut));
     const head = await this.presentationHead(taskId);
     if (overridePasses(this.options.tasks.get(taskId)?.delivery, "story", head)) return head;
     return this.options.presentations.assertLocal(taskId, destination);
