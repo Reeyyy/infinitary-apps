@@ -26,6 +26,7 @@ import {
   assertBranchStoryAddress,
   hostedPresentation,
   type LocalPresentationDestination,
+  localPresentation,
   nativePresentationMedia,
   type PresentationDestination,
   presentationFormat,
@@ -133,6 +134,14 @@ async function storyDestination(target: PresentationTarget): Promise<Presentatio
 /** How a crewmate makes a story's merge card small enough to open (`cardSizeRefusal`). */
 const STORY_SHRINK =
   "Make the story's largest parts smaller - its words, its own What changed part or its map views - then prepare the story again and show the merge card from the new revision.";
+
+/**
+ * The way past a story kept for a local merge, named where the project lives:
+ * the task's delivery moved there after the story was prepared.
+ */
+// i18n-exempt: a tool refusal served to the crewmate
+const localStoryWords = (revision: number) =>
+  `Story revision ${revision} was prepared for a local merge, so it has no remote publication. Prepare the story again with ${appTool("prepare_change")}: its next revision is prepared where the project lives now. Then pass that revision.`;
 
 /** What the project says of a story's Before base, read beside its version. */
 export type StartingCommit = "descends" | "missing" | "unrelated" | "unread";
@@ -247,10 +256,19 @@ export class ChangePresentations {
           )
             throw new Error("Reconcile the uncertain story write before preparing a replacement.");
           const prior = current?.revisions.at(-1);
+          const task = this.options.tasks.get(taskId);
+          // A story kept for the task's own local merge never left this computer,
+          // so once the task's delivery reaches where that project lives, the next
+          // revision is prepared there; from then on that host's project holds.
+          const leavesLocal =
+            prior !== undefined &&
+            localPresentation(prior.destination) &&
+            !localPresentation(destination) &&
+            prior.destination.project === (task?.repoId ?? task?.repoDir);
           // The same project at a new visibility starts the next revision at the
           // audience read now; its identity and Before base still hold, and every
           // publication check compares the audience again.
-          if (prior && !sameProjectAnyAudience(prior.destination, destination))
+          if (prior && !leavesLocal && !sameProjectAnyAudience(prior.destination, destination))
             throw new Error(
               "Keep the story's original project; reconcile a changed project identity before publishing.",
             );
@@ -369,7 +387,7 @@ export class ChangePresentations {
               ...record,
               revisions: [...(record?.revisions ?? []), story],
               receipts,
-              ...(!hostedPresentation(destination) && destination.kind === "local"
+              ...(localPresentation(destination)
                 ? {
                     completion: {
                       revision,
@@ -377,7 +395,10 @@ export class ChangePresentations {
                       contentHash: presentationContentHash(story),
                     },
                   }
-                : {}),
+                : // The local merge's binding ends with the local story it named.
+                  leavesLocal
+                  ? { completion: undefined }
+                  : {}),
             };
           });
           return revision;
@@ -443,8 +464,7 @@ export class ChangePresentations {
     if (story.version === 2 && title !== story.title)
       throw new Error("Use the saved title for the pull request and merge card.");
     if (!hostedPresentation(story.destination)) {
-      if (story.destination.kind !== "branch")
-        throw new Error("A local story has no remote publication.");
+      if (story.destination.kind !== "branch") throw new Error(localStoryWords(revision));
       if (around || recovery)
         throw new Error("A pushed branch has no description to replace or reconcile.");
       await this.validatePrepared(story, forge, remoteOnly);
@@ -1017,6 +1037,7 @@ export class ChangePresentations {
       const story = this.current(taskId, branch, named);
       if (story.version === 2 && title !== story.title)
         throw new Error("Use the saved title for the pull request and merge card.");
+      if (localPresentation(story.destination)) throw new Error(localStoryWords(named));
       if (!hostedPresentation(story.destination))
         throw new Error("A batch needs a host that keeps a description.");
       const released = await releaseClosedStoryPull(this.ledger(taskId, branch), forge);
