@@ -303,6 +303,7 @@ The resolver says which platform fields it filled from the home's own (`inherite
 An unknown home platform or an empty intersection admits nothing.
 A working copy requires git; every other tool must be declared by identity, never discovered by parsing task text.
 The caller supplies typed access to the particular project and the tools on each computer; missing or unknown facts exclude that computer.
+A project read that only ran out of time (`projectUnanswered`) still excludes it, but `evaluatePlacement` compares that computer for room too, so a wait reads room while room also refuses it (`waitRejections`, `docs/helper.md`).
 Project configuration and task tools persist declarations through their existing owners; `AutomaticPlacement` collects fresh compatibility facts before using this seam.
 
 The profile is independent of model-routing kind: a research task may use a browser, and a build may launch large tools.

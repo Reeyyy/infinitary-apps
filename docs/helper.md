@@ -1334,6 +1334,8 @@ The resolver marks each platform field it filled that way (`inherited`), and the
 Its facts expire after ten seconds, include request travel, and invalidate on every connection transition; a timeout or missing fact is unknown, never spare capacity.
 Every computer reads each fact side by side and answers with what it has when its limit ends the read: a check still waiting, such as the project's host answering slowly, reads unknown on its own, and the facts already read still count.
 This computer's limit is Automatic's five seconds; a computer that runs work ends its read a second sooner (`PLACEMENT_FACTS_ANSWER_MS`), since the home's five seconds run from before the ask leaves and cover its way there and the answer's way back, and sign-ins it has not listed by then read as unknown.
+A project check the limit cut short says so (`projectUnanswered`), apart from a listing git refused or failed on its own: the computer stays out, but it is compared for room too, so while room also refuses it the task waits for room, as it would had the host answered in time (`waitRejections`).
+A project host that answers sometimes under the limit and sometimes over it then never switches a room wait to another kind, which Activity would say again and which would start the wait's time again (outside issue #1161).
 A computer's identity names the system whose CPU and memory its readings measure, the same for every user of it, never a username, pairing id, address or display name.
 A Mac's is its hashed platform UUID, and a Linux computer's its hashed hardware UUID from DMI, which its containers share too.
 Where only root may read that UUID, a Linux computer's is its hashed machine id, which every user of it reads; the app never runs as root.
@@ -1389,6 +1391,7 @@ A wait names the check that refused it (`placementWait`).
 It names the model when a computer that could otherwise take the task was refused only for its model and none waits only for room, and names the model the captain named when no computer whose models were read serves it.
 Otherwise, when some computer was refused only for room, it names what that computer was short of: its own spare processing capacity, its own spare memory, or only the room set aside for other tasks that are starting (`PLACEMENT_HELD_WAIT`), read from its capacity before pending starts are taken off.
 Otherwise it names each computer's own reasons, in the words of the "Compared computers at start" lines.
+A computer whose project read ran out of time while room also refused it counts as refused only for room (`waitRejections`).
 Each comparison's readings can change those words, so each wait also has a kind (`PlacementWaitKind`): a model, room on a computer, or another reason.
 Room covers spare processing capacity, spare memory, room set aside for other starts and a wait not yet compared, since under load one quarter-second processor reading to the next can trade them.
 Start now's answer and Task Details' Computer choice row carry the latest words.

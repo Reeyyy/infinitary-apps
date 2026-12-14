@@ -242380,7 +242380,13 @@ ${startersHtml()}`;
      * git's typed refusal (`forgeAuthRequired`), with `projectAccess`
      * unavailable. A home that predates it drops it and reads unavailable alone.
      */
-    projectSignIn: string().min(1).max(255).optional()
+    projectSignIn: string().min(1).max(255).optional(),
+    /**
+     * The read ended before the project's host answered, with `projectAccess`
+     * unknown for want of time alone, never for a failure of its own. A home
+     * that predates it drops it and reads unknown alone.
+     */
+    projectUnanswered: literal(true).optional()
   });
   placementFactsSchema.extend({
     /** Actual identities served by this computer's own accounts, never the home's catalog. */
