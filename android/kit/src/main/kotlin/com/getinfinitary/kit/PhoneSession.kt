@@ -177,7 +177,9 @@ class PhoneSession(
     private val _feed = MutableStateFlow<JsonElement?>(null)
     val feed: StateFlow<JsonElement?> = _feed.asStateFlow()
     private val _lastTurn = MutableStateFlow<JsonElement?>(null)
+    /** The computer's last turn, with each message this phone is taking back marked taken back at the tap. */
     val lastTurn: StateFlow<JsonElement?> = _lastTurn.asStateFlow()
+    private var syncedTurn: JsonElement? = null
     private val _shownCard = MutableStateFlow<PhoneShown?>(null)
     /** A card another screen showed, which Home turns to; each show is its own value, so the same card shows again. */
     val shownCard: StateFlow<PhoneShown?> = _shownCard.asStateFlow()
@@ -223,6 +225,8 @@ class PhoneSession(
     private val usageWaiting = PhoneDiagnosticsQueue()
 
     val canChange: Boolean get() = contact == PhoneReach.InReach && _access.value == "full"
+    /** Whether the revert icon and Edit may stand beside the newest message now. */
+    val canTakeBack: Boolean get() = _homeTakesBack.value && canChange
     /** Reading only, the message box still sends words alone to a computer that hears them. */
     private val messagesWhileReading: Boolean get() = contact == PhoneReach.InReach && _access.value != "full" && homeHearsWhileReading
     private val _canMessage = MutableStateFlow(false)
@@ -238,6 +242,12 @@ class PhoneSession(
     private val _homeTakesPictureSets = MutableStateFlow(false)
     /** The computer takes a message's pictures up to a whole set's size (`message-picture-sets`), not one each. */
     val homeTakesPictureSets: StateFlow<Boolean> = _homeTakesPictureSets.asStateFlow()
+    private val _homeTakesBack = MutableStateFlow(false)
+    /**
+     * The computer takes back the person's newest message (`take-back-message`), so the strip offers the revert icon
+     * and Edit while changes are on (docs/android.md, "The message box and the Conversation").
+     */
+    val homeTakesBack: StateFlow<Boolean> = _homeTakesBack.asStateFlow()
     private val _homeWorksOwnThemes = MutableStateFlow(false)
     /** The computer works out the person's own themes for the phone (`own-themes-worked`). */
     val homeWorksOwnThemes: StateFlow<Boolean> = _homeWorksOwnThemes.asStateFlow()
@@ -840,6 +850,7 @@ class PhoneSession(
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes
         _homeTakesTailscale.value = PhoneContract.phoneTailscale in changes
         _homeTakesPictureSets.value = PhoneContract.pictureSets in changes
+        _homeTakesBack.value = PhoneContract.takeBackMessage in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         _servesPanels.value = folded || PhonePanelRequest.change in changes
         servesAppPanels = _servesPanels.value && PhonePanelRequest.appPanelsChange in changes
@@ -1001,7 +1012,7 @@ class PhoneSession(
             PhoneRequest.`board`.raw -> { val board = decoded.board(); syncedBoard = board; saw(PhoneSnapshot.Board(board)) }
             PhoneRequest.`conversationState`.raw -> value["busy"].bool?.let { _firstmateBusy.value = it }
             PhoneRequest.`computers`.raw -> PhoneComputerPresence.list(value)?.let { _computers.value = it }
-            PhoneRequest.`lastTurn`.raw -> { _lastTurn.value = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(_lastTurn.value)) }
+            PhoneRequest.`lastTurn`.raw -> { syncedTurn = value.takeUnless { it is JsonNull }; saw(PhoneSnapshot.Turn(syncedTurn)) }
         }
         markReady(channel)
         if (dirty.remove(channel)) refresh(channel, socket)
@@ -1227,6 +1238,61 @@ class PhoneSession(
         }
     }
 
+    /**
+     * Takes back the newest message: the strip reads it Reverted at the tap, and settles on the last turn read again
+     * once the computer accepts. A refusal takes the mark back with the phone's words for it, or the computer's.
+     */
+    suspend fun takeBack(ask: String) {
+        if (!canTakeBack) return
+        val id = ledger.add(PhoneIntent.Kind.TakeBack(ask), wall())
+        refold()
+        val refusal = try {
+            val result = PhoneTakeBackResult.read(invoke(PhoneRequest.`takeBack`.raw, changes = true, listOf(PhoneJson.obj("askId" to JsonPrimitive(ask)))))
+            if (result.holds) null else PhoneMessages.`refuseNoMessageToRevert`()
+        } catch (error: CancellationException) {
+            ledger.lose(id, welcomes); refold(); throw error
+        } catch (error: PhoneError.Unconfirmed) {
+            // The outcome stays the computer's to report: the snapshot after reconnecting settles the mark.
+            ledger.lose(id, welcomes); refold(); return
+        } catch (error: Exception) {
+            error.message ?: PhoneMessages.`phoneSessionRequestRefused`()
+        }
+        if (refusal != null) {
+            ledger.drop(id)?.let { _changeNotice.value = PhoneChangeNotice(refusal, it.place) }
+        } else {
+            ledger.accept(id)
+            // No push follows a take back, so the phone reads the last turn that holds the mark itself.
+            readTurn()
+        }
+        refold()
+    }
+
+    private fun readTurn() {
+        val live = socket ?: return
+        scope.launch { runCatching { refresh(PhoneRequest.`lastTurn`.raw, live) }.onFailure { if (it is CancellationException) throw it } }
+    }
+
+    /**
+     * A message that replaces the newest one (`replaces` on `inf:converse`): the computer takes that one back as it keeps
+     * this one, so the strip shows both at the tap, and a refusal takes both back.
+     */
+    suspend fun replace(ask: String, send: PhoneIntent.Kind, args: List<JsonElement>, restore: (() -> Unit)? = null): JsonElement {
+        val mark = ledger.add(PhoneIntent.Kind.TakeBack(ask), wall())
+        refold()
+        try {
+            val value = change(send, PhoneRequest.`converse`, args, restore)
+            ledger.accept(mark)
+            refold()
+            return value
+        } catch (error: Throwable) {
+            if (ledger.intent(mark)?.state == PhoneIntent.State.Sent) {
+                if (error is PhoneError.Unconfirmed || error is CancellationException) ledger.lose(mark, welcomes) else ledger.drop(mark)
+                refold()
+            }
+            throw error
+        }
+    }
+
     /** Turns Home to a card, as a row of Tasks or a line of Activity asks. */
     fun show(card: String) {
         shows += 1
@@ -1413,7 +1479,7 @@ class PhoneSession(
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
         syncedBoard = null
         _notice.value = null; unprime()
-        _cards.value = emptyList(); _threads.value = emptyMap(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null
+        _cards.value = emptyList(); _threads.value = emptyMap(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null
     }
 
     private fun readDrafts() {
@@ -1460,6 +1526,8 @@ class PhoneSession(
 
     private fun refold() {
         _intents.value = ledger.intents
+        // The last turn shows as soon as it is read, as it did before it held marks, catch-up or not.
+        _lastTurn.value = PhoneIntentFold.lastTurn(syncedTurn, ledger.intents)
         if (held != null) return
         _cards.value = PhoneIntentFold.cards(syncedCards, ledger.intents)
         _threads.value = PhoneIntentFold.threads(syncedThreads, ledger.intents)

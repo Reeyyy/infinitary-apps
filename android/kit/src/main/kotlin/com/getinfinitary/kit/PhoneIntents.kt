@@ -29,6 +29,9 @@ data class PhoneIntent(val id: Int, val kind: Kind, val state: State, val atMill
         data class Finish(val task: String, val ending: TaskEnding) : Kind
         data class Interrupt(val task: String) : Kind
         data class Steer(val task: String, val text: String, val before: Int) : Kind
+
+        /** Take back the newest message: the strip reads it Reverted, its words struck. */
+        data class TakeBack(val ask: String) : Kind
     }
 
     /** `Sent` waits on the home's result, `Accepted` on the snapshot that holds it, `Unknown` lost its result. */
@@ -58,7 +61,7 @@ data class PhoneIntent(val id: Int, val kind: Kind, val state: State, val atMill
         }
 
     /** Where the words saying why it was taken back belong: its card's own line, or the message box's. */
-    val place: String? get() = if (kind is Kind.Send) MESSAGE_PLACE else cardId
+    val place: String? get() = if (kind is Kind.Send || kind is Kind.TakeBack) MESSAGE_PLACE else cardId
 
     companion object {
         const val MESSAGE_PLACE = "message"
@@ -226,6 +229,16 @@ class PhoneIntentLedger {
             kind is PhoneIntent.Kind.Steer && snapshot is PhoneSnapshot.Crew ->
                 if (snapshot.crew.taskId != kind.task) null
                 else if (captainSteers(snapshot.crew) > kind.before) IntentEvidence.Holds else IntentEvidence.Lacks
+            // A last turn that no longer holds the message moved past it; a message it holds settles by its mark.
+            kind is PhoneIntent.Kind.TakeBack && snapshot is PhoneSnapshot.Turn -> {
+                val turn = snapshot.turn?.takeUnless { it is JsonNull }
+                if (turn == null) IntentEvidence.Lacks
+                else when (PhoneTakeBack.takenBack(turn, kind.ask)) {
+                    true -> IntentEvidence.Holds
+                    false -> IntentEvidence.Lacks
+                    null -> IntentEvidence.Void
+                }
+            }
             else -> null
         }
 
@@ -294,6 +307,16 @@ object PhoneIntentFold {
             threads[kind.card] = JsonObject(held + ("messages" to JsonArray(held["messages"].list + message)))
         }
         return threads
+    }
+
+    /**
+     * The last turn with each message taken back marked so wherever it stands. A message sent shows through the message
+     * box's own sending round, which the box keeps until the computer's last turn moves past the one shown at the tap.
+     */
+    fun lastTurn(synced: JsonElement?, intents: List<PhoneIntent>): JsonElement? {
+        var turn = synced
+        for (intent in intents) (intent.kind as? PhoneIntent.Kind.TakeBack)?.let { turn = PhoneTakeBack.marking(turn, it.ask) }
+        return turn
     }
 
     /** The board with each start, ending and stop drawn on its row at the tap, as the iPhone's fold draws them. */
