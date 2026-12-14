@@ -1689,6 +1689,8 @@
   {"said":{"m":"devicesJoinWorkOnlySay"},"words":"It runs only the projects you give it, with sign-ins of its own."},
   {"said":{"m":"devicesJoinYourAccount"},"words":"Your account"},
   {"said":{"m":"devicesKeepsOwnCopy"},"words":"Runs a copy of Infinitary of its own"},
+  {"said":{"m":"devicesMountLimit","a":{"device":"‹device›"}},"words":"‹device› could not start Infinitary: FUSE there reached its limit on mounts (mount_max)."},
+  {"said":{"m":"devicesMountLimitNext","a":{"device":"‹device›"}},"words":"Restart ‹device› to clear its old mounts, then add it again."},
   {"said":{"m":"devicesMoveCheckAddress"},"words":"Check"},
   {"said":{"m":"devicesMoveDestinationSsh","a":{"computer":"‹computer›"}},"words":"‹computer› uses SSH now. After the move, its existing tasks connect locally without that SSH connection."},
   {"said":{"m":"devicesMoveGiveAddress"},"words":"Give another address"},

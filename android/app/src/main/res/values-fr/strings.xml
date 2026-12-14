@@ -1976,6 +1976,8 @@
     <string name="devicesJoinWorkOnlySay">Il n’exécute que les projets que vous lui confiez, avec ses propres connexions.</string>
     <string name="devicesJoinYourAccount">Votre compte</string>
     <string name="devicesKeepsOwnCopy">Exécute sa propre copie d’Infinitary</string>
+    <string name="devicesMountLimit">%1$s n’a pas pu lancer Infinitary : FUSE y a atteint sa limite de montages (mount_max).</string>
+    <string name="devicesMountLimitNext">Redémarrez %1$s pour retirer ses anciens montages, puis ajoutez-le de nouveau.</string>
     <string name="devicesMoveCheckAddress">Vérifier</string>
     <string name="devicesMoveDestinationSsh">%1$s utilise actuellement SSH. Après le déplacement, ses tâches existantes se connecteront localement, sans cette connexion SSH.</string>
     <string name="devicesMoveGiveAddress">Indiquer une autre adresse</string>

@@ -111,6 +111,43 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     },
   );
 
+  // #775: what a Linux AppImage's join printed on an Ubuntu 24.04 computer
+  // at FUSE's limit on mounts, before it ended with 127.
+  const JOIN_AT_LIMIT = {
+    stdout: [
+      "Cannot mount AppImage, please check your FUSE setup.",
+      "You might still be able to extract the contents of this AppImage ",
+      "if you run it with the --appimage-extract option. ",
+      "See https://github.com/AppImage/AppImageKit/wiki/FUSE ",
+      "for more information",
+      "",
+    ].join("\n"),
+    stderr: [
+      "fusermount: too many FUSE filesystems mounted; mount_max=N can be set in /etc/fuse.conf",
+      "open dir error: No such file or directory",
+      "",
+    ].join("\n"),
+  };
+
+  it("an Add whose AppImage could not mount there names FUSE's limit on mounts", async () => {
+    const sshd = await server();
+    const them = otherUser();
+    const record = join(scratchDir("infinitary-mount-limit-add-"), "started");
+    const bundle = standInFirstmate(record, THEIR_UID, {
+      joined: "at-login",
+      updated: "running",
+      startExit: { when: "join", code: 127, ...JOIN_AT_LIMIT },
+    });
+    const at = await home({ ssh: sshd.ssh({ remote: them.env }), bundle });
+    const refused = await addChecked(at.remote, sshd.address).catch((error: unknown) => error);
+    const lines = remoteLoginWords.mountLimit("Mac mini");
+    expect(refused).toBeInstanceOf(RemoteLoginRefusedError);
+    expect((refused as RemoteLoginRefusedError).refusal).toBe("failed");
+    expect((refused as Error).message).toBe(lines.join("\n"));
+    expect(at.pairing.list()).toEqual([]);
+    expect(at.lines().slice(-2)).toEqual([...lines]);
+  });
+
   it("reaches it with the captain's own SSH, sends this Mac's Firstmate, and that copy joins with the link from its input", async () => {
     const sshd = await server();
     const them = otherUser();

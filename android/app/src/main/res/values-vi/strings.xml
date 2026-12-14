@@ -1832,6 +1832,8 @@
     <string name="devicesJoinWorkOnlySay">Máy chỉ chạy các dự án bạn giao, với các đăng nhập riêng.</string>
     <string name="devicesJoinYourAccount">Tài khoản của bạn</string>
     <string name="devicesKeepsOwnCopy">Chạy một bản sao Infinitary riêng</string>
+    <string name="devicesMountLimit">%1$s không thể khởi chạy Infinitary: FUSE trên máy đó đã chạm giới hạn số điểm gắn kết (mount_max).</string>
+    <string name="devicesMountLimitNext">Hãy khởi động lại %1$s để xoá các điểm gắn kết cũ, rồi thêm lại máy đó.</string>
     <string name="devicesMoveCheckAddress">Kiểm tra</string>
     <string name="devicesMoveDestinationSsh">Hiện %1$s dùng SSH. Sau khi chuyển, các tác vụ hiện có sẽ kết nối ngay trên máy mà không cần kết nối SSH này.</string>
     <string name="devicesMoveGiveAddress">Nhập địa chỉ khác</string>

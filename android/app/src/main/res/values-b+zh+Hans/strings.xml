@@ -1832,6 +1832,8 @@
     <string name="devicesJoinWorkOnlySay">它只运行你交给它的项目，使用它自己的登录。</string>
     <string name="devicesJoinYourAccount">你的账户</string>
     <string name="devicesKeepsOwnCopy">正在运行自己的 Infinitary 副本</string>
+    <string name="devicesMountLimit">%1$s 无法启动 Infinitary：那里的 FUSE 已达到挂载数量上限（mount_max）。</string>
+    <string name="devicesMountLimitNext">请重启 %1$s 以清除旧的挂载，然后重新添加它。</string>
     <string name="devicesMoveCheckAddress">检查</string>
     <string name="devicesMoveDestinationSsh">%1$s 目前使用 SSH。迁移后，已有任务会在本机连接，不再使用这条 SSH 连接。</string>
     <string name="devicesMoveGiveAddress">输入另一个地址</string>

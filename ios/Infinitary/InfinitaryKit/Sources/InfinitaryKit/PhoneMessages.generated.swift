@@ -1691,6 +1691,8 @@ public enum PhoneMessages {
     public static func `devicesJoinWorkOnlySay`() -> String { PhoneWords.format("devicesJoinWorkOnlySay", []) }
     public static func `devicesJoinYourAccount`() -> String { PhoneWords.format("devicesJoinYourAccount", []) }
     public static func `devicesKeepsOwnCopy`() -> String { PhoneWords.format("devicesKeepsOwnCopy", []) }
+    public static func `devicesMountLimit`(`device`: String) -> String { PhoneWords.format("devicesMountLimit", [`device`]) }
+    public static func `devicesMountLimitNext`(`device`: String) -> String { PhoneWords.format("devicesMountLimitNext", [`device`]) }
     public static func `devicesMoveCheckAddress`() -> String { PhoneWords.format("devicesMoveCheckAddress", []) }
     public static func `devicesMoveDestinationSsh`(`computer`: String) -> String { PhoneWords.format("devicesMoveDestinationSsh", [`computer`]) }
     public static func `devicesMoveGiveAddress`() -> String { PhoneWords.format("devicesMoveGiveAddress", []) }
@@ -9112,6 +9114,8 @@ extension PhoneWords {
         "devicesJoinWorkOnlySay": [],
         "devicesJoinYourAccount": [],
         "devicesKeepsOwnCopy": [],
+        "devicesMountLimit": ["device"],
+        "devicesMountLimitNext": ["device"],
         "devicesMoveCheckAddress": [],
         "devicesMoveDestinationSsh": ["computer"],
         "devicesMoveGiveAddress": [],

@@ -1691,6 +1691,8 @@ object PhoneMessages {
     fun `devicesJoinWorkOnlySay`(): String = PhoneWords.format("devicesJoinWorkOnlySay", listOf())
     fun `devicesJoinYourAccount`(): String = PhoneWords.format("devicesJoinYourAccount", listOf())
     fun `devicesKeepsOwnCopy`(): String = PhoneWords.format("devicesKeepsOwnCopy", listOf())
+    fun `devicesMountLimit`(`device`: String): String = PhoneWords.format("devicesMountLimit", listOf(`device`))
+    fun `devicesMountLimitNext`(`device`: String): String = PhoneWords.format("devicesMountLimitNext", listOf(`device`))
     fun `devicesMoveCheckAddress`(): String = PhoneWords.format("devicesMoveCheckAddress", listOf())
     fun `devicesMoveDestinationSsh`(`computer`: String): String = PhoneWords.format("devicesMoveDestinationSsh", listOf(`computer`))
     fun `devicesMoveGiveAddress`(): String = PhoneWords.format("devicesMoveGiveAddress", listOf())

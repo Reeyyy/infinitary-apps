@@ -1832,6 +1832,8 @@
     <string name="devicesJoinWorkOnlySay">渡したプロジェクトだけを、専用のサインインで実行します。</string>
     <string name="devicesJoinYourAccount">アカウント</string>
     <string name="devicesKeepsOwnCopy">専用の Infinitary のコピーで実行中</string>
+    <string name="devicesMountLimit">%1$s で Infinitary を起動できませんでした。そこでは FUSE のマウント数が上限 (mount_max) に達しています。</string>
+    <string name="devicesMountLimitNext">%1$s を再起動して古いマウントを片付けてから、もう一度追加してください。</string>
     <string name="devicesMoveCheckAddress">確認</string>
     <string name="devicesMoveDestinationSsh">現在、%1$s は SSH を使用しています。移動後、既存のタスクはこの SSH 接続を使わず、ローカルで接続します。</string>
     <string name="devicesMoveGiveAddress">別のアドレスを入力</string>

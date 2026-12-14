@@ -139,6 +139,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | metric (a reported measure) | 指標 | A log record is 日誌紀錄, counted with 筆. |
 | middle half (Usage, Cost per task) | 中間一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | Standard. |
+| mount (a FUSE file system's, on Linux) | 掛載 | |
 | Not now | 暫時不要 | The decline button. |
 | note (a comment pointed at part of a card) | 筆記 | The queued comment, counter 則: 「送出 2 則筆記」. |
 | offline, disconnected (never said) | 連絡不上 | Never 離線. |

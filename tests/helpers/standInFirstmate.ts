@@ -85,8 +85,12 @@ export function standInFirstmate(
      * for `resume` to exist.
      */
     startGate?: { when: "update" | "join"; ready: string; resume: string };
-    /** An external app crash before it claims a join or returns an update result. */
-    startExit?: { when: "update" | "join"; code: number };
+    /**
+     * An external app crash before it claims a join or returns an update
+     * result, after printing `stdout` and `stderr` as an AppImage that could
+     * not mount itself does.
+     */
+    startExit?: { when: "update" | "join"; code: number; stdout?: string; stderr?: string };
     /**
      * What `start-at-boot` exits with, which the welcome screen's setup runs
      * there (`HOME_START`): 0, as a first mate it started, by default.
@@ -132,7 +136,7 @@ export function standInFirstmate(
         : 'CURL="$(dirname "$0")/../Resources/curl"',
       ...(background.startExit
         ? [
-            `if [ "$2" = ${shellWord(background.startExit.when)} ]; then exit ${background.startExit.code}; fi`,
+            `if [ "$2" = ${shellWord(background.startExit.when)} ]; then printf %s ${shellWord(background.startExit.stdout ?? "")}; printf %s ${shellWord(background.startExit.stderr ?? "")} >&2; exit ${background.startExit.code}; fi`,
           ]
         : []),
       ...(background.startGate

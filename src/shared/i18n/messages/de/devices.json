@@ -171,6 +171,8 @@
   "devicesJoinWorkOnlySay": "Er führt nur die Projekte aus, die du ihm gibst, mit eigenen Anmeldungen.",
   "devicesJoinYourAccount": "Dein Konto",
   "devicesKeepsOwnCopy": "Verwendet eine eigene Kopie von Infinitary",
+  "devicesMountLimit": "{device} konnte Infinitary nicht starten: FUSE hat dort seine Grenze an Mounts erreicht (mount_max).",
+  "devicesMountLimitNext": "Starte {device} neu, damit seine alten Mounts verschwinden, und füg ihn dann noch einmal hinzu.",
   "devicesMoveCheckAddress": "Prüfen",
   "devicesMoveDestinationSsh": "{computer} verwendet jetzt SSH. Nach dem Umzug verbinden sich die vorhandenen Aufgaben lokal, ohne diese SSH-Verbindung.",
   "devicesMoveGiveAddress": "Andere Adresse eingeben",

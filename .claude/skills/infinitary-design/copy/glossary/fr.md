@@ -135,6 +135,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | message box | zone de message | |
 | middle half (Usage, Cost per task) | moitié centrale | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | modèle | |
+| mount (a FUSE file system's, on Linux) | montage | "limite de montages" for FUSE's limit. |
 | Not now | Pas maintenant | |
 | note (a comment pointed at part of a card) | note | The queued comment, feminine: "Non envoyée", "Envoyer 2 notes". |
 | offline, disconnected (never said) | hors de portée | |

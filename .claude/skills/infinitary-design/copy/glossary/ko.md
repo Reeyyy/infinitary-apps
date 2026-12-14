@@ -138,6 +138,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | middle half (Usage, Cost per task) | 가운데 절반 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 모델 | |
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |
+| mount (a FUSE file system's, on Linux) | 마운트 | "마운트 한도" for FUSE's limit. |
 | Not now | 나중에 | |
 | note (a comment pointed at part of a card) | 메모 | The queued comment, "메모 2개 보내기". |
 | Observe | 관찰 | |

@@ -156,6 +156,16 @@ export const RUN_UPDATED_EXIT = 75;
  */
 export const RUN_SETTINGS_EXIT = 78;
 
+/**
+ * The code a run ends with when this version refuses its data folder until a
+ * person acts: newer saved work is in it, or it moved to another place for
+ * good. "The input data was incorrect" (`EX_DATAERR`), so a starter that
+ * starts it again after a failure can spare this one, as the Linux unit does
+ * (`BOOT_UNIT_KEEPS_STOPPED`, src/core/helper/background.ts): starting the
+ * same version again only meets the same refusal (#775).
+ */
+export const RUN_REFUSED_EXIT = 65;
+
 /** The file in the data folder that says a command runs Infinitary on it, and which process. */
 export const RUN_MARKER = RUN_RECORD_FILE;
 

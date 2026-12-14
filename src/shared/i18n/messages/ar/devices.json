@@ -183,6 +183,8 @@
   "devicesJoinWorkOnlySay": "لا يشغّل إلا المشاريع التي تعطيها له، بتسجيلات دخول خاصة به.",
   "devicesJoinYourAccount": "حسابك",
   "devicesKeepsOwnCopy": "يشغّل نسخة خاصة به من Infinitary",
+  "devicesMountLimit": "تعذّر على {device} تشغيل Infinitary: بلغ FUSE هناك حدّه من نقاط الربط (mount_max).",
+  "devicesMountLimitNext": "أعد تشغيل {device} لإزالة نقاط الربط القديمة، ثم أضِفه مرة أخرى.",
   "devicesMoveCheckAddress": "تحقّق",
   "devicesMoveDestinationSsh": "يستخدم {computer} اتصال SSH الآن. بعد النقل، ستتصل مهامه الحالية محليًا من دون اتصال SSH هذا.",
   "devicesMoveGiveAddress": "إدخال عنوان آخر",

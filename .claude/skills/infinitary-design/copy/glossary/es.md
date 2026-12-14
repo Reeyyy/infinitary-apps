@@ -134,6 +134,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | message box | cuadro de mensaje | |
 | middle half (Usage, Cost per task) | mitad central | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | modelo | |
+| mount (a FUSE file system's, on Linux) | montaje | "límite de montajes" for FUSE's limit. |
 | Not now | Ahora no | |
 | note (a comment pointed at part of a card) | nota | The queued comment, "Enviar 2 notas". |
 | offline, disconnected (never said) | fuera de alcance | |

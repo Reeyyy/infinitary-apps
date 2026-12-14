@@ -610,6 +610,7 @@ Why SSH failed is read from its own fixed messages after it exits 255 (`sshRefus
 | `forwarding-refused` | Its Remote Login would not carry the join's connection back to this Mac | "Remote Login on sam@mini.local does not let Infinitary's connection through." "Allow forwarding in its SSH settings, then ask again." |
 | `cannot-send` | This copy of Infinitary has nothing to send for that system: a development run without `INFINITARY_APP_BUNDLE` for it or a stand-in tap, or an installed one that is no release | "This copy of Infinitary cannot send itself to another computer." "Only an installed Infinitary can add a computer." |
 | `busy` | Someone runs Infinitary's work there by hand | "Someone is running Infinitary's work by hand on Mac mini." "Stop it there, then ask again." |
+| `failed` | The AppImage there could not mount itself: FUSE refused one more mount, its limit (`mount_max`) reached, as `fusermount` says on the join's error output (`fuseMountLimit`, `src/core/devices/fuseMountLimit.ts`) | "Studio could not start Infinitary: FUSE there reached its limit on mounts (mount_max)." "Restart Studio to clear its old mounts, then add it again." |
 | `failed` | Anything else | "Could not set up Infinitary on Mac mini." "Nothing changed there. Ask again." |
 
 ### When it could not reach the computer

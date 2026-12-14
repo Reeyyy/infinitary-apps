@@ -139,6 +139,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | metric (a reported measure) | 指标 | A log record is 日志记录. |
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | |
+| mount (a FUSE file system's, on Linux) | 挂载 | |
 | Not now | 暂不 | |
 | note (a card kind) | 便笺 | |
 | note (a comment pointed at part of a card) | 批注 | The queued comment, measure word 条: “发送 2 条批注”; a note card stays 便笺. |

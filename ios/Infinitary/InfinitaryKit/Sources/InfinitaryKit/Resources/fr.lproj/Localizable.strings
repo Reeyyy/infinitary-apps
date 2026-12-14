@@ -1614,6 +1614,8 @@
 "devicesJoinWorkOnlySay" = "Il n’exécute que les projets que vous lui confiez, avec ses propres connexions.";
 "devicesJoinYourAccount" = "Votre compte";
 "devicesKeepsOwnCopy" = "Exécute sa propre copie d’Infinitary";
+"devicesMountLimit" = "%1$@ n’a pas pu lancer Infinitary : FUSE y a atteint sa limite de montages (mount_max).";
+"devicesMountLimitNext" = "Redémarrez %1$@ pour retirer ses anciens montages, puis ajoutez-le de nouveau.";
 "devicesMoveCheckAddress" = "Vérifier";
 "devicesMoveDestinationSsh" = "%1$@ utilise actuellement SSH. Après le déplacement, ses tâches existantes se connecteront localement, sans cette connexion SSH.";
 "devicesMoveGiveAddress" = "Indiquer une autre adresse";

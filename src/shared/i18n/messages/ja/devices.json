@@ -168,6 +168,8 @@
   "devicesJoinWorkOnlySay": "渡したプロジェクトだけを、専用のサインインで実行します。",
   "devicesJoinYourAccount": "アカウント",
   "devicesKeepsOwnCopy": "専用の Infinitary のコピーで実行中",
+  "devicesMountLimit": "{device} で Infinitary を起動できませんでした。そこでは FUSE のマウント数が上限 (mount_max) に達しています。",
+  "devicesMountLimitNext": "{device} を再起動して古いマウントを片付けてから、もう一度追加してください。",
   "devicesMoveCheckAddress": "確認",
   "devicesMoveDestinationSsh": "現在、{computer} は SSH を使用しています。移動後、既存のタスクはこの SSH 接続を使わず、ローカルで接続します。",
   "devicesMoveGiveAddress": "別のアドレスを入力",

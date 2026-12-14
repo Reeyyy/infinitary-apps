@@ -572,6 +572,7 @@
         "!src/core/tasks/leftoverPrograms.integration.test.ts",
         "!src/core/helper/cleanUp.test.ts",
         "!src/core/helper/runForce.test.ts",
+        "!src/core/helper/serviceLifecycle.mounts.integration.test.ts",
         "!src/main/personWord.integration.test.ts",
         "!src/main/ownDisplay.integration.test.ts",
         "!tests/serviceManagerStandIn.test.ts",

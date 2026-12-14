@@ -1614,6 +1614,8 @@
 "devicesJoinWorkOnlySay" = "它只執行你交給它的專案，使用它自己的登入。";
 "devicesJoinYourAccount" = "你的帳號";
 "devicesKeepsOwnCopy" = "正在執行自己的 Infinitary 副本";
+"devicesMountLimit" = "%1$@ 無法啟動 Infinitary：那裡的 FUSE 已達到掛載數量上限（mount_max）。";
+"devicesMountLimitNext" = "請將 %1$@ 重新開機以清除舊的掛載，然後重新加入它。";
 "devicesMoveCheckAddress" = "檢查";
 "devicesMoveDestinationSsh" = "%1$@ 目前使用 SSH。移動後，現有任務會在本機連線，不再使用這條 SSH 連線。";
 "devicesMoveGiveAddress" = "輸入另一個位址";
