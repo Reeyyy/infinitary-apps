@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
+import { pathWithOwnPython } from "./helpers/ownPython";
 import { phoneCertificateFixture } from "./helpers/phoneCertificateFixture";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -158,7 +159,7 @@ if (args[0] === 'archive') {
     HOME: home,
     CFFIXED_USER_HOME: home,
     INFINITARY_LOCAL_CODESIGN_DIR: join(home, "unused"),
-    PATH: `${bin}:${dirname(process.execPath)}:${hostEnv().PATH}`,
+    PATH: pathWithOwnPython(`${bin}:${dirname(process.execPath)}:${hostEnv().PATH}`),
     RUNNER_TEMP: temp,
     GITHUB_ENV: join(root, "github-env"),
     GITHUB_OUTPUT: join(root, "github-output"),

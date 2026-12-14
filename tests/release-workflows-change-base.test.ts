@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { batchBase } from "../scripts/affected-phone.ts";
+import { pathWithOwnPython } from "./helpers/ownPython";
 import { loadCi, loadYamlFile, root } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -144,7 +145,7 @@ describe("the change's base (ci.yml)", () => {
   function scratch() {
     const dir = scratchDir("infinitary-change-base-");
     const env = {
-      PATH: process.env.PATH,
+      PATH: pathWithOwnPython(process.env.PATH),
       HOME: dir,
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_CONFIG_NOSYSTEM: "1",
