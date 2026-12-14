@@ -41,7 +41,11 @@ linux:
   # system's own list to it; a top-level list here would replace it).
   asarUnpack:
     - node_modules/@koromix/koffi-linux-*/**
-  icon: packaging/build/icon.png
+  # One picture for each size the hicolor icon theme's index lists, which
+  # electron-builder installs as hicolor/NxN/apps/infinitary.png: a desktop
+  # finds the menu entry's icon only in a size folder that index lists
+  # (scripts/render-app-linux-icons.mjs, docs/linux-packages.md).
+  icon: packaging/build/linux-icons
   category: Development
   maintainer: Infinitary Labs, Inc. <help@getinfinitary.com>
   vendor: Infinitary Labs, Inc.
