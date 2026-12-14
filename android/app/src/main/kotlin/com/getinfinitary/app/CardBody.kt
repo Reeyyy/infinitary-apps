@@ -181,7 +181,13 @@ class CardBody(
      */
     fun question(step: Int, unpicked: Boolean, keyboard: Boolean) {
         if (closed || covering != null || !ready) return
-        if (keyboard) requestFocus()
+        if (keyboard) {
+            // Out of touch mode, as after any key, every focus request also focuses the page's first control
+            // (`setNeedInitialFocus`), even on a view that has focus: the step would then start from the first question.
+            settings.setNeedInitialFocus(false)
+            requestFocus()
+            settings.setNeedInitialFocus(true)
+        }
         val ask = PhoneJson.obj(
             "step" to JsonPrimitive(if (step < 0) -1 else 1), "unpicked" to JsonPrimitive(unpicked), "keyboard" to JsonPrimitive(keyboard),
         )
