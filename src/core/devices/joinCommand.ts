@@ -38,7 +38,11 @@ import {
 } from "../helper/words";
 import { LINUX_APP_FILE, LINUX_TOOL_NEEDS, SANDBOX_PROBE } from "./farSystems";
 import { DOWNLOAD_IDLE_SECONDS, MAC_DOWNLOAD, oneLine } from "./remoteDownload";
-import { UBUNTU_PACKAGE_BIN, UBUNTU_PACKAGE_RELEASES } from "./ubuntuPackage";
+import {
+  SUDO_ASKS_PASSWORD_CASE,
+  UBUNTU_PACKAGE_BIN,
+  UBUNTU_PACKAGE_RELEASES,
+} from "./ubuntuPackage";
 
 /**
  * The one command that joins a computer to this home (docs/devices.md,
@@ -373,7 +377,7 @@ const MAC_SCRIPT = [
   // sandbox on and brings git and Xvfb, and install it with sudo, as adding
   // the computer by its address does; an account that may not stops here.
   `Y=""; if [ "$W" = linux ] && [ -r "$R" ]; then i="$(sed -n 's/^ID=//p' "$R" | head -n 1 | tr -d '"')"; j="$(sed -n 's/^VERSION_ID=//p' "$R" | head -n 1 | tr -d '"')"; if [ "$i" = ubuntu ]; then case "$j" in ${UBUNTU_PACKAGE_RELEASES.join("|")}) Y=1;; esac; fi; fi`,
-  `if [ -n "$Y" ]; then if ! command -v sudo >/dev/null 2>&1; then ${say(commandCannotInstall())}; exit 1; fi; if ! sudo -n true >/dev/null 2>&1; then case "$(LC_ALL=C sudo -n true 2>&1)" in *"a password is required"*) ;; *) ${say(commandCannotInstall())}; exit 1;; esac; fi`,
+  `if [ -n "$Y" ]; then if ! command -v sudo >/dev/null 2>&1; then ${say(commandCannotInstall())}; exit 1; fi; if ! sudo -n true >/dev/null 2>&1; then case "$(LC_ALL=C sudo -n true 2>&1)" in ${SUDO_ASKS_PASSWORD_CASE}) ;; *) ${say(commandCannotInstall())}; exit 1;; esac; fi`,
   // Any other Linux gets the AppImage, whose own launcher would start it with
   // Chromium's sandbox off where this user cannot make a user namespace;
   // nobody is there to ask each time its work starts, so it stops here, as
