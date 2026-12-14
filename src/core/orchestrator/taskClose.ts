@@ -64,6 +64,7 @@ export type TaskClose = {
   delivery?: {
     mode?: TaskDeliveryMode;
     landedMode?: "fast-forward" | "merge" | "pr";
+    landedHead?: string;
   };
   /** False when another row already carries this close's feed line. */
   feed?: boolean;

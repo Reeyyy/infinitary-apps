@@ -2501,7 +2501,7 @@
         {
           "from": "held",
           "to": "shown",
-          "why": "its author's turn closes out, or its new version's checks end",
+          "why": "its author's turn closes out or is already over, or its new version's checks end",
           "by": "orchestrator"
         },
         {

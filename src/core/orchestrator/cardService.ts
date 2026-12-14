@@ -1181,6 +1181,15 @@ export class CardService {
     this.stage.hold(rest, { aside: true });
   }
 
+  /**
+   * A crewmate's card held for its close-out reaches the stage now, as its
+   * idle close-out would release it: a card the app's refused merge gave
+   * back after its crewmate's turn ended, when no close-out is coming.
+   */
+  releaseHeld(cardId: string): void {
+    this.releases.shown(cardId);
+  }
+
   /** Publish a newly reopened card before asking either the local or paired view to focus it. */
   showOpenCard(shown: string): void {
     // A card a run card lists is shown as it, the run cards brought in step first.

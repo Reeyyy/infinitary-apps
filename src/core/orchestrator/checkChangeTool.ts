@@ -9,8 +9,8 @@ import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
 import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
+import { landingBranch } from "../workspace/localLand";
 import { fileManages } from "../workspace/repoFileSettings";
-import { landingBranch } from "../workspace/workspaceService";
 import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import {
   carefulRepairFrom,
