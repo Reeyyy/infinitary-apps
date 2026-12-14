@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.graphics.Rect
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -290,8 +291,23 @@ class GoogleJourney : Journey() {
         }
     }
 
-    private fun press(selector: BySelector, timeout: Long = WAIT_MS): UiObject2 =
-        reveal(selector, "something to press: $selector", timeout).also { it.click() }
+    /**
+     * Presses `selector` once two readings in a row of where it stands agree, as the iPhone's `waitForSteadyTarget`
+     * waits. The page `reveal` scrolls keeps moving for a moment after each scroll action, and a press on a moving page
+     * only stops it, so a button pressed as soon as a scroll brings it into view takes no press.
+     */
+    private fun press(selector: BySelector, timeout: Long = WAIT_MS): UiObject2 {
+        reveal(selector, "something to press: $selector", timeout)
+        var target: UiObject2? = null
+        var last: Rect? = null
+        val still = waitUntil(WAIT_MS) {
+            target = waitFor(selector, 1_000)
+            val now = target?.visibleBounds
+            (now != null && now == last).also { last = now }
+        }
+        if (!still) fail("Never held still to be pressed: $selector\n${dump()}")
+        return target!!.also { it.click() }
+    }
 
     private fun pageNode(tag: String): AccessibilityNodeInfo? {
         fun find(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {

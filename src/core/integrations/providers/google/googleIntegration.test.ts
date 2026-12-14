@@ -1154,7 +1154,12 @@ describe("Google's sign-in kept in Secrets", () => {
       now: () => Date.UTC(2026, 9, 22, 16),
       changed: () => {},
     });
-    await expect(binding.signIn?.(new AbortController().signal, () => true)).rejects.toThrow(
+    const signIn = binding.signIn?.(
+      new AbortController().signal,
+      () => true,
+      new AbortController().signal,
+    );
+    await expect(signIn).rejects.toThrow(
       "Google keeps its sign-in in Secrets, which this computer does not offer.",
     );
     expect(google.revoked).toHaveLength(1);
