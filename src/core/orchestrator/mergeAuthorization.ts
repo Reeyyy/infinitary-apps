@@ -514,6 +514,20 @@ export function coveringApproval(
 }
 
 /**
+ * The approval of the task's own change that waits at `head` on the host's
+ * branch rules (`protected`). The host announces nothing when its rules let
+ * go, so a reading that finds the pull request clean at that version runs
+ * the approval there and then, not at its next timed try (#1170).
+ */
+export function waitsOnRulesAt(
+  record: TaskRecord | undefined,
+  head: string,
+): MergeAuthorization | undefined {
+  const kept = coveringApproval(record, head);
+  return kept?.waiting?.on === "protected" && kept.waiting.head === head ? kept : undefined;
+}
+
+/**
  * What failed at a version an approval covers (INF-4018): nothing, the
  * pull request's own checks, or the batch of this person's own that
  * carried the version, which no checks override passes (INF-3208;
@@ -1569,12 +1583,16 @@ const MAX_RETRY_MS = 30 * 60_000;
 
 /**
  * A wait only a read ends, since the host announces nothing: how far apart
- * its reads may grow, which is how late the app can learn the host merged.
+ * its reads may grow, which is how late the app can learn the host merged
+ * or now lets the merge go.
  */
 const READ_ONLY_WAITS: Partial<Record<MergeWait, number>> = {
   "host-queue": 5 * 60_000,
   // An approval where the project lives announces nothing to the app either.
   review: 5 * 60_000,
+  // Nor do the branch's rules letting go, which can be moments after the
+  // checks pass: a longer back-off lands the merge long after the host allows it (#1170).
+  protected: 5 * 60_000,
 };
 
 export function retryAfter(wait: MergeWait, retries: number, now: number): number | undefined {

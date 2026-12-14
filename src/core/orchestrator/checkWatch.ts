@@ -1,5 +1,5 @@
 import { isForkReview } from "@shared/mergeReview";
-import { allowanceResetOf, BATCH_CHECK, isRedCheckState } from "../forge";
+import { allowanceResetOf, BATCH_CHECK, type ForgeReadiness, isRedCheckState } from "../forge";
 import { REQUEST_QUIET_MS, underSignal } from "../session/requestLimit";
 import type { InboxStore } from "../storage/inboxStore";
 import type { CiWatch, TaskRecord } from "../storage/taskRecords";
@@ -9,6 +9,7 @@ import {
   coveredNextStep,
   coveringApproval,
   keptApprovalLine,
+  waitsOnRulesAt,
 } from "./mergeAuthorization";
 import type { TypedWake, WakeFacts } from "./wakes";
 
@@ -38,6 +39,8 @@ import type { TypedWake, WakeFacts } from "./wakes";
  *   through the same reader, and on the first tick after the crewmate's
  *   turn ends, since that turn may have pushed a new version.
  *   Changed observations reach the crew for judgment.
+ *   A refresh that finds the pull request clean at the version its kept
+ *   approval waits on the host's branch rules runs that approval (#1170).
  *   Only a running new head arms another watch.
  *   A task idle behind another task is not refreshed while it waits.
  *
@@ -117,6 +120,12 @@ export type WatchedReading =
       head: string;
       change: string;
       checks: WatchedCheck[];
+      /**
+       * Whether the host would let the open pull request merge at `head`, as
+       * the pull request read beside the finished checks said. Absent when
+       * nothing read it, or it read closed or at another version.
+       */
+      readiness?: ForgeReadiness;
     }
   | { kind: "gone" }
   | {
@@ -156,7 +165,8 @@ export type CheckWatcherHost = {
   steer(taskId: string, wake: TypedWake): Promise<unknown>;
   /**
    * Run the task's kept merge approval (INF-4018): the passed checks at a
-   * version it covers send the crewmate no wake, so no turn's end runs it.
+   * version it covers send the crewmate no wake, so no turn's end runs it;
+   * nor does the host's branch rules letting go of that version (#1170).
    */
   runKept?(taskId: string): void;
   /**
@@ -425,7 +435,11 @@ export class CheckWatcher {
         },
         observation.id,
       );
+      // That notice runs an approval its passed checks cover.
+      return;
     }
+    if (read.kind === "finished" && read.readiness === "clean" && waitsOnRulesAt(after, read.head))
+      this.host.runKept?.(taskId);
   }
 
   /**

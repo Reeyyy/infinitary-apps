@@ -265,6 +265,9 @@ export class ChangeChecks {
         head: change.headSha,
         change: words,
         checks: named(checks.items),
+        ...(reviewed?.state === "open" && !reviewed.merged && reviewed.headSha === change.headSha
+          ? { readiness: reviewed.readiness }
+          : {}),
       };
     } catch (caught) {
       if (isSignInForgeFailure(caught)) {
