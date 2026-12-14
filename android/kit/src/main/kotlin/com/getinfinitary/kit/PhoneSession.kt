@@ -1227,9 +1227,13 @@ class PhoneSession(
                 // A caller that stopped waiting never learns the outcome, which stays the computer's to report.
                 is PhoneError.Unconfirmed, is kotlinx.coroutines.CancellationException -> ledger.lose(id, welcomes)
                 else -> {
+                    // Out of reach, the notice says what the message box's line says, that nothing goes later, as the
+                    // iPhone's `settle` does: `Unavailable`'s own words are the join screen's, which ask to check the network.
+                    val words = (if (error is PhoneError.Unavailable) changeRefusal else null)
+                        ?: error.message ?: PhoneMessages.`phoneSessionRequestRefused`()
                     // A sighting the computer did not take only leaves the card new, as on the iPhone; nobody asked for it.
                     ledger.drop(id)?.takeIf { it.kind !is PhoneIntent.Kind.Seen }
-                        ?.let { _changeNotice.value = PhoneChangeNotice(error.message ?: PhoneMessages.`phoneSessionRequestRefused`(), it.place) }
+                        ?.let { _changeNotice.value = PhoneChangeNotice(words, it.place) }
                     restorers.remove(id)?.invoke()
                 }
             }

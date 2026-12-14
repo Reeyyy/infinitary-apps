@@ -471,6 +471,35 @@ class PhoneSessionTest {
         assertEquals(PhoneMessages.`phoneSessionOutOfReach`(), h.session.changeRefusal)
     }
 
+    /**
+     * INF-11839: a card's choice tapped once the computer is out of reach comes back with the words that say changes
+     * are off, as the iPhone's `settle` takes an unavailable change back, and never the join screen's words.
+     */
+    @Test fun aChoiceTappedOutOfReachComesBackWithTheChangesOffWords() = runTest {
+        val h = harness()
+        val computer = h.computer()
+        h.session.start()
+        runCurrent()
+        h.welcome(computer, 0, "reload")
+        h.answer(computer)
+        computer.cancel(1001)
+        advanceTimeBy(PhoneSession.PATIENCE_MS + 1)
+        runCurrent()
+        assertEquals(PhoneReach.Lost, h.session.reach.value)
+        var restored = false
+        val refused = runCatching {
+            h.session.change(
+                PhoneIntent.Kind.Choose("c-chart", "life-chart-1", "offer-chart-1"), PhoneCardRequest.`act`,
+                listOf(JsonPrimitive("c-chart"), JsonPrimitive("approve")), restore = { restored = true },
+            )
+        }.exceptionOrNull()
+        assertEquals(PhoneError.Unavailable, refused)
+        assertEquals(PhoneMessages.`phoneSessionOutOfReach`(), h.session.changeNotice.value?.words)
+        assertEquals("c-chart", h.session.changeNotice.value?.place)
+        assertEquals("The card comes back to the stage", listOf("c-chart", "c-buoys", "c-tide"), h.session.cards.value.map { it.id })
+        assertTrue("The reply's words come back", restored)
+    }
+
     /** Review finding: a dial that opened just after the round's limit closed its channel crashed the app. */
     @Test fun aDialThatOpensAfterTheRoundsLimitIsClosedAndNothingCrashes() = runTest {
         val late = Computer()
