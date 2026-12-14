@@ -905,7 +905,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       await keep({ id, secret: Buffer.from(secret, "utf8") });
     },
     keepClient: (client) => keep(client),
-    signIn: async (signal, settle) => {
+    signIn: async (signal, settle, over) => {
       const own = clients.read();
       const signAs = own ? { id: own.id } : options.client;
       if (!signAs) throw new Error(m.integrationsGoogleSetUpFirst());
@@ -913,7 +913,8 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         client: signAs,
         endpoints: options.endpoints,
         scopes: GOOGLE_SCOPES,
-        open: options.open,
+        // The loopback stops at Google's answer, before the sign-in below is kept.
+        open: (url, to) => options.open(url, { port: to.port, ended: over }),
         signal,
         now: options.now,
         ...(options.fetch ? { fetch: options.fetch } : {}),

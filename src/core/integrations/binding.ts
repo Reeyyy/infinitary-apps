@@ -357,9 +357,12 @@ export type IntegrationBinding = {
    * throws words when it cannot, and ends when `signal` aborts. `settle`
    * takes the wait for good before the sign-in is saved or a failure undoes
    * what it would replace, so nothing ends it after; false when it had
-   * already ended.
+   * already ended. `over` aborts once the sign-in is kept and its view
+   * pushed, or once it failed: a computer that caught the browser's return
+   * hears the sign-in end only then (`SignInReturnTo.ended`), since a phone
+   * reads the connections as it hears it.
    */
-  signIn?: (signal: AbortSignal, settle: () => boolean) => Promise<string>;
+  signIn?: (signal: AbortSignal, settle: () => boolean, over: AbortSignal) => Promise<string>;
   /**
    * The client a kind signs in as, when it signs in as the person's own
    * (Google's): whether one is kept, and what the place said of it and of

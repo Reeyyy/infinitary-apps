@@ -1352,8 +1352,10 @@ Do not repeat this call; read ${name} to check what happened first.`
     // The name is held while the browser is open; a sign-in this one ends lets go of its own.
     const by = Symbol(kind);
     this.names.claim(name, kind, by);
+    // Aborted last, after the view that holds the new sign-in was pushed.
+    const over = new AbortController();
     try {
-      const id = await binding.signIn(waiting.handle.signal, waiting.settle);
+      const id = await binding.signIn(waiting.handle.signal, waiting.settle, over.signal);
       return { id, view: this.changed() };
     } catch (error) {
       const ended = waiting.ended();
@@ -1362,6 +1364,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     } finally {
       this.names.release(by);
       waiting.done();
+      over.abort();
     }
   }
 
