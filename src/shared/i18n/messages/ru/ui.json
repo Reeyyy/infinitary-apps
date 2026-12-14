@@ -166,6 +166,13 @@
   },
   "uiTaskResourceRunHigh": "высокий приоритет",
   "uiTaskResourceRunLow": "низкий приоритет",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "one": "Программа завершилась на компьютере {computer} · остался {processes} процесс",
+    "few": "Программа завершилась на компьютере {computer} · осталось {processes} процесса",
+    "many": "Программа завершилась на компьютере {computer} · осталось {processes} процессов",
+    "other": "Программа завершилась на компьютере {computer} · осталось {processes} процесса"
+  },
   "uiTaskResourceRunUnavailable": "Состояние запуска недоступно на компьютере {computer}",
   "uiTaskResourceRunUrgent": "срочно",
   "uiTaskResourceRunWaited": {

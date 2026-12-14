@@ -1261,3 +1261,95 @@ describe("held claims", () => {
     expect(f.listings.count).toBe(1);
   });
 });
+
+// #1139: a heavy run's group can end holding only zombies, exited processes whose parent
+// outside the group has not reaped them. Nothing in such a group runs, so the line releases
+// its hold; a running run whose program ended while living processes stay says how many.
+// Rows are recorded Mac ps metadata (`pid ppid pgid time rss lstart stat`) from that
+// reproduction; each zombie's parent is the keeper outside the group that never reaps it.
+describe("a group left holding only exited processes (#1139)", () => {
+  const mib = 1024 ** 2;
+  const born = "Sun Dec 13 11:28:27 2026";
+  const rows = (text: string) => processesFromPs(text) ?? [];
+  const caller = rows(`  8290  8280  8280 0:00.02  2800 Sun Dec 13 11:28:26 2026 S`);
+  const leaders = {
+    absent: [],
+    living: rows(`  8291  8290  8291 0:00.03 16064 ${born} S`),
+    exited: rows(`  8291  8290  8291 0:00.00     0 ${born} Z`),
+    reused: rows(`  8291  8290  8291 0:00.01  2800 Sun Dec 13 11:41:02 2026 S`),
+  };
+  const living = rows(`  8294  8291  8291 0:00.03 16064 Sun Dec 13 11:28:27 2026 S
+  8295  8291  8291 0:00.01  7980 Sun Dec 13 11:28:28 2026 S`);
+  const exited = rows(`  8297  8288  8291 0:00.00     0 Sun Dec 13 11:28:28 2026 Z
+  8298  8288  8291 0:00.00     0 Sun Dec 13 11:28:29 2026 Z`);
+  const groups: [living: number, exited: number][] = [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [2, 0],
+    [1, 1],
+    [0, 2],
+  ];
+  const states = ["running", "waiting"] as const;
+  const demand = { cpu: 3, memoryBytes: 4000 * mib };
+
+  async function observed(
+    leader: keyof typeof leaders,
+    [kept, zombies]: [number, number],
+    state: (typeof states)[number],
+  ) {
+    let table = [...caller, ...leaders.living];
+    const folder = scratchDir("zombie-group-");
+    const line = new LoadLine({
+      stateFile: join(folder, "holds.json"),
+      processes: async () => table,
+      groupExists: () => true,
+    });
+    lines.push(line);
+    // A warning pressure reading keeps a claim waiting; a normal one admits a lone run.
+    const now: ResourceObservation =
+      state === "running"
+        ? reading
+        : { ...reading, memory: { ...reading.memory, memoryPressure: "warning" } };
+    line.observe(now, table);
+    const run = await held(line.forTask("INF-1139").claim({ pid: 8291, demand }));
+    expect(run.state).toBe(state);
+    table = [...caller, ...leaders[leader], ...living.slice(0, kept), ...exited.slice(0, zombies)];
+    line.observe(now, table);
+    const journal = readFileSync(join(folder, JOURNAL_FILE), "utf8");
+    return { run, runs: line.snapshot().runs, journal };
+  }
+
+  it("releases a run whose group holds only exited processes, in every leader and group state", async () => {
+    let cases = 0;
+    for (const leader of Object.keys(leaders) as (keyof typeof leaders)[])
+      for (const group of groups)
+        for (const state of states) {
+          const { run, runs, journal } = await observed(leader, group, state);
+          const named = `${leader} leader, ${group[0]} living and ${group[1]} exited, ${state}`;
+          const stays = leader !== "reused" && (leader === "living" || group[0] > 0);
+          const now = runs.find((row) => row.id === run.id);
+          if (!stays) {
+            expect(now, named).toBeUndefined();
+            expect(journal, named).toContain('its process group ended"');
+          } else {
+            expect(now?.state, named).toBe(state);
+            const left = state === "running" && leader !== "living" ? group[0] : undefined;
+            expect(now?.processesLeft, named).toBe(left);
+          }
+          cases++;
+        }
+    expect(cases).toBe(48);
+  });
+
+  it("names how many processes a running run's ended program left", async () => {
+    const one = await observed("exited", [1, 1], "running");
+    const two = await observed("absent", [2, 0], "running");
+    expect(loadRunWords(one.runs[0] as LoadRun, "Mac mini")).toBe(
+      "Program ended on Mac mini · 1 process left · 3 processors · 3.91 GB declared",
+    );
+    expect(loadRunWords(two.runs[0] as LoadRun, "Mac mini")).toBe(
+      "Program ended on Mac mini · 2 processes left · 3 processors · 3.91 GB declared",
+    );
+  });
+});

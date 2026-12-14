@@ -145,6 +145,10 @@
   },
   "uiTaskResourceRunHigh": "ưu tiên cao",
   "uiTaskResourceRunLow": "ưu tiên thấp",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "other": "Chương trình đã kết thúc trên {computer} · còn {processes} tiến trình"
+  },
   "uiTaskResourceRunUnavailable": "Không có trạng thái lượt chạy trên {computer}",
   "uiTaskResourceRunUrgent": "khẩn cấp",
   "uiTaskResourceRunWaited": {

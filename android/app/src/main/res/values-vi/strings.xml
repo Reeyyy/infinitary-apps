@@ -7711,6 +7711,9 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">ưu tiên cao</string>
     <string name="uiTaskResourceRunLow">ưu tiên thấp</string>
+    <plurals name="uiTaskResourceRunProgramEnded">
+        <item quantity="other">Chương trình đã kết thúc trên %1$s · còn %2$s tiến trình</item>
+    </plurals>
     <string name="uiTaskResourceRunUnavailable">Không có trạng thái lượt chạy trên %1$s</string>
     <string name="uiTaskResourceRunUrgent">khẩn cấp</string>
     <plurals name="uiTaskResourceRunWaited">

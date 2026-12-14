@@ -1,6 +1,7 @@
 import type { LoadDemand, LoadEnding } from "@shared/load";
 import { loadDemandSchema } from "@shared/load";
 import { z } from "zod";
+import { hostPlatform } from "../platform";
 import type { ProcessReading } from "./processResources";
 import { readReceiptProcess } from "./processResources";
 
@@ -123,14 +124,16 @@ export class LoadRunCalls {
       );
     const exists = this.host.groupExists;
     const leader = rows.find((row) => row.pid === held.pid);
+    const members = rows.filter((row) => row.group === held.pid);
     // The leader's birth is the group's identity: a reused number is another program's.
-    const same = leader
-      ? leader.started === held.started
-      : rows.some((row) => row.group === held.pid) || exists(held.pid);
+    // A group of exited processes alone has already ended (`noneLiving`, #1139).
+    const same =
+      !(members.length && members.every((row) => row.exited === true)) &&
+      (leader ? leader.started === held.started : members.length > 0 || exists(held.pid));
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
     const state = current.state;
-    let signal: LoadCancel["signal"] = same ? "TERM" : "none";
+    let signal: LoadCancel["signal"] = "none";
     this.host.cancelling.add(hold);
     // A held claim from the ended wrapper may wake on a table read before the
     // signal and would join the line again, as a caller-ended group's would;
@@ -139,15 +142,19 @@ export class LoadRunCalls {
     try {
       if (same) {
         const stop = this.host.stopGroup();
-        stop(held.pid, "SIGTERM");
-        if (!(await this.ended(held.pid, CANCEL_GRACE_MS))) {
-          signal = "KILL";
-          stop(held.pid, "SIGKILL");
-          if (!(await this.ended(held.pid, CANCEL_KILL_MS)))
-            // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
-            throw new Error(
-              `The run ${hold} took a kill signal and its group has not ended yet; run infinitary-load-axi again to see whether it left the line.`,
-            );
+        if (await this.sent(stop, held.pid, "SIGTERM")) {
+          signal = "TERM";
+          if (
+            !(await this.ended(held.pid, CANCEL_GRACE_MS)) &&
+            (await this.sent(stop, held.pid, "SIGKILL"))
+          ) {
+            signal = "KILL";
+            if (!(await this.ended(held.pid, CANCEL_KILL_MS)))
+              // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+              throw new Error(
+                `The run ${hold} took a kill signal and its group has not ended yet; run infinitary-load-axi again to see whether it left the line.`,
+              );
+          }
         }
       }
       if (find())
@@ -219,15 +226,51 @@ export class LoadRunCalls {
     return held.state === "running" ? this.peakOf(held) : {};
   }
 
-  /** Whether the run's group has ended within `ms`, looking every `CANCEL_POLL_MS`. */
+  /**
+   * Whether the run's group has ended within `ms`, looking every `CANCEL_POLL_MS`,
+   * then once in a fresh process table, which may list it with no living process (`noneLiving`).
+   */
   private async ended(group: number, ms: number): Promise<boolean> {
     const exists = this.host.groupExists;
     const until = Date.now() + ms;
     while (exists(group)) {
-      if (Date.now() >= until) return false;
+      if (Date.now() >= until) return this.noneLiving(group);
       await new Promise((resolve) => setTimeout(resolve, CANCEL_POLL_MS));
     }
     return true;
+  }
+
+  /**
+   * Whether a fresh process table lists no living process in the group. Signal zero
+   * reads a group left holding only zombies, which a parent outside it never reaps,
+   * as living (a Mac answers EPERM, Linux success), though nothing in it runs or can
+   * take a signal (#1139). Unknown on an unreadable table, so not ended. Windows has
+   * no zombies: there the group is a job, which exists while a program is in it.
+   */
+  private async noneLiving(group: number): Promise<boolean> {
+    if (hostPlatform() === "win32") return false;
+    const rows = await this.host.processes();
+    return rows?.every((row) => row.group !== group || row.exited === true) ?? false;
+  }
+
+  /**
+   * Sends the group a signal; false when it could take none because it had ended.
+   * A Mac refuses any signal to a group of zombies alone with EPERM, which a group
+   * holding another user's living process answers too, so the table tells them apart.
+   */
+  private async sent(
+    stop: (group: number, signal: "SIGTERM" | "SIGKILL") => void,
+    group: number,
+    signal: "SIGTERM" | "SIGKILL",
+  ): Promise<boolean> {
+    try {
+      stop(group, signal);
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EPERM" && (await this.noneLiving(group)))
+        return false;
+      throw error;
+    }
   }
 
   async receipt(taskId: string, input: LoadReceipt, permitted?: () => boolean): Promise<void> {

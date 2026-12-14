@@ -205353,6 +205353,117 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `low priority`;
   }
+  function uiTaskResourceRunProgramEnded(input2) {
+    const computer = input2.computer;
+    const processes = formatNumber(input2.processes);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.processes)) {
+          case "zero":
+            return `انتهى البرنامج على ${computer} · بقيت ${processes} عملية`;
+          case "one":
+            return `انتهى البرنامج على ${computer} · بقيت عملية واحدة`;
+          case "two":
+            return `انتهى البرنامج على ${computer} · بقيت عمليتان`;
+          case "few":
+            return `انتهى البرنامج على ${computer} · بقيت ${processes} عمليات`;
+          case "many":
+            return `انتهى البرنامج على ${computer} · بقيت ${processes} عملية`;
+          default:
+            return `انتهى البرنامج على ${computer} · بقيت ${processes} عملية`;
+        }
+      case "de":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programm auf ${computer} beendet · ${processes} Prozess übrig`;
+          default:
+            return `Programm auf ${computer} beendet · ${processes} Prozesse übrig`;
+        }
+      case "es":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programa terminado en ${computer} · queda ${processes} proceso`;
+          case "many":
+            return `Programa terminado en ${computer} · quedan ${processes} procesos`;
+          default:
+            return `Programa terminado en ${computer} · quedan ${processes} procesos`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programme terminé sur ${computer} · ${processes} processus restant`;
+          case "many":
+            return `Programme terminé sur ${computer} · ${processes} processus restants`;
+          default:
+            return `Programme terminé sur ${computer} · ${processes} processus restants`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `${computer} でプログラム終了 · 残りのプロセス ${processes} 個`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `${computer}에서 프로그램 종료 · 남은 프로세스 ${processes}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Programa encerrado em ${computer} · resta ${processes} processo`;
+          case "many":
+            return `Programa encerrado em ${computer} · restam ${processes} processos`;
+          default:
+            return `Programa encerrado em ${computer} · restam ${processes} processos`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.processes)) {
+          case "one":
+            return `Программа завершилась на компьютере ${computer} · остался ${processes} процесс`;
+          case "few":
+            return `Программа завершилась на компьютере ${computer} · осталось ${processes} процесса`;
+          case "many":
+            return `Программа завершилась на компьютере ${computer} · осталось ${processes} процессов`;
+          default:
+            return `Программа завершилась на компьютере ${computer} · осталось ${processes} процесса`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `Chương trình đã kết thúc trên ${computer} · còn ${processes} tiến trình`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `${computer} 上的命令已结束 · 剩余 ${processes} 个进程`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.processes)) {
+          default:
+            return `${computer} 上的命令已結束 · 剩餘 ${processes} 個處理程序`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.processes, "en")) {
+          case "one":
+            return `[Þŕöĝŕáɱ éñðéð öñ ${computer} · ${processes} þŕöçéšš ļéƒţ ~~~~~~~~~~~]`;
+          default:
+            return `[Þŕöĝŕáɱ éñðéð öñ ${computer} · ${processes} þŕöçéššéš ļéƒţ ~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.processes, "en")) {
+          case "one":
+            return `‮Program ended on ‬${computer}‮ · ‬${processes}‮ process left‬`;
+          default:
+            return `‮Program ended on ‬${computer}‮ · ‬${processes}‮ processes left‬`;
+        }
+    }
+    switch (pluralCategory(input2.processes)) {
+      case "one":
+        return `Program ended on ${computer} · ${processes} process left`;
+      default:
+        return `Program ended on ${computer} · ${processes} processes left`;
+    }
+  }
   function uiTaskResourceRunUnavailable(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -217772,6 +217883,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskResourceRunFree,
     uiTaskResourceRunHigh,
     uiTaskResourceRunLow,
+    uiTaskResourceRunProgramEnded,
     uiTaskResourceRunUnavailable,
     uiTaskResourceRunUrgent,
     uiTaskResourceRunWaited,
@@ -223872,6 +223984,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskResourceRunFree": ["memory", "processors"],
     "uiTaskResourceRunHigh": [],
     "uiTaskResourceRunLow": [],
+    "uiTaskResourceRunProgramEnded": ["computer", "processes"],
     "uiTaskResourceRunUnavailable": ["computer"],
     "uiTaskResourceRunUrgent": [],
     "uiTaskResourceRunWaited": ["minutes"],
@@ -240521,7 +240634,14 @@ ${startersHtml()}`;
      * absent until its processes have been seen working, when their processor time
      * could not be read, and from an older computer.
      */
-    quietMs: number().int().nonnegative().optional()
+    quietMs: number().int().nonnegative().optional(),
+    /**
+     * A running run whose program has ended while processes it left live on in its
+     * group, keeping it in the line: how many the newest process table listed. Its
+     * reservation is then only what they use, and its task's cancel stops them.
+     * Absent while its program runs, and from an older computer (`load-processes-left.md`).
+     */
+    processesLeft: number().int().positive().optional()
   });
   const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({

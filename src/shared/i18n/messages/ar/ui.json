@@ -180,6 +180,15 @@
   },
   "uiTaskResourceRunHigh": "أولوية عالية",
   "uiTaskResourceRunLow": "أولوية منخفضة",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "zero": "انتهى البرنامج على {computer} · بقيت {processes} عملية",
+    "one": "انتهى البرنامج على {computer} · بقيت عملية واحدة",
+    "two": "انتهى البرنامج على {computer} · بقيت عمليتان",
+    "few": "انتهى البرنامج على {computer} · بقيت {processes} عمليات",
+    "many": "انتهى البرنامج على {computer} · بقيت {processes} عملية",
+    "other": "انتهى البرنامج على {computer} · بقيت {processes} عملية"
+  },
   "uiTaskResourceRunUnavailable": "حالة التشغيل غير متاحة على {computer}",
   "uiTaskResourceRunUrgent": "عاجلة",
   "uiTaskResourceRunWaited": {

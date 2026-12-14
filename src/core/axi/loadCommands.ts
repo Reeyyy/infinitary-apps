@@ -1,4 +1,4 @@
-import { LOAD_COMMAND, loadDemandSchema } from "@shared/load";
+import { LOAD_COMMAND, type LoadRun, type LoadSnapshot, loadDemandSchema } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
@@ -69,6 +69,22 @@ function jobStopped(stop: JobStop): string {
   return `${encode({ stopped: stop.jobId, signal: "TERM", groups: stop.groups })}\n${encode({ result: `${groups}; whatever is left of them 5 seconds later is killed.${unread} Its end reaches you once, as a job you stopped.` })}\n`;
 }
 
+/**
+ * What the listing says of a running run whose program has ended while processes it
+ * left keep it in the line (`processesLeft`), so its task sees it is not still working.
+ */
+function programEnded(run: LoadRun): string[] {
+  const left = run.processesLeft;
+  if (!left) return [];
+  // i18n-exempt: command help served to a model in English
+  const processes =
+    left === 1 ? "1 process it left still runs" : `${left} processes it left still run`;
+  // i18n-exempt: command help served to a model in English
+  return [
+    `Run ${run.id}'s program has ended; ${processes} in its group and keep the run in this computer's line, reserving only what they use. Use ${LOAD_COMMAND} cancel ${run.id} to stop them, or leave them if they still do the task's work.`,
+  ];
+}
+
 const MIB = 1024 ** 2;
 
 /**
@@ -89,7 +105,7 @@ export function peakLine(peak: LoadPeak): string {
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
   return peak.ended
     ? measured
-    : `${measured}; processes of the run still run, so its peak may still rise`;
+    : `${measured}; processes its program left still run in its group, so its peak may still rise and the run stays in this computer's line until they end; ${LOAD_COMMAND} cancel ${peak.id} stops them`;
 }
 
 export function loadAxi(
@@ -106,8 +122,13 @@ export function loadAxi(
     // i18n-exempt: served to the crew in English
     bare: "this task's declared runs with each run's id, command and folder",
     // i18n-exempt: command help served to a model in English
-    home: async (connection) =>
-      `${output(await connection.call("load", "load.read", {}))}${encode({ help: [`Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.`] })}\n`,
+    home: async (connection) => {
+      const read = answered(
+        await connection.call("load", "load.read", {}),
+      ) as Partial<LoadSnapshot>;
+      // i18n-exempt: command help served to a model in English
+      return `${encode(read)}\n${encode({ help: [...(read.runs ?? []).flatMap(programEnded), `Use ${LOAD_COMMAND} run --processors <number> --memory-mib <number> -- <program> [arguments]`, "The caller declares the whole run's needs, including processes it starts outside its tree.", `Use ${LOAD_COMMAND} cancel <id> to stop one of this task's runs, waiting or running, or one of its background jobs whose start named this command, by that id; never stop a run by its command text or a process number.`] })}\n`;
+    },
     commands: {
       // i18n-exempt: command help served to a model in English
       cancel: {

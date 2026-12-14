@@ -8203,6 +8203,11 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">prioridade alta</string>
     <string name="uiTaskResourceRunLow">prioridade baixa</string>
+    <plurals name="uiTaskResourceRunProgramEnded">
+        <item quantity="one">Programa encerrado em %1$s · resta %2$s processo</item>
+        <item quantity="many">Programa encerrado em %1$s · restam %2$s processos</item>
+        <item quantity="other">Programa encerrado em %1$s · restam %2$s processos</item>
+    </plurals>
     <string name="uiTaskResourceRunUnavailable">Status da execução indisponível em %1$s</string>
     <string name="uiTaskResourceRunUrgent">urgente</string>
     <plurals name="uiTaskResourceRunWaited">

@@ -145,6 +145,10 @@
   },
   "uiTaskResourceRunHigh": "高优先级",
   "uiTaskResourceRunLow": "低优先级",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "other": "{computer} 上的命令已结束 · 剩余 {processes} 个进程"
+  },
   "uiTaskResourceRunUnavailable": "无法获取 {computer} 上的运行状态",
   "uiTaskResourceRunUrgent": "紧急",
   "uiTaskResourceRunWaited": {
