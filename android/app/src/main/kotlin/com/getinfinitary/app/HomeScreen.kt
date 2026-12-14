@@ -679,7 +679,7 @@ internal fun CardChoices(
         for (action in actions.sortedBy { if (it["variant"].text == "ghost") 0 else if (it["default"].flag) 2 else 1 }) {
             val default = action["default"].flag
             PhoneButton(
-                action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(),
+                card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
                 primary = default, danger = action["danger"].flag, muted = default && waits,
                 enabled = enabled && action["id"].text !in waiting, tag = "card-action-${action["id"].text}",
             ) { onChoose(action) }

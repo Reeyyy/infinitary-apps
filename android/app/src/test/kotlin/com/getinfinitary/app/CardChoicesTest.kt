@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.get
@@ -150,5 +152,31 @@ class CardChoicesTest {
 
         assertEquals(listOf("critique"), chosen.map { it["id"].text })
         assertTrue("The tapped action reads as the Critique", PhoneCard.isCritique(chosen.single()))
+    }
+
+    /**
+     * The Mac's move card (`MOVE_CARD_SAID`, the phone test home's `move-card`): its buttons keep their English and its
+     * body carries the facts they were worded from (`cardWordsMark`), escaped as the Mac writes an attribute.
+     */
+    private val move = PhoneCard.read(PhoneJson.obj(
+        "id" to JsonPrimitive("card-project-change-project-move-p1"), "title" to JsonPrimitive("Move harbour-tides into harbour-charts?"),
+        "author" to JsonPrimitive("firstmate"),
+        "body" to JsonPrimitive("<template ${PhoneContract.cardWordsMark}=\"[{&quot;text&quot;:&quot;Move harbour-tides into harbour-charts?&quot;," +
+            "&quot;said&quot;:{&quot;m&quot;:&quot;projectsMoveTitleInto&quot;,&quot;a&quot;:{&quot;repositories&quot;:&quot;harbour-tides&quot;," +
+            "&quot;project&quot;:&quot;harbour-charts&quot;}}},{&quot;text&quot;:&quot;Apply move&quot;,&quot;said&quot;:{&quot;m&quot;:&quot;projectsMoveApply&quot;}}," +
+            "{&quot;text&quot;:&quot;Not now&quot;,&quot;said&quot;:{&quot;m&quot;:&quot;projectsMoveNotNow&quot;}}]\"></template>" +
+            "<p>Moving harbour-tides into harbour-charts.</p>"),
+        "actions" to JsonArray(listOf(
+            PhoneJson.obj("id" to JsonPrimitive("apply-t1"), "label" to JsonPrimitive("Apply move"), "default" to JsonPrimitive(true), "variant" to JsonPrimitive("primary")),
+            PhoneJson.obj("id" to JsonPrimitive("not-now-t1"), "label" to JsonPrimitive("Not now"), "variant" to JsonPrimitive("ghost")),
+        )),
+    ))
+
+    /** INF-11882: with the app in Arabic, the move card's buttons read the app's words for their facts, not the saved English. */
+    @Test @Config(qualifiers = "+ar") fun aCardSavedWithItsWordsFactsLabelsItsButtonsInTheAppsLanguage() {
+        compose.setContent { PhoneLook(dark = false) { CardChoices(move, null, enabled = true, onChoose = {}, onNoteDone = {}) } }
+
+        compose.onNodeWithTag("card-action-apply-t1").assertTextEquals("تطبيق النقل")
+        compose.onNodeWithTag("card-action-not-now-t1").assertTextEquals("ليس الآن")
     }
 }
