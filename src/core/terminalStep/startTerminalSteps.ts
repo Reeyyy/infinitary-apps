@@ -60,8 +60,14 @@ export function startTerminalSteps({
         : undefined;
     },
     ready: (id) => tasks.delivery.captainActionReady(id),
-    complete: (id, generation, ran) =>
-      tasks.delivery.completeCaptainAction(id, generation, "ran", ran),
+    // The step's card can be up again while the run is out (Show the card, or a sweep
+    // once a wait set and cleared during the run), so the run that completes the step
+    // takes it down, as a device's version that completes one does.
+    complete: (id, generation, ran) => {
+      if (!tasks.delivery.completeCaptainAction(id, generation, "ran", ran)) return false;
+      supervisor.cards.retireTaskCards(id, "answered");
+      return true;
+    },
     opened: (id, run) =>
       run
         ? tasks.delivery.deferCaptainAction(id, { state: "deferred", opened: run })
