@@ -121,6 +121,7 @@ export function PastCardColumn({
   onDrawn,
   onInteraction,
   onPicture,
+  onDraft,
 }: {
   past: PastCard;
   theme: "dark" | "light";
@@ -132,6 +133,12 @@ export function PastCardColumn({
   onDrawn?: () => void;
   onInteraction?: () => void;
   onPicture?: React.ComponentProps<typeof HtmlCardBody>["onPicture"];
+  /**
+   * A starter in the body was pressed (`data-inf-draft`): its words start the
+   * captain's message, which reaches the first mate with this card as context
+   * (design skill, "Past card"). It writes nothing to the card.
+   */
+  onDraft?: (text: string) => void;
 }) {
   // Read once per entry: the form's draft is the saved answers, not the live store's.
   const form = useMemo(
@@ -366,6 +373,7 @@ export function PastCardColumn({
                 ) => void)
               | undefined
           }
+          {...(onDraft ? { onDraft } : {})}
           form={form}
           onDrawn={onDrawn}
           onInteraction={onInteraction}
