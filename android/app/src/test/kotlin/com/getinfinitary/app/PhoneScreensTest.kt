@@ -20,11 +20,13 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -42,6 +44,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import com.getinfinitary.kit.JoinedMac
 import com.getinfinitary.kit.PhoneCardRequest
+import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneReach
 import com.getinfinitary.kit.PhoneSession
@@ -860,6 +863,103 @@ class PhoneScreensTest {
         until { computer.invokes.drop(before).any { it["channel"].text == PhoneRequest.`converse`.raw } }
         val sent = computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }
         assertEquals("Check the tide table", sent["args"].list[0]["text"].text)
+    }
+
+    /** The fixture's newest message as a computer that takes messages back serves it, accepted just now. */
+    private fun freshTurn(): JsonElement = JsonObject(conversation["lastTurn"]!!.jsonObject + ("sentAt" to JsonPrimitive(System.currentTimeMillis())))
+
+    private fun asked(computer: StandInComputer, request: PhoneRequest, from: Int = 0) =
+        computer.invokes.drop(from).filter { it["channel"].text == request.raw }
+
+    private fun shown(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    /**
+     * docs/android.md, "The message box and the Conversation": for the minute after the computer names the newest
+     * message, a long press on it offers Revert and Edit. Edit puts its words back in the box, marked as replacing it,
+     * and the send names the message it replaces, which reads Reverted under the new one at the tap.
+     */
+    @Test fun aLongPressOnTheNewestMessageOffersEditWhoseSendReplacesIt() {
+        val words = conversation["lastTurn"]["you"].text!!
+        val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to freshTurn()))
+        inReach(computer, changes = listOf(PhoneContract.takeBackMessage))
+        until { shown("last-turn-revert") }
+        compose.onNodeWithTag("last-turn-revert").assertContentDescriptionEquals(PhoneMessages.`shellLastTurnRevert`())
+        compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).performTouchInput { longClick() }
+        until { shown("last-turn-menu-edit") }
+        compose.onNodeWithTag("last-turn-menu-revert").assertIsDisplayed()
+        compose.onNodeWithTag("last-turn-menu-edit").performClick()
+        until { shown("replacing-mark") }
+        compose.onNodeWithTag("message-input").assertTextEquals(words).assertIsFocused()
+        compose.onNodeWithTag("replacing-drop").assertContentDescriptionEquals(PhoneMessages.`phoneComposerSendAsNew`())
+        picture("message-box-replacing")
+        val before = computer.invokes.size
+        // The words go back with the cursor after them, so what is typed next follows them.
+        compose.onNodeWithTag("message-input").performTextInput(", and Monday")
+        compose.onNodeWithTag("send-button").performClick()
+        until { asked(computer, PhoneRequest.`converse`, before).isNotEmpty() }
+        val sent = asked(computer, PhoneRequest.`converse`, before).single()["args"].list[0]
+        assertEquals("$words, and Monday", sent["text"].text)
+        assertEquals("ask-2", sent["replaces"].text)
+        until { shown("last-turn-older-reverted") }
+        compose.onNodeWithTag("replacing-mark").assertDoesNotExist()
+    }
+
+    /**
+     * The context-menu key opens Revert and Edit from a keyboard. Revert reads Reverted at the tap and takes the icon away,
+     * asks the computer once, and reads the last turn again, since no push follows a take back.
+     */
+    @Test fun theContextMenuKeyOffersRevertWhichTakesTheNewestMessageBack() {
+        val served = mutableMapOf(
+            PhoneRequest.`lastTurn`.raw to freshTurn(),
+            PhoneRequest.`takeBack`.raw to PhoneJson.obj("outcome" to JsonPrimitive("withdrawn")),
+        )
+        val computer = StandInComputer(served)
+        val session = inReach(computer, changes = listOf(PhoneContract.takeBackMessage))
+        until { shown("last-turn-revert") }
+        leaveTouchMode((compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView)
+        compose.onNodeWithTag("last-turn").requestFocus().assertIsFocused().performKeyInput { pressKey(Key.Menu) }
+        until { shown("last-turn-menu-revert") }
+        compose.onNodeWithTag("last-turn-menu-edit").assertIsDisplayed()
+        val before = computer.invokes.size
+        compose.onNodeWithTag("last-turn-menu-revert").performClick()
+        until { shown("last-turn-reverted") }
+        compose.onNodeWithTag("last-turn-revert").assertDoesNotExist()
+        picture("message-box-reverted")
+        val asks = asked(computer, PhoneRequest.`takeBack`, before)
+        assertEquals(1, asks.size)
+        assertEquals("ask-2", asks.single()["args"].list[0]["askId"].text)
+        // The computer marks the message taken back in the last turn it serves from now on.
+        served[PhoneRequest.`lastTurn`.raw] = JsonObject(served.getValue(PhoneRequest.`lastTurn`.raw).jsonObject + ("takenBack" to JsonPrimitive(true)))
+        until { computer.answer(); asked(computer, PhoneRequest.`lastTurn`, before).isNotEmpty() }
+        // The last turn read again holds the mark, which settles the take back; the strip still reads Reverted.
+        until { computer.answer(); session.intents.value.none { it.kind is PhoneIntent.Kind.TakeBack } }
+        assertTrue(shown("last-turn-reverted"))
+        assertEquals(1, asked(computer, PhoneRequest.`takeBack`, before).size)
+    }
+
+    /** A computer that refuses the take back leaves the message standing, with the icon, and says why. */
+    @Test fun aRefusedTakeBackLeavesTheMessageStanding() {
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`lastTurn`.raw to freshTurn(),
+            PhoneRequest.`takeBack`.raw to PhoneJson.obj("outcome" to JsonPrimitive("refused"), "reason" to JsonPrimitive("past-window")),
+        ))
+        inReach(computer, changes = listOf(PhoneContract.takeBackMessage))
+        until { shown("last-turn-revert") }
+        compose.onNodeWithTag("last-turn-revert").performClick()
+        until { shown("last-turn-reverted") }
+        until { computer.answer(); !shown("last-turn-reverted") }
+        compose.onNodeWithText(PhoneMessages.`refuseNoMessageToRevert`()).assertIsDisplayed()
+        compose.onNodeWithTag("last-turn-revert").assertIsDisplayed()
+    }
+
+    /** A computer from before take backs offers neither the icon nor the long press's menu. */
+    @Test fun aComputerThatCannotTakeBackOffersNoRevert() {
+        inReach(StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to freshTurn())))
+        compose.onNodeWithText(conversation["lastTurn"]["you"].text!!).assertIsDisplayed()
+        compose.onNodeWithTag("last-turn-revert").assertDoesNotExist()
+        compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).performTouchInput { longClick() }
+        compose.waitForIdle()
+        compose.onNodeWithTag("last-turn-menu-edit").assertDoesNotExist()
     }
 
     @Test fun theConversationSheetReadsThePagesOldestFirst() {
