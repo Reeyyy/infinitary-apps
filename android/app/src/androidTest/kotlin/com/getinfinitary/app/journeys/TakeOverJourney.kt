@@ -75,10 +75,18 @@ class TakeOverJourney : SecretsJourney() {
         val after = home("standby-state", method = "GET")
         assertEquals("$after", 2, after.getInt("homeNumber"))
         assertTrue("$after", after.optString("takeOver").isNotEmpty() && !after.isNull("takeOver"))
-        // Back lowers a sheet pulled all the way up to its half height first, and closes it from there.
+        // The pull up left the sheet's top rows scrolled out of view above Take over. The Take over row leaves only once
+        // the phone has caught up at the home that took over, which shrinks the sheet and scrolls those rows back, so the
+        // sheet's own row saying Live is the phone in reach there and the sheet done changing.
+        val live = By.res("computer-row").hasDescendant(By.text(PhoneMessages.`phoneReachLive`()))
+        requireVisible(live, "the Your computer sheet saying Live at the home that took over", REACH_MS)
+        // Back lowers a sheet pulled all the way up to its half height first, and closes it from there. The sheet's
+        // window covers the workspace's, whose controls UiAutomator then cannot read, so only the workspace's own button
+        // showing again says the sheet closed: a row of the sheet can be out of view while the sheet is open.
+        val workspace = By.res("settings-button")
         back()
-        if (!waitForGone(By.res("computer-row"), 5_000)) back()
-        if (!waitForGone(By.res("computer-row"), 5_000)) fail("The Your computer sheet stayed open\n${dump()}")
+        if (waitFor(workspace, 5_000) == null) back()
+        if (waitFor(workspace, 5_000) == null) fail("The Your computer sheet stayed open\n${dump()}")
         if (!waitForGone(By.res("reach-line"), 20_000)) fail("The reach line stayed at the home that took over\n${dump()}")
         cardTitle("Your phone is reading your Mac")
         picture("took-over-live")
