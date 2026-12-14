@@ -5862,10 +5862,12 @@
 "settingsSecretsCrewOffAppImage" = "Instala Infinitary desde el paquete .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) o de Arch en lugar de la AppImage: cada uno instala esa confirmación.";
 "settingsSecretsCrewOffBody" = "No puede confirmar que eres tú, y permitir un uso lo necesita. Los usos que guardaste con Permitir siempre siguen ejecutándose, lo que guardes aquí se queda, y tus inicios de sesión en Integraciones siguen funcionando.";
 "settingsSecretsCrewOffNix" = "Instala Infinitary en la configuración del sistema de NixOS en lugar de un perfil de usuario: así se instala la confirmación.";
+"settingsSecretsCrewOffNoDesktop" = "Esta computadora no tiene un escritorio en su propia pantalla, donde polkit pueda preguntarte. En su lugar, configura un teléfono, Mac o PC con Windows para que apruebe usos de secretos: en una computadora que controle a tu primer oficial, activa Aprueba usos de secretos en la fila de ese dispositivo en Configuración → Dispositivos.";
 "settingsSecretsCrewOffNote" = "Desactivado hasta que esta computadora pueda confirmar que eres tú";
 "settingsSecretsCrewOffNoteThere" = "Desactivado hasta que %1$@ pueda confirmar que eres tú";
 "settingsSecretsCrewOffOther" = "Abre Infinitary desde tu propia sesión de escritorio iniciada, donde puede confirmar que eres tú.";
 "settingsSecretsCrewOffPackage" = "Abre Infinitary desde la sesión de escritorio de este mismo equipo, donde polkit puede preguntarte: rechaza un escritorio remoto, SSH o una sesión en segundo plano. Si ya se ejecuta ahí, inicia polkit y el agente de autenticación de polkit de tu escritorio, o vuelve a instalar el paquete de Infinitary.";
+"settingsSecretsCrewOffRemote" = "Llegas a esta computadora por un escritorio remoto o SSH, donde polkit no puede preguntarte. Inicia sesión en el escritorio de su propia pantalla, o configura un teléfono, Mac o PC con Windows para que apruebe usos de secretos: en una computadora que controle a tu primer oficial, activa Aprueba usos de secretos en la fila de ese dispositivo en Configuración → Dispositivos.";
 "settingsSecretsCrewOffTitle" = "Esta computadora no puede permitir nuevos usos de secretos";
 "settingsSecretsCustodyLinux" = "Se guardan en esta computadora. Tu tripulación los usa solo con tu aprobación, pero cualquier programa que ejecutes puede alcanzarlos mientras el almacén de secretos de tu sistema esté desbloqueado.";
 "settingsSecretsCustodyMac" = "Se guardan en esta computadora. Tu tripulación los usa pero nunca los ve, salvo que copies uno.";

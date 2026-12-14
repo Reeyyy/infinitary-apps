@@ -5862,10 +5862,12 @@
 "settingsSecretsCrewOffAppImage" = "请改用 .deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）或 Arch 安装包安装 Infinitary，而不是 AppImage：它们都会安装这项确认。";
 "settingsSecretsCrewOffBody" = "它无法确认是你本人，而允许使用需要这项确认。你用“始终允许”保存的使用仍会运行，你在这里保存的内容会保留，集成中的登录也照常可用。";
 "settingsSecretsCrewOffNix" = "请把 Infinitary 安装在 NixOS 系统配置中，而不是用户配置文件中：这样会安装这项确认。";
+"settingsSecretsCrewOffNoDesktop" = "这台电脑本机的屏幕上没有可供 polkit 询问你的桌面。请改为设置一部手机、Mac 或 Windows 电脑来批准机密使用：在控制你的大副的电脑上，打开设置 → 设备，在那台设备的那一行打开“批准机密使用”。";
 "settingsSecretsCrewOffNote" = "在这台电脑能确认是你本人之前保持关闭";
 "settingsSecretsCrewOffNoteThere" = "在 %1$@ 能确认是你本人之前保持关闭";
 "settingsSecretsCrewOffOther" = "请从你自己已登录的桌面会话启动 Infinitary，在那里它可以确认是你本人。";
 "settingsSecretsCrewOffPackage" = "请从这台电脑本机的桌面会话启动 Infinitary，polkit 在那里才能询问你：它会拒绝远程桌面、SSH 或在后台的会话。如果它已经在那里运行，请启动 polkit 和桌面的 polkit 身份验证代理，或重新安装 Infinitary 的安装包。";
+"settingsSecretsCrewOffRemote" = "你是通过远程桌面或 SSH 连到这台电脑的，polkit 在那里无法询问你。请登录这台电脑本机屏幕上的桌面，或设置一部手机、Mac 或 Windows 电脑来批准机密使用：在控制你的大副的电脑上，打开设置 → 设备，在那台设备的那一行打开“批准机密使用”。";
 "settingsSecretsCrewOffTitle" = "这台电脑无法允许新的机密使用";
 "settingsSecretsCustodyLinux" = "保存在这台电脑上。船员只有在你批准后才会使用它们，但在系统的机密存储解锁期间，你运行的任何程序都能读取它们。";
 "settingsSecretsCustodyMac" = "保存在这台电脑上。船员们会使用它们，但看不到它们，除非你复制其中一项。";

@@ -6530,10 +6530,12 @@
     <string name="settingsSecretsCrewOffAppImage">請改用 .deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）或 Arch 安裝套件安裝 Infinitary，而不是 AppImage：它們都會安裝這項確認。</string>
     <string name="settingsSecretsCrewOffBody">它無法確認是你本人，而允許使用需要這項確認。你用「一律允許」儲存的使用仍會執行，你在這裡保存的內容會保留，整合中的登入也照常可用。</string>
     <string name="settingsSecretsCrewOffNix">請把 Infinitary 安裝在 NixOS 系統設定中，而不是使用者設定檔中：這樣會安裝這項確認。</string>
+    <string name="settingsSecretsCrewOffNoDesktop">這台電腦本機的螢幕上沒有可供 polkit 詢問你的桌面。請改為設定一支手機、Mac 或 Windows 電腦來核准使用機密：在控制你的大副的電腦上，打開設定 → 裝置，在那台裝置的那一列開啟「核准使用機密」。</string>
     <string name="settingsSecretsCrewOffNote">在這台電腦能確認是你本人之前保持關閉</string>
     <string name="settingsSecretsCrewOffNoteThere">在 %1$s 能確認是你本人之前保持關閉</string>
     <string name="settingsSecretsCrewOffOther">請從你自己已登入的桌面工作階段啟動 Infinitary，在那裡它可以確認是你本人。</string>
     <string name="settingsSecretsCrewOffPackage">請從這台電腦本機的桌面工作階段啟動 Infinitary，polkit 在那裡才能詢問你：它會拒絕遠端桌面、SSH 或在背景的工作階段。如果它已經在那裡執行，請啟動 polkit 和桌面的 polkit 驗證代理程式，或重新安裝 Infinitary 的安裝套件。</string>
+    <string name="settingsSecretsCrewOffRemote">你是透過遠端桌面或 SSH 連到這台電腦的，polkit 在那裡無法詢問你。請登入這台電腦本機螢幕上的桌面，或設定一支手機、Mac 或 Windows 電腦來核准使用機密：在控制你的大副的電腦上，打開設定 → 裝置，在那台裝置的那一列開啟「核准使用機密」。</string>
     <string name="settingsSecretsCrewOffTitle">這台電腦無法允許新的機密使用</string>
     <string name="settingsSecretsCustodyLinux">保存在這台電腦上。船員只有在你核准後才會使用它們，但在系統的機密儲存區解鎖期間，你執行的任何程式都能讀取它們。</string>
     <string name="settingsSecretsCustodyMac">保存在這台電腦上。船員會使用它們，但看不到它們，除非你複製其中一項。</string>

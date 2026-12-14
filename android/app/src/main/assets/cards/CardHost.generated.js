@@ -167962,6 +167962,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Install Infinitary in your NixOS system configuration instead of a user profile: that installs the confirmation.`;
   }
+  function settingsSecretsCrewOffNoDesktop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد في هذا الحاسوب سطح مكتب على شاشته نفسها حيث يستطيع polkit أن يسألك. فبدلًا من ذلك، أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.`;
+      case "de":
+        return `Dieser Computer hat keinen Desktop an seinem eigenen Bildschirm, wo polkit dich fragen könnte. Richte stattdessen ein Telefon, einen Mac oder einen Windows-PC ein, der Geheimnisse freigibt: Schalte auf einem Computer, der deinen ersten Offizier steuert, unter Einstellungen → Geräte in der Zeile dieses Geräts die Option Gibt Geheimnisse frei ein.`;
+      case "es":
+        return `Esta computadora no tiene un escritorio en su propia pantalla, donde polkit pueda preguntarte. En su lugar, configura un teléfono, Mac o PC con Windows para que apruebe usos de secretos: en una computadora que controle a tu primer oficial, activa Aprueba usos de secretos en la fila de ese dispositivo en Configuración → Dispositivos.`;
+      case "fr":
+        return `Cet ordinateur n’a pas de bureau sur son propre écran, où polkit pourrait vous le demander. Configurez plutôt un téléphone, un Mac ou un PC Windows pour approuver l’utilisation des secrets : sur un ordinateur qui contrôle votre second, activez Approuve l’utilisation des secrets sur la ligne de cet appareil dans Réglages → Appareils.`;
+      case "ja":
+        return `このコンピューター自体の画面には、polkitが確認を求められるデスクトップがありません。代わりに、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。`;
+      case "ko":
+        return `이 컴퓨터에는 polkit이 물어볼 수 있는 자체 화면의 데스크톱이 없어요. 대신 비밀 정보 사용을 승인할 휴대폰, Mac 또는 Windows PC를 설정하세요. 일등항해사를 조작하는 컴퓨터의 설정 → 기기에서 그 기기 행의 비밀 정보 사용 승인을 켜면 돼요.`;
+      case "pt-BR":
+        return `Este computador não tem um desktop na própria tela, onde o polkit possa perguntar a você. Em vez disso, configure um celular, Mac ou PC com Windows para aprovar usos de segredos: em um computador que controla seu imediato, ative Aprova usos de segredos na linha desse dispositivo em Ajustes → Dispositivos.`;
+      case "ru":
+        return `У этого компьютера нет рабочего стола на собственном экране, где polkit мог бы вас спросить. Вместо этого настройте телефон, Mac или ПК с Windows, который будет одобрять использование секретов: на компьютере, который управляет вашим старпомом, включите «Одобряет использование секретов» в строке этого устройства в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Máy tính này không có màn hình nền trên chính màn hình của nó, nơi polkit có thể hỏi bạn. Thay vào đó, hãy thiết lập một điện thoại, máy Mac hoặc máy tính Windows để duyệt việc dùng bí mật: trên máy tính điều khiển thuyền phó của bạn, hãy bật Duyệt việc dùng bí mật ở hàng của thiết bị đó trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `这台电脑本机的屏幕上没有可供 polkit 询问你的桌面。请改为设置一部手机、Mac 或 Windows 电脑来批准机密使用：在控制你的大副的电脑上，打开设置 → 设备，在那台设备的那一行打开“批准机密使用”。`;
+      case "zh-Hant":
+        return `這台電腦本機的螢幕上沒有可供 polkit 詢問你的桌面。請改為設定一支手機、Mac 或 Windows 電腦來核准使用機密：在控制你的大副的電腦上，打開設定 → 裝置，在那台裝置的那一列開啟「核准使用機密」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö ðéšķţöþ áţ îţš öŵñ šçŕééñ, ŵĥéŕé þöļķîţ çöûļð ášķ ýöû. Šéţ ûþ á þĥöñé, Ṁáç öŕ Ŵîñðöŵš ÞÇ ţö áþþŕöṽé šéçŕéţ ûšéš îñšţéáð: öñ á çöɱþûţéŕ ţĥáţ çöñţŕöļš ýöûŕ ƒîŕšţ ɱáţé, ţûŕñ öñ Åþþŕöṽéš šéçŕéţ ûšéš öñ ţĥáţ ðéṽîçé'š ŕöŵ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no desktop at its own screen, where polkit could ask you. Set up a phone, Mac or Windows PC to approve secret uses instead: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.‬`;
+    }
+    return `This computer has no desktop at its own screen, where polkit could ask you. Set up a phone, Mac or Windows PC to approve secret uses instead: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.`;
+  }
   function settingsSecretsCrewOffNote() {
     switch (currentLanguage()) {
       case "ar":
@@ -168086,6 +168117,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Start Infinitary from the desktop session at this computer, where polkit can ask you: it refuses a remote desktop, SSH or a session in the background. If it runs there already, start polkit and your desktop's polkit authentication agent, or reinstall Infinitary's package.‬`;
     }
     return `Start Infinitary from the desktop session at this computer, where polkit can ask you: it refuses a remote desktop, SSH or a session in the background. If it runs there already, start polkit and your desktop's polkit authentication agent, or reinstall Infinitary's package.`;
+  }
+  function settingsSecretsCrewOffRemote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصل إلى هذا الحاسوب عبر سطح مكتب بعيد أو SSH، حيث لا يستطيع polkit أن يسألك. سجّل الدخول إلى سطح المكتب على شاشته نفسها، أو أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.`;
+      case "de":
+        return `Du erreichst diesen Computer über einen Remote-Desktop oder SSH, wo polkit dich nicht fragen kann. Melde dich am Desktop an seinem eigenen Bildschirm an oder richte ein Telefon, einen Mac oder einen Windows-PC ein, der Geheimnisse freigibt: Schalte auf einem Computer, der deinen ersten Offizier steuert, unter Einstellungen → Geräte in der Zeile dieses Geräts die Option Gibt Geheimnisse frei ein.`;
+      case "es":
+        return `Llegas a esta computadora por un escritorio remoto o SSH, donde polkit no puede preguntarte. Inicia sesión en el escritorio de su propia pantalla, o configura un teléfono, Mac o PC con Windows para que apruebe usos de secretos: en una computadora que controle a tu primer oficial, activa Aprueba usos de secretos en la fila de ese dispositivo en Configuración → Dispositivos.`;
+      case "fr":
+        return `Vous accédez à cet ordinateur par un bureau à distance ou SSH, où polkit ne peut pas vous le demander. Connectez-vous au bureau sur son propre écran, ou configurez un téléphone, un Mac ou un PC Windows pour approuver l’utilisation des secrets : sur un ordinateur qui contrôle votre second, activez Approuve l’utilisation des secrets sur la ligne de cet appareil dans Réglages → Appareils.`;
+      case "ja":
+        return `このコンピューターにはリモートデスクトップかSSHで接続しているため、polkitは確認を求められません。このコンピューター自体の画面でデスクトップにログインするか、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。`;
+      case "ko":
+        return `원격 데스크톱이나 SSH로 이 컴퓨터에 접속하고 있어서 polkit이 물어볼 수 없어요. 이 컴퓨터 자체 화면의 데스크톱에 로그인하거나, 비밀 정보 사용을 승인할 휴대폰, Mac 또는 Windows PC를 설정하세요. 일등항해사를 조작하는 컴퓨터의 설정 → 기기에서 그 기기 행의 비밀 정보 사용 승인을 켜면 돼요.`;
+      case "pt-BR":
+        return `Você acessa este computador por área de trabalho remota ou SSH, onde o polkit não consegue perguntar a você. Entre no desktop da própria tela dele, ou configure um celular, Mac ou PC com Windows para aprovar usos de segredos: em um computador que controla seu imediato, ative Aprova usos de segredos na linha desse dispositivo em Ajustes → Dispositivos.`;
+      case "ru":
+        return `Вы подключаетесь к этому компьютеру через удалённый рабочий стол или SSH, где polkit не может вас спросить. Войдите в рабочий стол на его собственном экране или настройте телефон, Mac или ПК с Windows, который будет одобрять использование секретов: на компьютере, который управляет вашим старпомом, включите «Одобряет использование секретов» в строке этого устройства в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Bạn truy cập máy tính này qua màn hình từ xa hoặc SSH, nơi polkit không thể hỏi bạn. Hãy đăng nhập vào màn hình nền trên chính màn hình của máy, hoặc thiết lập một điện thoại, máy Mac hoặc máy tính Windows để duyệt việc dùng bí mật: trên máy tính điều khiển thuyền phó của bạn, hãy bật Duyệt việc dùng bí mật ở hàng của thiết bị đó trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `你是通过远程桌面或 SSH 连到这台电脑的，polkit 在那里无法询问你。请登录这台电脑本机屏幕上的桌面，或设置一部手机、Mac 或 Windows 电脑来批准机密使用：在控制你的大副的电脑上，打开设置 → 设备，在那台设备的那一行打开“批准机密使用”。`;
+      case "zh-Hant":
+        return `你是透過遠端桌面或 SSH 連到這台電腦的，polkit 在那裡無法詢問你。請登入這台電腦本機螢幕上的桌面，或設定一支手機、Mac 或 Windows 電腦來核准使用機密：在控制你的大副的電腦上，打開設定 → 裝置，在那台裝置的那一列開啟「核准使用機密」。`;
+      case "en-XA":
+        return `[Ýöû ŕéáçĥ ţĥîš çöɱþûţéŕ ţĥŕöûĝĥ á ŕéɱöţé ðéšķţöþ öŕ ŠŠĤ, ŵĥéŕé þöļķîţ çáññöţ ášķ ýöû. Ļöĝ îñ ţö ţĥé ðéšķţöþ áţ îţš öŵñ šçŕééñ, öŕ šéţ ûþ á þĥöñé, Ṁáç öŕ Ŵîñðöŵš ÞÇ ţö áþþŕöṽé šéçŕéţ ûšéš: öñ á çöɱþûţéŕ ţĥáţ çöñţŕöļš ýöûŕ ƒîŕšţ ɱáţé, ţûŕñ öñ Åþþŕöṽéš šéçŕéţ ûšéš öñ ţĥáţ ðéṽîçé'š ŕöŵ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You reach this computer through a remote desktop or SSH, where polkit cannot ask you. Log in to the desktop at its own screen, or set up a phone, Mac or Windows PC to approve secret uses: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.‬`;
+    }
+    return `You reach this computer through a remote desktop or SSH, where polkit cannot ask you. Log in to the desktop at its own screen, or set up a phone, Mac or Windows PC to approve secret uses: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.`;
   }
   function settingsSecretsCrewOffTitle() {
     switch (currentLanguage()) {
@@ -216577,10 +216639,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCrewOffAppImage,
     settingsSecretsCrewOffBody,
     settingsSecretsCrewOffNix,
+    settingsSecretsCrewOffNoDesktop,
     settingsSecretsCrewOffNote,
     settingsSecretsCrewOffNoteThere,
     settingsSecretsCrewOffOther,
     settingsSecretsCrewOffPackage,
+    settingsSecretsCrewOffRemote,
     settingsSecretsCrewOffTitle,
     settingsSecretsCustodyLinux,
     settingsSecretsCustodyMac,
@@ -222675,10 +222739,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCrewOffAppImage": [],
     "settingsSecretsCrewOffBody": [],
     "settingsSecretsCrewOffNix": [],
+    "settingsSecretsCrewOffNoDesktop": [],
     "settingsSecretsCrewOffNote": [],
     "settingsSecretsCrewOffNoteThere": ["mac"],
     "settingsSecretsCrewOffOther": [],
     "settingsSecretsCrewOffPackage": [],
+    "settingsSecretsCrewOffRemote": [],
     "settingsSecretsCrewOffTitle": [],
     "settingsSecretsCustodyLinux": [],
     "settingsSecretsCustodyMac": [],

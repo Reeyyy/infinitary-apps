@@ -1,6 +1,7 @@
 import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
 import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
+import type { SecretsDesktop } from "@shared/secrets";
 import type { TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
@@ -751,6 +752,13 @@ export type HostCapabilities = {
      * a display. Absent where there always is one.
      */
     screen?: () => Promise<boolean>;
+    /**
+     * Why this computer's own desktop is out of the system confirmation's
+     * reach, read from logind without a prompt (`SecretsDesktop`): only
+     * Linux composes it, and it answers undefined where the desktop is
+     * local or logind cannot say.
+     */
+    desktop?: () => Promise<SecretsDesktop | undefined>;
     recovery?: HostSecretsRecovery;
     /**
      * The private clipboard writer Copy value uses (docs/secrets.md, "Copying

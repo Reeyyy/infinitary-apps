@@ -119019,6 +119019,13 @@
               "other"
             ]
           },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "none",
+              "remote"
+            ]
+          },
           "setup": {
             "type": "string",
             "enum": [
@@ -119871,6 +119878,13 @@
               "nix",
               "package",
               "other"
+            ]
+          },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "none",
+              "remote"
             ]
           },
           "setup": {
@@ -121207,6 +121221,13 @@
               "nix",
               "package",
               "other"
+            ]
+          },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "none",
+              "remote"
             ]
           },
           "setup": {
