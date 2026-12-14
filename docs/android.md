@@ -236,7 +236,7 @@ Update asks first, naming the running work that finishes before the restart; a p
 
 A new card or reply on a kept computer reaches the phone as an alert while the app is closed, sealed end to end as the iPhone's card pushes are (`docs/phone-push.md`, "An Android phone"; `docs/ios.md`, "Card pushes").
 The app carries `firebase-messaging` alone, with no Analytics: its public Firebase config is in `res/values/firebase.xml`, as the google-services plugin would write it, so Firebase starts with no network call, and FCM starts only once the person turns alerts on (`firebase_messaging_auto_init_enabled` is off).
-The config's API key is restricted to the app's package with two signing certificates, the committed debug keystore's (`android/app/debug.keystore`) and Play App Signing's ("The one-time Play setup", step 7), and to the Firebase Installations and FCM registration APIs; a build signed under any other certificate gets no FCM token.
+The config's API key is restricted to the app's package with the committed debug keystore's certificate (`android/app/debug.keystore`) and each certificate Play App Signing lists ("The one-time Play setup", step 7), and to the Firebase Installations and FCM registration APIs; a build signed under any other certificate gets no FCM token.
 
 - **The ask.**
   The first welcome from a computer that takes alerts shows one sentence, naming Google as the relay's way to the phone; Turn on then asks Android's own question on Android 13 and later, once.
@@ -394,11 +394,12 @@ The crew does the setup after merge; the captain gives only the sign-ins and the
 1. The captain signs in to Play Console and Google Cloud in the task's browser.
 2. In Play Console, the crew creates the app **Infinitary** with the package `com.getinfinitary.app`, and accepts Play App Signing on the captain's yes.
 3. The crew makes the upload key, a PKCS #12 keystore whose one key has the alias `upload` and the same password as the store, inside an `infinitary-secrets-axi bring` run, which keeps the keystore and its password in Infinitary's Secrets without any agent seeing them.
-4. In Google Cloud, the crew makes a service account and keeps its JSON key in Secrets the same way, then invites it in Play Console's Users and permissions with release permission for this app only.
+4. In Google Cloud, the crew makes a service account and keeps its JSON key in Secrets the same way, then invites it in Play Console's Users and permissions for this app only, allowed to release to testing tracks and production and to manage the store presence, since a move publishes the listing.
 5. On the repository, the crew creates the `android-release` environment through GitHub's API, allows deployments only from `main`, and sets `ANDROID_UPLOAD_KEYSTORE` (the keystore in base64), `ANDROID_UPLOAD_KEY_PASSWORD` and `PLAY_SERVICE_ACCOUNT_JSON` from Secrets with `infinitary-secrets-axi inject`.
 6. Play takes a new app's first bundle only from Play Console: the crew dispatches with `hand_upload`, which builds, checks and keeps the signed bundle without sending it, and uploads that bundle to the internal track in the task's browser.
    Every later upload goes through the workflow.
-7. Once Play App Signing holds the app's signing key, the crew reads that certificate's SHA-1 in Play Console's App integrity page and adds it, beside the debug certificate's, to the Firebase Android API key's Android app restriction in Google Cloud's Credentials page, so builds Play signs get FCM tokens ("Card alerts").
+7. Once Play App Signing holds the app's signing key, the crew downloads its certificates from Play Console's App signing page and adds each one's SHA-1, beside the debug certificate's, to the Firebase Android API key's Android app restriction in Google Cloud's Credentials page, so builds Play signs get FCM tokens ("Card alerts").
+   A quantum-ready signing key brings more than one: the deployment certificate, which the Digital Asset Links snippet names, and the hybrid key's classical and post-quantum certificates.
 
 ### The listing
 
