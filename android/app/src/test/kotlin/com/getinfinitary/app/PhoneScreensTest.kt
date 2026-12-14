@@ -601,6 +601,67 @@ class PhoneScreensTest {
     }
 
     /**
+     * INF-11932, the iPhone's INF-2553 on Android: a steer the computer still holds shows at the end of the Crewmate tab's
+     * transcript at the tap, marked Sending…, in sight below a transcript longer than the record's view; once the
+     * computer takes it and its transcript carries the line, that line shows once and no longer reads Sending…. The
+     * window is the emulator journeys' phone, where TalkTasksJourney's steer missed (INF-11720's run of Dec 11).
+     */
+    @Test @Config(qualifiers = "w320dp-h640dp-xhdpi") fun aHeldSteerShowsAtTheEndOfTheTranscriptAtTheTap() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        val id = task["id"].text!!
+        val steer = "Count the ones by the breakwater first."
+        val served = mutableMapOf(
+            PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task, PhoneRequest.`crew`.raw to crewmateSession(id, emptyList()),
+        )
+        val computer = StandInComputer(served)
+        inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-$id"))
+        compose.onNodeWithTag("task-$id").performClick()
+        compose.onNodeWithTag("record-tab-crewmate").performClick()
+        until { computer.answer(); compose.onAllNodesWithTag("crew-line-said").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("steer-box").performTextInput(steer)
+        compose.onNodeWithTag("steer-task").performClick()
+        // From the tap on, the computer answers nothing: it holds the steer, as TalkTasksJourney's test home does.
+        until { compose.onAllNodesWithTag("crew-sending").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        picture("crewmate-steer-sending")
+        val inTranscript = hasText(steer) and hasAnyAncestor(hasTestTag("crew-transcript"))
+        compose.onNodeWithTag("crew-sending").assertIsDisplayed()
+        compose.onNode(inTranscript).assertIsDisplayed()
+
+        served[PhoneRequest.`crew`.raw] = crewmateSession(id, listOf(steer))
+        until { computer.answer(); compose.onAllNodesWithTag("crew-sending").fetchSemanticsNodes().isEmpty() }
+        compose.onAllNodes(inTranscript).assertCountEquals(1)
+    }
+
+    /**
+     * A crewmate's session on `task` as the computer's transcript read answers it (`inf:tasks:crewmate`, in the lines of
+     * `src/shared/crewTranscript.ts`): its brief, words and tool calls, longer than a phone's record shows at once, then
+     * the captain's `steers`.
+     */
+    private fun crewmateSession(task: String, steers: List<String>): JsonElement {
+        val start = 1_793_982_000_000L
+        fun said(n: Int, text: String) = mapOf("id" to "s1:$n", "kind" to "said", "at" to start + n * 20_000, "text" to text)
+        fun tool(n: Int, name: String, target: String, reading: String) =
+            mapOf("id" to "s1:$n", "kind" to "tool", "at" to start + n * 20_000, "name" to name, "target" to target, "reading" to reading, "result" to null)
+        val lines = listOf(
+            mapOf("id" to "brief", "kind" to "brief", "at" to start, "text" to "Move the phone's list to the desktop's order"),
+            said(1, "I'll read how the desktop orders the task list's sections first."),
+            tool(2, "Read", "src/renderer/src/tasks/taskSections.ts", "Reading the desktop's section order"),
+            tool(3, "Read", "android/kit/src/main/kotlin/com/getinfinitary/kit/PhoneTaskList.kt", "Reading the phone's section order"),
+            said(4, "The phone lists Backlog before Working; the desktop lists it after. I'll move it."),
+            tool(5, "Edit", "android/kit/src/main/kotlin/com/getinfinitary/kit/PhoneTaskList.kt", "Moving Backlog after Working"),
+            tool(6, "Bash", "./gradlew :kit:test", "Running the kit's tests"),
+            said(7, "The kit's tests pass with Backlog after Working."),
+        ) + steers.mapIndexed { at, words ->
+            mapOf("id" to "s1:${8 + at}", "kind" to "sent", "at" to start + (8 + at) * 20_000, "from" to "captain", "text" to words, "queued" to false, "via" to "crewmate-tab")
+        }
+        return StandInComputer.json(mapOf("taskId" to task, "earlier" to 0, "revision" to "s1.jsonl:${lines.size}|s0:0|r0|i0|open", "lines" to lines))
+    }
+
+    /**
      * docs/android.md: Activity opens at its newest line, at the bottom. A short window at twice the text size holds
      * fewer lines than the kit's recorded feed, so the newest is on screen only if the list opened at it.
      */
