@@ -227928,10 +227928,11 @@ ${FRAME_TAG_SCRIPT}
     var field = row && form.fields.get(row);
     if (field && !field.hidden) field.focus();
   }
-  // A locked card answers nothing more, but its demo still plays: its Play
-  // button is a viewer, not an answer.
+  // A locked card answers nothing more, but its demo still plays and its
+  // starters still start the captain's message: a Play button is a viewer
+  // and a starter sends nothing, so neither is an answer.
   function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]), fieldset").forEach(function (control) {
+    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]), fieldset").forEach(function (control) {
       if (!control.disabled) control.disabled = true;
     });
   }
@@ -230639,7 +230640,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-ppc/nDl7iefRTBetII/JX/CsJk46oXev4tSRttxAQEM=";
+  const FRAME_BRIDGE_SHA256 = "sha256-RafYhxxJkhFcRsLc6dlitvJvD7WPtbsqpgIuZRp77ts=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -237391,7 +237392,11 @@ a:hover {
     border-radius: var(--radius-m); padding: var(--space-1) var(--space-3); cursor: pointer;
     transition: background var(--dur-fast) var(--ease-out);
   }
-  button:hover, [data-inf-action]:hover { background: var(--bg-3); }
+  /* A disabled button, such as one in a past card's body, dims as the
+     card's disabled footer buttons do and takes no hover. :where keeps the
+     hover rule's specificity, so an author's own hover still wins. */
+  button:where(:not(:disabled)):hover, [data-inf-action]:where(:not(:disabled)):hover { background: var(--bg-3); }
+  button:disabled { color: var(--fg-3); border-color: var(--line-1); cursor: default; }
   :focus-visible { outline: none; box-shadow: var(--focus-ring); }
 `;
   let cached;
