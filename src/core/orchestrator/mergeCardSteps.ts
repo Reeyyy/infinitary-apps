@@ -2,6 +2,7 @@ import type { StagedChangePresentation } from "@shared/changePresentation";
 import { hasChangeRequests } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
 import { acceptedValidation } from "@shared/liveValidation";
+import { localPresentation } from "@shared/presentationDestination";
 import { deliveryForRecord } from "@shared/repos";
 import { appTool } from "../axi/appToolWords";
 import {
@@ -337,6 +338,15 @@ export class MergeCardSteps {
         "crewmate",
       );
     }
+    // Kept for a local merge before the task's delivery moved where the
+    // project lives, the story is prepared there from its words (INF-12624).
+    if (!local && localPresentation(newest.destination))
+      return stop(
+        "story",
+        // i18n-exempt: a tool refusal served to the crewmate
+        `Story revision ${newest.revision} was prepared for a local merge, before this task's delivery moved where the project lives. Pass story again at this version, keeping its base and title.`,
+        "crewmate",
+      );
     // A published story follows a later push on its own (INF-2509); one
     // never published, or a local one, needs words at this version.
     const followsPush =
