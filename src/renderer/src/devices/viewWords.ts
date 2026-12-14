@@ -49,6 +49,21 @@ export function changesOff(thisMac: ThisMac | null): boolean {
 }
 
 /**
+ * Whether the window's link to the first mate came back between two
+ * readings of `thisMac`: a welcome after a drop on either kind of window
+ * (`linkBack` rose, however short the drop, so a view can stay in reach
+ * throughout), or a view's first mate coming back in reach. What the
+ * window asked only once is asked again on each (docs/view.md).
+ */
+export function linkCameBack(before: ThisMac | null, now: ThisMac | null): boolean {
+  if (!now) return false;
+  if (before?.role === now.role && (now.linkBack ?? 0) > (before.linkBack ?? 0)) return true;
+  return (
+    isView(now) && now.contact === "in-reach" && !(isView(before) && before.contact === "in-reach")
+  );
+}
+
+/**
  * Whether this Mac's plain-text messages still go to the first mate while
  * changes are off: in reach, too far apart, and the first mate there hears
  * them while reading only (`messagesWhileReading`, docs/view.md "Read only").

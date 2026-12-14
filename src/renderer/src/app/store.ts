@@ -17,7 +17,7 @@ import {
 } from "../character/crew/crewSignal";
 import { requestCharacterEmote } from "../character/emoteSignal";
 import { stageNow } from "../character/stageClock";
-import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { changesOff, changesOffWords, isView, linkCameBack } from "../devices/viewWords";
 import {
   beginPointing,
   offersSettingsSection,
@@ -478,23 +478,15 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       void get().resync();
     // The link came back, here or to the Mac this one controls: what the
     // window asked once is asked again, as a refused read is never retried.
-    const backInReach =
-      isView(thisMac) &&
-      thisMac.contact === "in-reach" &&
-      !(isView(before) && before.contact === "in-reach");
-    const homeLinkBack =
-      thisMac.role === "home" &&
-      before?.role === "home" &&
-      (thisMac.linkBack ?? 0) > (before.linkBack ?? 0);
-    if (homeLinkBack || backInReach) {
+    // A view's return within the link's grace, or one the welcome replayed,
+    // keeps `contact` in reach and says itself only by `linkBack`, which
+    // linkCameBack counts too.
+    const linkBack = linkCameBack(before, thisMac);
+    if (linkBack) {
       readOnceAgain();
       set((s) => ({ linkReturns: s.linkReturns + 1 }));
     }
-    // A view's return within the link's grace, or one the welcome replayed,
-    // keeps `contact` in reach and says itself only by `linkBack`.
-    const viewLinkBack =
-      isView(thisMac) && isView(before) && (thisMac.linkBack ?? 0) > (before.linkBack ?? 0);
-    if ((homeLinkBack || backInReach || viewLinkBack) && get().cardsReadFailed)
+    if (linkBack && get().cardsReadFailed)
       void loadCards(get, set, () => ({ cardsSnapshotLoaded: true }));
   },
   resync: async () => {
