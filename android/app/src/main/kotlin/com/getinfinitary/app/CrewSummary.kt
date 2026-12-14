@@ -171,12 +171,12 @@ fun CrewSummary(
 /** The host's own name for a model the catalog does not name: the id after its provider. */
 private fun modelTail(model: String): String = model.substringAfter('/')
 
-/** One fact: its small label in a fixed column, its value beside it. */
+/** One fact: its small label in a fixed column on the first line of its value, as the iPhone sets it, its value beside it. */
 @Composable
 private fun FactRow(label: String, value: @Composable () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(LABEL_GAP), verticalAlignment = Alignment.CenterVertically) {
-        FactLabel(label, Modifier.width(LABEL_WIDTH))
-        Box(Modifier.weight(1f)) { value() }
+    Row(horizontalArrangement = Arrangement.spacedBy(LABEL_GAP)) {
+        FactLabel(label, Modifier.width(LABEL_WIDTH).alignByBaseline())
+        Box(Modifier.weight(1f).alignByBaseline()) { value() }
     }
 }
 
