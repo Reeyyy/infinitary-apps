@@ -1209,7 +1209,11 @@ export class CrewmateCards {
   /**
    * The app's merge from a card was refused: the card it took is put back
    * as it went up, with the captain's buttons, while the task is open and
-   * the card still shows only the merging line.
+   * the card still shows only the merging line. With its crewmate idle no
+   * close-out is coming to release it, so it reaches the stage now. The put
+   * gives it a new offer, so the offer kept when it went up moves to that
+   * one, or the captain's press on the returned card would name no kept
+   * offer and be refused (#1135).
    */
   private restoreButtons(taskId: string, shown: Card): void {
     const record = this.options.tasks.get(taskId);
@@ -1217,6 +1221,15 @@ export class CrewmateCards {
     if (!record || TaskService.isClosed(record) || !current || current.actions.length > 0) return;
     if (current.lifecycleId !== shown.lifecycleId) return;
     this.host.cards.put(shown);
+    if (!this.host.settling.locks.working(taskId)) this.host.cards.releaseHeld(shown.id);
+    const offerId = this.host.cards.get(shown.id)?.offerId;
+    const offers = this.options.tasks.get(taskId)?.delivery?.completionOffers ?? [];
+    const kept = (offer: CompletionOffer) =>
+      offer.cardId === shown.id && offer.offerId === shown.offerId;
+    if (!offerId || offerId === shown.offerId || !offers.some(kept)) return;
+    this.options.tasks.delivery.recordPermissionRecords(taskId, {
+      completionOffers: offers.map((offer) => (kept(offer) ? { ...offer, offerId } : offer)),
+    });
   }
 
   /**

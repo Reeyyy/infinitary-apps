@@ -87,6 +87,8 @@ export class CrewWatch {
   private readonly sweeping = new Set<Promise<void>>();
   /** Serializes inbox sweeps: a resume-heavy pass must not overlap itself. */
   private sweepingInbox = false;
+  /** Serializes the hand-merge reads: a pass of git reads must not overlap itself. */
+  private readingLands = false;
   private readonly checkWatch: CheckWatcher | undefined;
   /** Wakes baseline waits when that check's own run on the branch work goes into passes. */
   private readonly mainCheckWake: MainCheckWatcher | undefined;
@@ -406,6 +408,7 @@ export class CrewWatch {
       ticker.register("kept-merges", WATCHDOG_TICK_MS, (now) =>
         this.core.settling.kept.reconcileMergeAuthorizations(now),
       ),
+      ticker.register("local-lands", WATCHDOG_TICK_MS, () => this.readLocalLands()),
       ticker.register("inbox-sweep", WATCHDOG_TICK_MS, (now) => this.sweepInbox(now)),
       ticker.register("firstmate-inbox", WATCHDOG_TICK_MS, () => this.core.hooks().pokeInbox?.()),
       ticker.register("watchdog-riders", WATCHDOG_TICK_MS, (now) =>
@@ -467,6 +470,27 @@ export class CrewWatch {
         carrying.map((record) => ({ key: record.key || record.id, title: record.title })),
       ),
     });
+  }
+
+  /**
+   * A local-only branch someone merged by hand closes the task its open
+   * merge card says it closes (#1074, `SettleService.reconcileLocalLand`):
+   * one pass over the tasks with a crewmate's card open, a pass at a time.
+   */
+  async readLocalLands(): Promise<void> {
+    if (this.readingLands) return;
+    this.readingLands = true;
+    try {
+      const tasks = new Set<string>();
+      for (const card of this.core.cards.values())
+        if (card.taskId && card.author === "crewmate") tasks.add(card.taskId);
+      for (const taskId of tasks)
+        await this.core.settling.settle.reconcileLocalLand(taskId).catch((caught: unknown) => {
+          console.warn("[crew] could not read whether a local branch merged by hand:", caught);
+        });
+    } finally {
+      this.readingLands = false;
+    }
   }
 
   async sweepInbox(now: number): Promise<void> {

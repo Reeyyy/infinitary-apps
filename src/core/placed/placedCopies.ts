@@ -39,6 +39,7 @@ import { ARTIFACTS_FOLDER, artifactPath, OLDER_ARTIFACTS_FOLDER } from "../works
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
+import { landingBranch } from "../workspace/localLand";
 import { defaultTaskBranch } from "../workspace/taskBranches";
 import {
   awayCopyRefFor,
@@ -47,7 +48,6 @@ import {
   KEPT_REF_PREFIX,
   keptRefFor,
   keptRefsFor,
-  landingBranch,
   OLDER_KEPT_REF_PREFIX,
   sourceRefFor,
   type WorktreeAcquisition,

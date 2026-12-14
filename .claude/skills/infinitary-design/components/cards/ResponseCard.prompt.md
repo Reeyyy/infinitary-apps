@@ -202,6 +202,10 @@ Rows that were not saved still offer `Save`.
 On the phone each file is the same row with `Open` in place of `Save`, folding the same way with no `Save all`: while it reads, the line reads `1.2 MB of 3.4 MB` with a progress bar under the row and `Cancel` in place of `Open`, and a failure keeps the name and size and reads its words on a line under them in `--fg-1`; folded, a file still opening keeps its row; the file then shows in the system viewer, with Share.
 A past card draws the same rows from the card's latest version, on the desktop and the phone.
 
+**A refused press.**
+When the app refuses a button's press, its reason reads in `--danger` at `--text-sm` with `role="alert"` at the top of the strip of host chrome between the body and the action row (below), so it stays in view beside the buttons however far the body is scrolled.
+The card keeps its buttons; a card with no body (`bare`) reads it in place of the body.
+
 **A live attachment.**
 A card may carry one live thing the app owns and its author labels: a crewmate's door to its task's own browser (`TaskBrowser.prompt.md`, "From a card"), which may open a page from its task's project, such as a finished game's `Play`.
 It is a strip of host chrome between the body and the action row, on a decision and a note alike: a `--line-1` hairline above it, `--space-2` above and below, 16 px at its sides like the action row, `--text-xs`.
