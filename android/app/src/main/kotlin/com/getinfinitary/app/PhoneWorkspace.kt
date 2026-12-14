@@ -177,6 +177,7 @@ fun PhoneWorkspace(
     var filterFromKeys by remember { mutableStateOf(false) }
     fun openFilter(fromKeys: Boolean) { filterFromKeys = fromKeys; sheet = PhoneSheet.Filter }
     val draft = rememberMessageDraft()
+    val pagerKeys = remember { PagerKeys() }
     // Each press of the find key asks the list to open its search and take focus, even when Tasks is already shown.
     var findAsked by remember { mutableIntStateOf(0) }
     val focus = rememberProjectFocus(session)
@@ -269,6 +270,13 @@ fun PhoneWorkspace(
                 }
                 command && event.isShiftPressed && event.key == Key.F -> { find(); true }
                 command && event.isShiftPressed && event.key == Key.P && focus.offered -> { openFilter(fromKeys = true); true }
+                // Ctrl+Shift+] and [ show the next and previous card on Home's stage, as the desktop's ⇧⌘] and ⇧⌘[ do; like
+                // theirs, a held chord turns one card. A sheet keeps them from the stage behind it, as on the iPhone.
+                command && event.isShiftPressed && (event.key == Key.RightBracket || event.key == Key.LeftBracket) &&
+                    sheet == PhoneSheet.None && pagerKeys.turn != null -> {
+                    if (event.nativeKeyEvent.repeatCount == 0) pagerKeys.turn?.invoke(if (event.key == Key.RightBracket) 1 else -1)
+                    true
+                }
                 command && event.key == Key.Comma -> { sheet = PhoneSheet.Settings; true }
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
@@ -343,10 +351,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -471,11 +479,12 @@ private fun HomeColumn(
     haze: HazeState,
     frosted: Boolean,
     over: OverScene?,
+    pagerKeys: PagerKeys,
     openConversation: () -> Unit,
     modifier: Modifier,
 ) {
     Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels)
+        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys)
         MessageBox(session, draft, focus, haze, frosted, over, openConversation)
     }
 }

@@ -128,12 +128,13 @@ fun HomeScreen(home: PhoneHome, session: PhoneSession) = PhoneWorkspace(home, se
 
 /**
  * Home's stage: the row of cards the stage's rule keeps, or the crew when it keeps none. `bodies` holds each kept body's height in pixels, which the
- * workspace reads to keep the frost only while every one fits the GPU's largest texture (`PhoneGpu`).
+ * workspace reads to keep the frost only while every one fits the GPU's largest texture (`PhoneGpu`). `pagerKeys` is how
+ * the workspace's Ctrl+Shift+] and Ctrl+Shift+[ reach the row.
  */
 @Composable
 fun HomeStage(
     session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, focus: String?, modifier: Modifier,
-    panels: PanelsModel? = null,
+    panels: PanelsModel? = null, pagerKeys: PagerKeys? = null,
 ) {
     val view = LocalView.current
     LaunchedEffect(session) {
@@ -142,7 +143,7 @@ fun HomeStage(
         }
     }
     // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
-    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier, panels)
+    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier, panels, pagerKeys)
 }
 
 /** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */
@@ -227,12 +228,23 @@ internal fun since(context: Context, at: Long): String {
 }
 
 /**
+ * The way the workspace's pager chords reach Home's card row, as the iPhone's `PhonePagerKeys` anchor does: the row sets
+ * `turn` while it is on screen and clears it as it leaves, so a chord finds nothing to turn while no row shows.
+ */
+class PagerKeys {
+    /** Turns the row one card, 1 forward or -1 back. */
+    var turn: ((Int) -> Unit)? = null
+}
+
+/**
  * Home's row of cards: one card shown, the previous and next cards' edges at its sides, and a pager under it. A card
  * keeps its body only while it is the one shown or, where the phone's memory class allows, one of its neighbours; the
  * pager composes the neighbours whose edges show either way, so the cap is held here, not by the pager.
  */
 @Composable
-private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier, panels: PanelsModel?) {
+private fun CardRow(
+    session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, modifier: Modifier, panels: PanelsModel?, pagerKeys: PagerKeys?,
+) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val shown by session.shownCard.collectAsState()
@@ -242,6 +254,17 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
     }
     val pager = rememberPagerState { stage.size }
     val scope = rememberCoroutineScope()
+    // The chevrons and the pager chords go round past either end, as the desktop's card arrows do (docs/keyboard.md).
+    fun turn(by: Int) {
+        val count = pager.pageCount
+        if (count > 1) scope.launch { pager.animateScrollToPage((pager.currentPage + by + count) % count) }
+    }
+    DisposableEffect(pagerKeys) {
+        val mine: (Int) -> Unit = { by -> turn(by) }
+        pagerKeys?.turn = mine
+        // A row composed in the window's other layout may have set its own turn before this one leaves.
+        onDispose { if (pagerKeys != null && pagerKeys.turn === mine) pagerKeys.turn = null }
+    }
     // A card brought back at the tap joins the stage a moment after it is shown, so its arrival turns the pager too.
     val shownOnStage = shown?.let { s -> stage.any { it.id == s.card } } == true
     LaunchedEffect(shown, shownOnStage) {
@@ -273,14 +296,14 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
         }
         if (stage.size > 1) {
             Row(Modifier.height(48.dp).testTag("card-pager"), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { scope.launch { pager.animateScrollToPage((pager.currentPage - 1 + stage.size) % stage.size) } }) {
+                IconButton(onClick = { turn(-1) }) {
                     Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
                 Text(
                     PhoneMessages.`phoneCardsPagerPosition`(`position` = (pager.currentPage + 1).toString(), `total` = stage.size.toString()),
                     style = PhoneFonts.mono, color = palette.secondary,
                 )
-                IconButton(onClick = { scope.launch { pager.animateScrollToPage((pager.currentPage + 1) % stage.size) } }) {
+                IconButton(onClick = { turn(1) }) {
                     Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
             }

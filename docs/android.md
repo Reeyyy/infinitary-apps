@@ -286,6 +286,7 @@ The `take-over` part (`TakeOverJourney`) starts a standby with `tests/helpers/ph
 | Ctrl+4 | Panels, while the computer has one to show |
 | Ctrl+Shift+F | Search Tasks |
 | Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
+| Ctrl+Shift+] and Ctrl+Shift+[ | The next and previous card on Home, going round past either end; held, each turns one card |
 | Ctrl+, | Settings |
 | Ctrl+I | Your computer: the arrows move among the kept computers and Enter shows one |
 | Ctrl+Enter | Send the message box or the Steer box |
@@ -431,7 +432,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `task-updates-open-done` | `testTaskListOpensDoneAtBottom` | `TaskListOpensDoneAtBottomJourney` |
 | `task-updates-short` | `testTaskListShortListKeepsPosition` | `TaskListShortListKeepsPositionJourney` |
 | `task-updates-finish-short` | `testTaskListFamilyFinishesToFit` | `TaskListFamilyFinishesToFitJourney` |
-| `talk-drafts` | `testDraftsAcrossHomes` | Phase 1, pending INF-11900 |
+| `talk-drafts` | `testDraftsAcrossHomes` | `TalkDraftsJourney` |
 | `cards-merge` | `testMergeCard` | Phase 1, pending INF-11812 |
 | `cards-files` | `testCardFiles` | `CardsFilesJourney` |
 | `task-files` | `testTaskFiles` | `TaskFilesJourney` |
