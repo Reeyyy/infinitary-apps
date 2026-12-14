@@ -146,6 +146,9 @@ class SampleJourney {
         waitFor("the Settings sheet to hold focus") { exists(isFocused() and hasAnyDescendant(hasTestTag("settings-computer"))) }
         key(KeyEvent.KEYCODE_ESCAPE)
         waitFor("Settings to close") { !exists(hasTestTag("settings-computer")) }
+        // The sheet's window leaves a moment after its content does; a key sent before the workspace's window takes focus
+        // back goes to the leaving sheet and is lost.
+        waitFor("the workspace's window to hold focus again") { compose.runOnUiThread { compose.activity.hasWindowFocus() } }
 
         // Your computer shows only the sample; its Leave the sample has focus as it opens, so Enter leaves.
         key(KeyEvent.KEYCODE_I, KeyEvent.META_CTRL_ON)
