@@ -336,7 +336,9 @@ fun CrewStage(
                 )
             }
         }
-        if (roster.computers.size > 1) {
+        // Each computer's or project's name under its ring, cut at the stage's edge as the iPhone's scroller cuts it, so a
+        // name never lies over the conversation below.
+        if (roster.computers.size > 1) Box(Modifier.matchParentSize().clipToBounds()) {
             // An unnamed group, the first mate's ring with no project of its own, shows no name to press.
             for (computer in roster.computers.filter { it.name.isNotEmpty() }) key(computer.id) {
                 val x = computer.x * viewport.scale + viewport.offset.width - point.x
