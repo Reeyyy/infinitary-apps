@@ -477,7 +477,7 @@ A row marked pending names the feature tasks that build what its journey checks;
 | `card-questions` | `testCardQuestionSteps` | Phase 1, pending INF-11846 |
 | `google` | `testGoogleSignInAndOut` | `GoogleJourney` |
 | `settings-pages` | `testSettingsPages` | Phase 3 |
-| `languages` | `testLanguages` | Phase 1, pending INF-11882, INF-11905, INF-11874 |
+| `languages` | `testLanguages` | Phase 1, pending INF-11905, INF-11874 |
 | `sample` | `testSample` | `SampleJourney` |
 | `panels-files` | `testPanelFiles` | `PanelFilesJourney` |
 | `panels` | `testPanelsTab` | `PanelsTabJourney` |

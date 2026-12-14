@@ -185,7 +185,7 @@ internal fun ApprovalFoot(
         }
         for ((action, choice) in choices.filter { it.second == PhoneSecrets.Choice.OnComputer }) {
             Text(
-                action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(), style = PhoneFonts.caption, color = palette.accent,
+                card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(), style = PhoneFonts.caption, color = palette.accent,
                 modifier = Modifier.clickable(enabled = enabled, role = Role.Button) { onChoose(action, choice) }
                     .padding(vertical = PhoneTheme.space2).testTag(choice.tag(action["id"].text)),
             )
@@ -193,7 +193,7 @@ internal fun ApprovalFoot(
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
             for ((action, choice) in choices.filter { it.second != PhoneSecrets.Choice.OnComputer }) {
                 PhoneButton(
-                    action["label"].text ?: PhoneMessages.`phoneCardsChooseFallback`(),
+                    card.label(action) ?: PhoneMessages.`phoneCardsChooseFallback`(),
                     primary = action["default"].flag, danger = action["danger"].flag,
                     enabled = enabled, tag = choice.tag(action["id"].text),
                 ) { onChoose(action, choice) }
