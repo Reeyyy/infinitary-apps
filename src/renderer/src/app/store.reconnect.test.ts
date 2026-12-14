@@ -182,6 +182,37 @@ describe("changes coming back on for a window controlling another computer (docs
     stop();
   });
 
+  // INF-13045: a view whose link drops within its grace stays in reach and
+  // only counts the welcome in linkBack; a read that drop refused was never
+  // asked again, and a panel it could not mount stayed out.
+  it("asks what it asked once again on a view each time its link comes back while it stays in reach", async () => {
+    const reads = onceReads();
+    vi.stubGlobal("window", { infinitary: reads });
+    useShellStore.setState({
+      thisMac: view("in-reach"),
+      releaseNotes: null,
+      devicesShown: false,
+      secretsShown: false,
+      linkReturns: 0,
+    });
+
+    state().applyThisMac({ ...view("in-reach"), linkBack: 1 });
+    await settle();
+    expect(state()).toMatchObject({
+      releaseNotes: NOTES,
+      devicesShown: true,
+      secretsShown: true,
+      linkReturns: 1,
+    });
+
+    state().applyThisMac({ ...view("in-reach"), linkBack: 1, heardAt: 2_500 });
+    expect(reads.releaseNotes.list).toHaveBeenCalledTimes(1);
+    expect(state().linkReturns).toBe(1);
+    state().applyThisMac({ ...view("in-reach"), linkBack: 2 });
+    expect(reads.releaseNotes.list).toHaveBeenCalledTimes(2);
+    expect(state().linkReturns).toBe(2);
+  });
+
   it("leaves the lines in place while changes stay off", () => {
     const lost = view("lost");
     useShellStore.setState({
@@ -353,6 +384,7 @@ describe("reading everything again after a gap (docs/view.md)", () => {
   // INF-13019: a re-read that failed after a Mac woke left the stack unloaded,
   // so the window reported no sighting until the next reload catch-up.
   it("reads the cards again when the link comes back after a failed read, within grace too", async () => {
+    vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
     infinitary.cards.list.mockImplementationOnce(async () => {
       throw new Error("the link dropped");
     });
