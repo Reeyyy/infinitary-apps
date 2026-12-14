@@ -42,11 +42,15 @@ export const UNPUSHED_COMMITS_KEPT = UNPUSHED_LIMIT;
  * Undefined too while the task's checks follow another change it selected
  * (`checkTarget`): `headSha` is then that change's version, which the
  * task's own commits never push to, so a hold would never clear.
+ * A copy this computer has no folder or checkout for answers `unread`,
+ * undefined by default; a caller that must tell it from a copy with
+ * nothing ahead passes null.
  */
 export async function unpushedCommits(
   record: TaskRecord,
   pushed = record.delivery?.headSha,
   machines?: Pick<CrewMachines, "unpushed">,
+  unread: null | undefined = undefined,
 ): Promise<NonNullable<TaskRecord["delivery"]>["unpushed"] | null> {
   if (record.delivery?.checkTarget || !pushed) return undefined;
   if (record.deviceId) {
@@ -55,11 +59,11 @@ export async function unpushedCommits(
     return there === null ? null : there && { pushed, ...there };
   }
   const dir = record.worktreeDir;
-  if (!dir || !existsSync(dir)) return undefined;
+  if (!dir || !existsSync(dir)) return unread;
   const head = await git(dir, ["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]).catch(
     () => "",
   );
-  if (!head) return undefined;
+  if (!head) return unread;
   const ahead = await unpushedPast(dir, pushed, head);
   return ahead ? { pushed, ...ahead } : undefined;
 }

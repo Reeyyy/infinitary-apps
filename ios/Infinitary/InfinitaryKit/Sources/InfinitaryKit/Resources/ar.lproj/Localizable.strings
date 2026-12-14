@@ -1417,6 +1417,8 @@
 "crewmateMoveCancelAsked" = "يجري إلغاء نقلها إلى %2$@؛ وتبقى على %1$@ حالما يؤكد %1$@ الإلغاء";
 "crewmateMoveCancelConfirmed" = "أكد %1$@ الإلغاء، لذلك تبقى هناك";
 "crewmateMoveCancelled" = "أُلغي نقلها إلى %2$@؛ وتبقى على %1$@";
+"crewmateMoveReviewAsksFirstmate" = "يجيب نائب القبطان على المراجعة المستقلة";
+"crewmateMoveReviewReadsValidation" = "تقرأ المراجعة المستقلة التحقق المباشر";
 "crewmateMoveSourceConfirms" = "يؤكد %1$@ النقل";
 "crewmateMoveSourceSilent" = "%1$@ متصل لكنه لا يجيب، لذلك لا يمكن أن يكمل النقل هناك";
 "crewmateNoOutput" = "بلا ناتج";

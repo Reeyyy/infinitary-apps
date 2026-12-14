@@ -43,6 +43,8 @@
   "crewmateMoveCancelAsked": "正在取消它到 {to} 的移動；{from} 確認取消後，它留在 {from}",
   "crewmateMoveCancelConfirmed": "{computer} 已確認取消，因此它留在那裡",
   "crewmateMoveCancelled": "它到 {to} 的移動已取消；它留在 {from}",
+  "crewmateMoveReviewAsksFirstmate": "你的大副回覆獨立審查",
+  "crewmateMoveReviewReadsValidation": "獨立審查讀取實際驗證",
   "crewmateMoveSourceConfirms": "{computer} 確認這次移動",
   "crewmateMoveSourceSilent": "{computer} 已連線但沒有回應，因此這次移動無法在那裡繼續",
   "crewmateNoOutput": "沒有輸出",

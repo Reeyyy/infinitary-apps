@@ -662,6 +662,8 @@
         "!src/core/batches/workingBranchCombine.test.ts",
         "!src/core/workspace/clone.test.ts",
         "!src/core/computers/copies.bounded.test.ts",
+        "!src/core/orchestrator/reviewCopy.bounded.test.ts",
+        "!src/core/orchestrator/reviewCopy.close.git.test.ts",
         "!src/core/computers/computerPort.contract.test.ts",
         "!src/core/workspace/naming.test.ts",
         "!tests/naming-replacement.test.ts",

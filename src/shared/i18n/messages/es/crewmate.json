@@ -49,6 +49,8 @@
   "crewmateMoveCancelAsked": "Su mudanza a {to} se está cancelando; se queda en {from} cuando {from} confirme la cancelación",
   "crewmateMoveCancelConfirmed": "{computer} confirmó la cancelación, así que se queda allí",
   "crewmateMoveCancelled": "Su mudanza a {to} se canceló; se queda en {from}",
+  "crewmateMoveReviewAsksFirstmate": "tu primer oficial responda a su revisión independiente",
+  "crewmateMoveReviewReadsValidation": "su revisión independiente lea la validación en vivo",
   "crewmateMoveSourceConfirms": "{computer} confirme la mudanza",
   "crewmateMoveSourceSilent": "{computer} está conectado pero no responde, así que la mudanza no puede seguir allí",
   "crewmateNoOutput": "sin salida",

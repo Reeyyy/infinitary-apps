@@ -1963,6 +1963,8 @@
     <string name="crewmateMoveCancelAsked">يجري إلغاء نقلها إلى %2$s؛ وتبقى على %1$s حالما يؤكد %1$s الإلغاء</string>
     <string name="crewmateMoveCancelConfirmed">أكد %1$s الإلغاء، لذلك تبقى هناك</string>
     <string name="crewmateMoveCancelled">أُلغي نقلها إلى %2$s؛ وتبقى على %1$s</string>
+    <string name="crewmateMoveReviewAsksFirstmate">يجيب نائب القبطان على المراجعة المستقلة</string>
+    <string name="crewmateMoveReviewReadsValidation">تقرأ المراجعة المستقلة التحقق المباشر</string>
     <string name="crewmateMoveSourceConfirms">يؤكد %1$s النقل</string>
     <string name="crewmateMoveSourceSilent">%1$s متصل لكنه لا يجيب، لذلك لا يمكن أن يكمل النقل هناك</string>
     <string name="crewmateNoOutput">بلا ناتج</string>

@@ -1417,6 +1417,8 @@
 "crewmateMoveCancelAsked" = "Su mudanza a %2$@ se está cancelando; se queda en %1$@ cuando %1$@ confirme la cancelación";
 "crewmateMoveCancelConfirmed" = "%1$@ confirmó la cancelación, así que se queda allí";
 "crewmateMoveCancelled" = "Su mudanza a %2$@ se canceló; se queda en %1$@";
+"crewmateMoveReviewAsksFirstmate" = "tu primer oficial responda a su revisión independiente";
+"crewmateMoveReviewReadsValidation" = "su revisión independiente lea la validación en vivo";
 "crewmateMoveSourceConfirms" = "%1$@ confirme la mudanza";
 "crewmateMoveSourceSilent" = "%1$@ está conectado pero no responde, así que la mudanza no puede seguir allí";
 "crewmateNoOutput" = "sin salida";

@@ -49,6 +49,8 @@
   "crewmateMoveCancelAsked": "Son déplacement vers {to} est en cours d'annulation ; elle reste sur {from} dès que {from} confirme l'annulation",
   "crewmateMoveCancelConfirmed": "{computer} a confirmé l'annulation, donc elle reste là-bas",
   "crewmateMoveCancelled": "Son déplacement vers {to} a été annulé ; elle reste sur {from}",
+  "crewmateMoveReviewAsksFirstmate": "votre second répond à sa revue indépendante",
+  "crewmateMoveReviewReadsValidation": "sa revue indépendante a lu la validation en direct",
   "crewmateMoveSourceConfirms": "{computer} confirme le déplacement",
   "crewmateMoveSourceSilent": "{computer} est connecté mais ne répond pas, donc le déplacement ne peut pas continuer là-bas",
   "crewmateNoOutput": "aucune sortie",

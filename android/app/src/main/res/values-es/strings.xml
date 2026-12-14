@@ -1759,6 +1759,8 @@
     <string name="crewmateMoveCancelAsked">Su mudanza a %2$s se está cancelando; se queda en %1$s cuando %1$s confirme la cancelación</string>
     <string name="crewmateMoveCancelConfirmed">%1$s confirmó la cancelación, así que se queda allí</string>
     <string name="crewmateMoveCancelled">Su mudanza a %2$s se canceló; se queda en %1$s</string>
+    <string name="crewmateMoveReviewAsksFirstmate">tu primer oficial responda a su revisión independiente</string>
+    <string name="crewmateMoveReviewReadsValidation">su revisión independiente lea la validación en vivo</string>
     <string name="crewmateMoveSourceConfirms">%1$s confirme la mudanza</string>
     <string name="crewmateMoveSourceSilent">%1$s está conectado pero no responde, así que la mudanza no puede seguir allí</string>
     <string name="crewmateNoOutput">sin salida</string>

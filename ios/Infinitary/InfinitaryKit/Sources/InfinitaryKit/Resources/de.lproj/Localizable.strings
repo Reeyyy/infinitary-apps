@@ -1417,6 +1417,8 @@
 "crewmateMoveCancelAsked" = "Ihr Umzug auf %2$@ wird abgebrochen; sie bleibt auf %1$@, sobald %1$@ den Abbruch bestätigt";
 "crewmateMoveCancelConfirmed" = "%1$@ hat den Abbruch bestätigt, deshalb bleibt sie dort";
 "crewmateMoveCancelled" = "Ihr Umzug auf %2$@ wurde abgebrochen; sie bleibt auf %1$@";
+"crewmateMoveReviewAsksFirstmate" = "dein erster Offizier seinem unabhängigen Review antwortet";
+"crewmateMoveReviewReadsValidation" = "sein unabhängiges Review die Live-Prüfung gelesen hat";
 "crewmateMoveSourceConfirms" = "%1$@ den Umzug bestätigt";
 "crewmateMoveSourceSilent" = "%1$@ ist verbunden, antwortet aber nicht, deshalb kann der Umzug dort nicht weitergehen";
 "crewmateNoOutput" = "keine Ausgabe";

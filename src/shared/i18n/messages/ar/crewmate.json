@@ -58,6 +58,8 @@
   "crewmateMoveCancelAsked": "يجري إلغاء نقلها إلى {to}؛ وتبقى على {from} حالما يؤكد {from} الإلغاء",
   "crewmateMoveCancelConfirmed": "أكد {computer} الإلغاء، لذلك تبقى هناك",
   "crewmateMoveCancelled": "أُلغي نقلها إلى {to}؛ وتبقى على {from}",
+  "crewmateMoveReviewAsksFirstmate": "يجيب نائب القبطان على المراجعة المستقلة",
+  "crewmateMoveReviewReadsValidation": "تقرأ المراجعة المستقلة التحقق المباشر",
   "crewmateMoveSourceConfirms": "يؤكد {computer} النقل",
   "crewmateMoveSourceSilent": "{computer} متصل لكنه لا يجيب، لذلك لا يمكن أن يكمل النقل هناك",
   "crewmateNoOutput": "بلا ناتج",

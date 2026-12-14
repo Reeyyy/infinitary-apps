@@ -1476,6 +1476,8 @@
   {"said":{"m":"crewmateMoveCancelAsked","a":{"from":"‹from›","to":"‹to›"}},"words":"Its move to ‹to› is being cancelled; it stays on ‹from› once ‹from› confirms the cancel"},
   {"said":{"m":"crewmateMoveCancelConfirmed","a":{"computer":"‹computer›"}},"words":"‹computer› confirmed the cancel, so it stays there"},
   {"said":{"m":"crewmateMoveCancelled","a":{"from":"‹from›","to":"‹to›"}},"words":"Its move to ‹to› was cancelled; it stays on ‹from›"},
+  {"said":{"m":"crewmateMoveReviewAsksFirstmate"},"words":"your first mate answers its independent review"},
+  {"said":{"m":"crewmateMoveReviewReadsValidation"},"words":"its independent review reads its live validation"},
   {"said":{"m":"crewmateMoveSourceConfirms","a":{"computer":"‹computer›"}},"words":"‹computer› confirms the move"},
   {"said":{"m":"crewmateMoveSourceSilent","a":{"computer":"‹computer›"}},"words":"‹computer› is connected but does not answer, so the move cannot go on there"},
   {"said":{"m":"crewmateNoOutput"},"words":"no output"},

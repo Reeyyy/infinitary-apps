@@ -456,6 +456,31 @@ describe("a started task's move", () => {
     expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([]);
   });
 
+  // #1112: a review that passed but stays open waits for something else than its reading.
+  it("says what a passed independent review still waits for: its live validation read, or the first mate's answer", async () => {
+    const h = await withComputers();
+    started(h, "t1");
+    seedTask(h.tasks, {
+      id: "r1",
+      title: "Review the meter fix",
+      parentId: "t1",
+      status: "idle",
+      shape: { kind: "review" },
+    });
+    const head = "4f1c2a9b8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b";
+    h.tasks.delivery.recordChangeEvidence("r1", { headSha: head, passedHead: head });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([
+      "its independent review reads its live validation",
+    ]);
+    h.tasks.turns.recordReport("r1", {
+      text: "The code is clean.",
+      declared: { needsFirstmate: "The pass is in; please also look at the header." },
+    });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([
+      "your first mate answers its independent review",
+    ]);
+  });
+
   it("shows no move on a started task when no other computer runs work", async () => {
     const h = setup(fakeCrewmate());
     const record = seedTask(h.tasks, {

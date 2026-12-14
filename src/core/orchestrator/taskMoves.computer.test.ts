@@ -28,7 +28,9 @@ import {
   typedReview,
 } from "../../../tests/helpers/crewHarness";
 import { deferred } from "../../../tests/helpers/deferred";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { crewmateEvidenceDir } from "../paths";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import type { CrewMachines } from "../placed/crewMachines";
@@ -1478,6 +1480,67 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
     }, REAL_GIT_WAIT);
     expect(h.crewmate.promptCalls).toHaveLength(2);
+    await h.supervisor.disposeAll();
+  });
+
+  it("names a passed review's live validation read as what the move waits for, and goes once the first mate closes its clean copy", async () => {
+    // #1112: the code pass keeps the reviewer for the proof read, and its copy
+    // starts on the builder's commit, which is the builder's work, not its own.
+    const reviewer = fakeCrewmate();
+    const h = await startedHere({ crewmates: [reviewer] });
+    const endTurn = async (crewmate: FakeCrewmate, taskId: string) => {
+      crewmate.emit({ type: "turn_end", taskId });
+      crewmate.finishPrompt();
+      await vi.waitFor(
+        () => expect(h.supervisor.sessions.conversationBusy(taskId)).toBe(false),
+        REAL_GIT_WAIT,
+      );
+    };
+    await endTurn(h.crewmate, h.taskId);
+    const planned = noSurfaceProof(await git(h.cwd, ["rev-parse", "HEAD"]));
+    seedDelivery(h.tasks, h.taskId, { liveValidation: { ...planned, runs: [], reviews: [] } });
+    const { taskId: reviewId } = await h.supervisor.intake.commission({
+      title: "Review",
+      intent: intentOf("Fix the meter's unit."),
+      shape: { review_of: h.taskId },
+    });
+    await vi.waitFor(() => expect(reviewer.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    expect((await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain")).ok).toBe(true);
+    await h.specs[1]?.onReport?.("The code is clean.", undefined, {
+      validation: typedReview(h.tasks, reviewId, {
+        code: "clear",
+        coverageReason: "The scenario set covers the captain's words.",
+        verdict: "inconclusive",
+        reason: "Proof runs after the code passes.",
+        risk: { level: "low", why: "one line." },
+      }),
+    });
+    await endTurn(reviewer, reviewId);
+    // The pass hands the builder its live validation to run.
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+    await endTurn(h.crewmate, h.taskId);
+    await h.supervisor.watch.sweepGates(Date.now());
+    expect(h.tasks.get(reviewId)?.status).toBe("active");
+    expect(h.supervisor.moves.computerMoveFacts(h.tasks.get(h.taskId) as TaskRecord)).toEqual({
+      computerMove: {
+        from: HERE.this,
+        to: "Kun's Mac mini",
+        state: "waiting",
+        waitingFor: ["its independent review reads its live validation"],
+        messages: "reach",
+      },
+    });
+
+    const closed = await h.supervisor.settling.done.close(reviewId, {
+      why: "finished",
+      evidence: "The review passed at the builder's head.",
+    });
+    expect(closed.ok, closed.text).toBe(true);
+    await h.supervisor.watch.sweepGates(Date.now());
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
+    }, REAL_GIT_WAIT);
     await h.supervisor.disposeAll();
   });
 

@@ -1691,6 +1691,8 @@
     <string name="crewmateMoveCancelAsked">Its move to %2$s is being cancelled; it stays on %1$s once %1$s confirms the cancel</string>
     <string name="crewmateMoveCancelConfirmed">%1$s confirmed the cancel, so it stays there</string>
     <string name="crewmateMoveCancelled">Its move to %2$s was cancelled; it stays on %1$s</string>
+    <string name="crewmateMoveReviewAsksFirstmate">your first mate answers its independent review</string>
+    <string name="crewmateMoveReviewReadsValidation">its independent review reads its live validation</string>
     <string name="crewmateMoveSourceConfirms">%1$s confirms the move</string>
     <string name="crewmateMoveSourceSilent">%1$s is connected but does not answer, so the move cannot go on there</string>
     <string name="crewmateNoOutput">no output</string>

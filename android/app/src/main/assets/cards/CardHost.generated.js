@@ -52100,6 +52100,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its move to ${to} was cancelled; it stays on ${from}`;
   }
+  function crewmateMoveReviewAsksFirstmate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب نائب القبطان على المراجعة المستقلة`;
+      case "de":
+        return `dein erster Offizier seinem unabhängigen Review antwortet`;
+      case "es":
+        return `tu primer oficial responda a su revisión independiente`;
+      case "fr":
+        return `votre second répond à sa revue indépendante`;
+      case "ja":
+        return `一等航海士が独立レビューに答える`;
+      case "ko":
+        return `일등항해사가 독립 검토에 답하면`;
+      case "pt-BR":
+        return `seu imediato responder à revisão independente`;
+      case "ru":
+        return `ваш старпом ответит на независимое ревью`;
+      case "vi":
+        return `thuyền phó của bạn trả lời đánh giá độc lập`;
+      case "zh-Hans":
+        return `你的大副答复独立审查`;
+      case "zh-Hant":
+        return `你的大副回覆獨立審查`;
+      case "en-XA":
+        return `[ýöûŕ ƒîŕšţ ɱáţé áñšŵéŕš îţš îñðéþéñðéñţ ŕéṽîéŵ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your first mate answers its independent review‬`;
+    }
+    return `your first mate answers its independent review`;
+  }
+  function crewmateMoveReviewReadsValidation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقرأ المراجعة المستقلة التحقق المباشر`;
+      case "de":
+        return `sein unabhängiges Review die Live-Prüfung gelesen hat`;
+      case "es":
+        return `su revisión independiente lea la validación en vivo`;
+      case "fr":
+        return `sa revue indépendante a lu la validation en direct`;
+      case "ja":
+        return `独立レビューが実地検証を読む`;
+      case "ko":
+        return `독립 검토가 실제 검증을 읽으면`;
+      case "pt-BR":
+        return `a revisão independente ler a validação ao vivo`;
+      case "ru":
+        return `независимое ревью прочтёт проверку вживую`;
+      case "vi":
+        return `đánh giá độc lập đọc phần kiểm chứng trực tiếp`;
+      case "zh-Hans":
+        return `独立审查读取实测验证`;
+      case "zh-Hant":
+        return `獨立審查讀取實際驗證`;
+      case "en-XA":
+        return `[îţš îñðéþéñðéñţ ŕéṽîéŵ ŕéáðš îţš ļîṽé ṽáļîðáţîöñ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮its independent review reads its live validation‬`;
+    }
+    return `its independent review reads its live validation`;
+  }
   function crewmateMoveSourceConfirms(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -213438,6 +213500,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateMoveCancelAsked,
     crewmateMoveCancelConfirmed,
     crewmateMoveCancelled,
+    crewmateMoveReviewAsksFirstmate,
+    crewmateMoveReviewReadsValidation,
     crewmateMoveSourceConfirms,
     crewmateMoveSourceSilent,
     crewmateNoOutput,
@@ -219543,6 +219607,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateMoveCancelAsked": ["from", "to"],
     "crewmateMoveCancelConfirmed": ["computer"],
     "crewmateMoveCancelled": ["from", "to"],
+    "crewmateMoveReviewAsksFirstmate": [],
+    "crewmateMoveReviewReadsValidation": [],
     "crewmateMoveSourceConfirms": ["computer"],
     "crewmateMoveSourceSilent": ["computer"],
     "crewmateNoOutput": [],

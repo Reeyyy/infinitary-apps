@@ -1417,6 +1417,8 @@
 "crewmateMoveCancelAsked" = "正在取消它到 %2$@ 的移动；%1$@ 确认取消后，它留在 %1$@";
 "crewmateMoveCancelConfirmed" = "%1$@ 已确认取消，因此它留在那里";
 "crewmateMoveCancelled" = "它到 %2$@ 的移动已取消；它留在 %1$@";
+"crewmateMoveReviewAsksFirstmate" = "你的大副答复独立审查";
+"crewmateMoveReviewReadsValidation" = "独立审查读取实测验证";
 "crewmateMoveSourceConfirms" = "%1$@ 确认这次移动";
 "crewmateMoveSourceSilent" = "%1$@ 已连接但没有响应，因此这次移动无法在那里继续";
 "crewmateNoOutput" = "没有输出";
