@@ -27,6 +27,7 @@ import type { StartEntry } from "./besideRun";
 import {
   lockHolder,
   processAlive,
+  RUN_REFUSED_EXIT,
   RUN_SETTINGS_EXIT,
   RUN_UPDATED_EXIT,
   RUN_WORDS,
@@ -564,7 +565,7 @@ export function helpWords(
         "  Whenever this computer starts, as this user (on a Mac, when this user logs in):",
         `    ${app} start-at-boot`,
         "",
-        `It ends with ${RUN_UPDATED_EXIT} after an update, so a starter that starts it again after a failure runs the new version, and with ${RUN_SETTINGS_EXIT} when its settings file needs fixing.`,
+        `It ends with ${RUN_UPDATED_EXIT} after an update, so a starter that starts it again after a failure runs the new version, and with ${RUN_SETTINGS_EXIT} when its settings file needs fixing, or ${RUN_REFUSED_EXIT} when this version refuses its data folder until you act.`,
         ...(passwordFreeLine
           ? ["", `  ${m.updatePasswordFreeHelp()}`, `    ${passwordFreeLine}`]
           : []),

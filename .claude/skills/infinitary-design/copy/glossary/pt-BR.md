@@ -131,6 +131,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | message box / main message | caixa de mensagem / mensagem principal | |
 | middle half (Usage, Cost per task) | metade central | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | modelo | |
+| mount (a FUSE file system's, on Linux) | montagem | "limite de montagens" for FUSE's limit. |
 | Not now | Agora não | |
 | note (a comment pointed at part of a card) | nota | The queued comment, feminine: "Não enviada", "Enviar 2 notas". |
 | Only this time (secrets approval button) | Só desta vez | Gives the secret to one run. |

@@ -1614,6 +1614,8 @@
 "devicesJoinWorkOnlySay" = "Он выполняет только проекты, которые вы ему дадите, и входит в собственные подписки.";
 "devicesJoinYourAccount" = "Ваш аккаунт";
 "devicesKeepsOwnCopy" = "Запускает собственную копию Infinitary";
+"devicesMountLimit" = "Компьютер %1$@ не смог запустить Infinitary: FUSE там достиг предела монтирований (mount_max).";
+"devicesMountLimitNext" = "Перезагрузите компьютер %1$@, чтобы убрать старые монтирования, а затем добавьте его снова.";
 "devicesMoveCheckAddress" = "Проверить";
 "devicesMoveDestinationSsh" = "Сейчас %1$@ использует SSH. После переноса существующие задачи будут подключаться локально, без этого SSH-соединения.";
 "devicesMoveGiveAddress" = "Указать другой адрес";

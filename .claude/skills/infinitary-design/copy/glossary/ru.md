@@ -160,6 +160,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | model | модель | |
 | Models (Settings section) | Модели | |
 | Models board | Доска моделей | The board of models under Интеллект in Settings. |
+| mount (a FUSE file system's, on Linux) | монтирование | "предел монтирований" for FUSE's limit. |
 | move (a task or a project to another computer) | перенос / перенести | |
 | Not now | Не сейчас | |
 | note (a comment pointed at part of a card) | пометка | The queued comment, "Отправить 2 пометки"; a note card stays "заметка". |

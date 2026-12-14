@@ -1904,6 +1904,8 @@
     <string name="devicesJoinWorkOnlySay">It runs only the projects you give it, with sign-ins of its own.</string>
     <string name="devicesJoinYourAccount">Your account</string>
     <string name="devicesKeepsOwnCopy">Runs a copy of Infinitary of its own</string>
+    <string name="devicesMountLimit">%1$s could not start Infinitary: FUSE there reached its limit on mounts (mount_max).</string>
+    <string name="devicesMountLimitNext">Restart %1$s to clear its old mounts, then add it again.</string>
     <string name="devicesMoveCheckAddress">Check</string>
     <string name="devicesMoveDestinationSsh">%1$s uses SSH now. After the move, its existing tasks connect locally without that SSH connection.</string>
     <string name="devicesMoveGiveAddress">Give another address</string>

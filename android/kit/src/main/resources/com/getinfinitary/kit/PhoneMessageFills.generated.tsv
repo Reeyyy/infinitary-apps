@@ -1685,6 +1685,8 @@ devicesJoinWorkOnly	address,computer,here
 devicesJoinWorkOnlySay		
 devicesJoinYourAccount		
 devicesKeepsOwnCopy		
+devicesMountLimit	device	
+devicesMountLimitNext	device	
 devicesMoveCheckAddress		
 devicesMoveDestinationSsh	computer	
 devicesMoveGiveAddress		

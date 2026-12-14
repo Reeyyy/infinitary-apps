@@ -1614,6 +1614,8 @@
 "devicesJoinWorkOnlySay" = "It runs only the projects you give it, with sign-ins of its own.";
 "devicesJoinYourAccount" = "Your account";
 "devicesKeepsOwnCopy" = "Runs a copy of Infinitary of its own";
+"devicesMountLimit" = "%1$@ could not start Infinitary: FUSE there reached its limit on mounts (mount_max).";
+"devicesMountLimitNext" = "Restart %1$@ to clear its old mounts, then add it again.";
 "devicesMoveCheckAddress" = "Check";
 "devicesMoveDestinationSsh" = "%1$@ uses SSH now. After the move, its existing tasks connect locally without that SSH connection.";
 "devicesMoveGiveAddress" = "Give another address";

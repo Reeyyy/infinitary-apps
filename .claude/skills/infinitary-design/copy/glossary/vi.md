@@ -143,6 +143,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | message box | ô tin nhắn | |
 | middle half (Usage, Cost per task) | nửa giữa | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | mô hình | |
+| mount (a FUSE file system's, on Linux) | điểm gắn kết | |
 | Not now | Để sau | |
 | note (a comment pointed at part of a card) | ghi chú | The queued comment: "Chưa gửi", "Gửi {count} ghi chú". |
 | offline, disconnected (never said) | ngoài tầm với | |

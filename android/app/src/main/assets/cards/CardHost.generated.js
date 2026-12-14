@@ -58737,6 +58737,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Runs a copy of Infinitary of its own`;
   }
+  function devicesMountLimit(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${device} تشغيل Infinitary: بلغ FUSE هناك حدّه من نقاط الربط (mount_max).`;
+      case "de":
+        return `${device} konnte Infinitary nicht starten: FUSE hat dort seine Grenze an Mounts erreicht (mount_max).`;
+      case "es":
+        return `${device} no pudo iniciar Infinitary: FUSE alcanzó allí su límite de montajes (mount_max).`;
+      case "fr":
+        return `${device} n’a pas pu lancer Infinitary : FUSE y a atteint sa limite de montages (mount_max).`;
+      case "ja":
+        return `${device} で Infinitary を起動できませんでした。そこでは FUSE のマウント数が上限 (mount_max) に達しています。`;
+      case "ko":
+        return `${device}에서 Infinitary를 시작하지 못했어요. 그곳의 FUSE가 마운트 한도(mount_max)에 도달했어요.`;
+      case "pt-BR":
+        return `${device} não conseguiu iniciar o Infinitary: o FUSE de lá chegou ao limite de montagens (mount_max).`;
+      case "ru":
+        return `Компьютер ${device} не смог запустить Infinitary: FUSE там достиг предела монтирований (mount_max).`;
+      case "vi":
+        return `${device} không thể khởi chạy Infinitary: FUSE trên máy đó đã chạm giới hạn số điểm gắn kết (mount_max).`;
+      case "zh-Hans":
+        return `${device} 无法启动 Infinitary：那里的 FUSE 已达到挂载数量上限（mount_max）。`;
+      case "zh-Hant":
+        return `${device} 無法啟動 Infinitary：那裡的 FUSE 已達到掛載數量上限（mount_max）。`;
+      case "en-XA":
+        return `[${device} çöûļð ñöţ šţáŕţ Îñƒîñîţáŕý: ƑÛŠÉ ţĥéŕé ŕéáçĥéð îţš ļîɱîţ öñ ɱöûñţš (ɱöûñţ_ɱáẋ). ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ could not start Infinitary: FUSE there reached its limit on mounts (mount_max).‬`;
+    }
+    return `${device} could not start Infinitary: FUSE there reached its limit on mounts (mount_max).`;
+  }
+  function devicesMountLimitNext(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعد تشغيل ${device} لإزالة نقاط الربط القديمة، ثم أضِفه مرة أخرى.`;
+      case "de":
+        return `Starte ${device} neu, damit seine alten Mounts verschwinden, und füg ihn dann noch einmal hinzu.`;
+      case "es":
+        return `Reinicia ${device} para quitar sus montajes antiguos y luego vuelve a agregarla.`;
+      case "fr":
+        return `Redémarrez ${device} pour retirer ses anciens montages, puis ajoutez-le de nouveau.`;
+      case "ja":
+        return `${device} を再起動して古いマウントを片付けてから、もう一度追加してください。`;
+      case "ko":
+        return `${device}을(를) 재시작해 오래된 마운트를 정리한 다음 다시 추가하세요.`;
+      case "pt-BR":
+        return `Reinicie ${device} para limpar as montagens antigas e depois adicione-o de novo.`;
+      case "ru":
+        return `Перезагрузите компьютер ${device}, чтобы убрать старые монтирования, а затем добавьте его снова.`;
+      case "vi":
+        return `Hãy khởi động lại ${device} để xoá các điểm gắn kết cũ, rồi thêm lại máy đó.`;
+      case "zh-Hans":
+        return `请重启 ${device} 以清除旧的挂载，然后重新添加它。`;
+      case "zh-Hant":
+        return `請將 ${device} 重新開機以清除舊的掛載，然後重新加入它。`;
+      case "en-XA":
+        return `[Ŕéšţáŕţ ${device} ţö çļéáŕ îţš öļð ɱöûñţš, ţĥéñ áðð îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Restart ‬${device}‮ to clear its old mounts, then add it again.‬`;
+    }
+    return `Restart ${device} to clear its old mounts, then add it again.`;
+  }
   function devicesMoveCheckAddress() {
     switch (currentLanguage()) {
       case "ar":
@@ -213513,6 +213577,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinWorkOnlySay,
     devicesJoinYourAccount,
     devicesKeepsOwnCopy,
+    devicesMountLimit,
+    devicesMountLimitNext,
     devicesMoveCheckAddress,
     devicesMoveDestinationSsh,
     devicesMoveGiveAddress,
@@ -219614,6 +219680,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinWorkOnlySay": [],
     "devicesJoinYourAccount": [],
     "devicesKeepsOwnCopy": [],
+    "devicesMountLimit": ["device"],
+    "devicesMountLimitNext": ["device"],
     "devicesMoveCheckAddress": [],
     "devicesMoveDestinationSsh": ["computer"],
     "devicesMoveGiveAddress": [],

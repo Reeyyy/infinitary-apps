@@ -228,12 +228,20 @@ export function runAgentEnv(label: string, env: Readonly<Record<string, string>>
 }
 
 /**
+ * The ends of `<app> run` its Linux unit never starts again, since the same
+ * version started again only ends the same way: a settings file to fix, 78
+ * (`RUN_SETTINGS_EXIT`), and a data folder this version refuses until a
+ * person acts, 65 (`RUN_REFUSED_EXIT`, both src/main/runCommand.ts).
+ */
+export const BOOT_UNIT_KEEPS_STOPPED: readonly number[] = [78, 65];
+
+/**
  * The service `infinitary start-at-boot` sets up (docs/run.md, "Starting at
  * boot"), the window's run agent too: `<app> run` started by this user's own
  * systemd at their login, and at boot once the user lingers. A failure starts
  * it again ten seconds later, an update's exit 75 among them, so the new
- * version runs; a clean stop (exit 0) and a settings file to fix (exit 78) do
- * not. What it says goes to this user's journal.
+ * version runs; a clean stop (exit 0) and `BOOT_UNIT_KEEPS_STOPPED` do not.
+ * What it says goes to this user's journal.
  */
 export function bootUnit(options: {
   launcher: Launcher;
@@ -245,7 +253,7 @@ export function bootUnit(options: {
     description: "Infinitary",
     launcher: options.launcher,
     command: ["run", ...(options.settings ? ["--settings", options.settings] : [])],
-    keepAlive: { afterFailure: { preventExit: 78 } },
+    keepAlive: { afterFailure: { preventExits: BOOT_UNIT_KEEPS_STOPPED } },
     env: options.env,
   });
 }

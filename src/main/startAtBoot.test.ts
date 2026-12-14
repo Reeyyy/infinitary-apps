@@ -16,7 +16,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { ALLOW_UPDATES, ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { RUN_SETTINGS_EXIT, RUN_WORDS } from "./runCommand";
+import { RUN_REFUSED_EXIT, RUN_SETTINGS_EXIT, RUN_WORDS } from "./runCommand";
 import {
   BOOT_WORDS,
   type BootContext,
@@ -170,9 +170,10 @@ describe("starting at boot on Linux", () => {
     ]);
     const text = readFileSync(unit, "utf8");
     expect(text).toContain('ExecStart="/opt/Infinitary/infinitary" "--ozone-platform=x11" "run"\n');
-    // An update's 75 starts the new version; a file to fix (78) is not retried.
+    // An update's 75 starts the new version; a file to fix (78) and a refused
+    // data folder (65, #775) are not retried.
     expect(text).toContain("Restart=on-failure\n");
-    expect(text).toContain(`RestartPreventExitStatus=${RUN_SETTINGS_EXIT}\n`);
+    expect(text).toContain(`RestartPreventExitStatus=${RUN_SETTINGS_EXIT} ${RUN_REFUSED_EXIT}\n`);
     expect(text).toContain("WantedBy=default.target\n");
     expect(readlinkSync(join(c.unitsDir, "default.target.wants", SERVICE))).toBe(unit);
     expect(calls).toEqual([

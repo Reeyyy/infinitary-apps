@@ -803,6 +803,11 @@ export const remoteLoginWords = {
     m.devicesPolicyStable({ device: name, version }),
     m.devicesPolicyStableNext(),
   ],
+  /** A join whose AppImage FUSE would not mount, as it holds as many mounts as it allows (#775). */
+  mountLimit: (name: string): [string, string] => [
+    m.devicesMountLimit({ device: name }),
+    m.devicesMountLimitNext({ device: name }),
+  ],
   /** An update the person at that computer has not allowed (`localYesUpdateState`). */
   localYes: (name: string, state: LocalYesUpdateState): [string, string] => [
     state === "waiting"

@@ -2192,6 +2192,8 @@
     <string name="devicesJoinWorkOnlySay">لا يشغّل إلا المشاريع التي تعطيها له، بتسجيلات دخول خاصة به.</string>
     <string name="devicesJoinYourAccount">حسابك</string>
     <string name="devicesKeepsOwnCopy">يشغّل نسخة خاصة به من Infinitary</string>
+    <string name="devicesMountLimit">تعذّر على %1$s تشغيل Infinitary: بلغ FUSE هناك حدّه من نقاط الربط (mount_max).</string>
+    <string name="devicesMountLimitNext">أعد تشغيل %1$s لإزالة نقاط الربط القديمة، ثم أضِفه مرة أخرى.</string>
     <string name="devicesMoveCheckAddress">تحقّق</string>
     <string name="devicesMoveDestinationSsh">يستخدم %1$s اتصال SSH الآن. بعد النقل، ستتصل مهامه الحالية محليًا من دون اتصال SSH هذا.</string>
     <string name="devicesMoveGiveAddress">إدخال عنوان آخر</string>

@@ -2048,6 +2048,8 @@
     <string name="devicesJoinWorkOnlySay">Он выполняет только проекты, которые вы ему дадите, и входит в собственные подписки.</string>
     <string name="devicesJoinYourAccount">Ваш аккаунт</string>
     <string name="devicesKeepsOwnCopy">Запускает собственную копию Infinitary</string>
+    <string name="devicesMountLimit">Компьютер %1$s не смог запустить Infinitary: FUSE там достиг предела монтирований (mount_max).</string>
+    <string name="devicesMountLimitNext">Перезагрузите компьютер %1$s, чтобы убрать старые монтирования, а затем добавьте его снова.</string>
     <string name="devicesMoveCheckAddress">Проверить</string>
     <string name="devicesMoveDestinationSsh">Сейчас %1$s использует SSH. После переноса существующие задачи будут подключаться локально, без этого SSH-соединения.</string>
     <string name="devicesMoveGiveAddress">Указать другой адрес</string>

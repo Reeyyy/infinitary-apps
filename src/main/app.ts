@@ -113,6 +113,7 @@ import {
   ownedRunOf,
   processAlive,
   programIdentity,
+  RUN_REFUSED_EXIT,
   RUN_WORDS,
   runOptions,
   stopRunningCommand,
@@ -1217,7 +1218,7 @@ export async function startApp(
       const startOver = resets.withoutFirstMate(secrets?.authentication);
       const refusal = dataFolderRefusal(dataDir, privacy);
       if (refusal) {
-        if (windowless) endRun(1, RUN_WORDS.refusal(refusal));
+        if (windowless) endRun(refusal.forGood ? RUN_REFUSED_EXIT : 1, RUN_WORDS.refusal(refusal));
         else await showDataRefusal(hideWindow, refusal, startOver);
         return;
       }
@@ -1255,7 +1256,10 @@ export async function startApp(
         if (windowless && life.stopping) return;
         if (!(error instanceof UnsupportedSavedDataError)) throw error;
         if (windowless) {
-          endRun(1, RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }));
+          endRun(
+            RUN_REFUSED_EXIT,
+            RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }),
+          );
           return;
         }
         await showSavedDataRefusal(hideWindow, startOver);

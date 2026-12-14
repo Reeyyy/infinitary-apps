@@ -67,12 +67,14 @@ export type StopAnswer = { kept: boolean; said: string };
  * whenever it ends while any of these files is there, as the work computer's
  * agent runs while its grant is (launchd's `PathState`, systemd's
  * `ExecCondition` with `Restart=always`). `afterFailure`: only after an end
- * that is not a clean stop, an update's 75 among them, and never after
- * `preventExit` (launchd's `SuccessfulExit`, systemd's `Restart=on-failure`).
+ * that is not a clean stop, an update's 75 among them (launchd's
+ * `SuccessfulExit`, systemd's `Restart=on-failure`), and on Linux never after
+ * one of `preventExits` (`RestartPreventExitStatus`), which launchd cannot
+ * spare.
  */
 export type KeepAlive =
   | { whilePresent: readonly string[] }
-  | { afterFailure: { preventExit?: number } };
+  | { afterFailure: { preventExits?: readonly number[] } };
 
 const xml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -169,6 +171,40 @@ export function agentPlist(options: {
 const OWN_DISPLAY_SWITCH = "--ozone-platform=x11";
 
 /**
+ * What a Linux unit does after every end of its run, a refused start, a
+ * clean stop and a crash alike: it lets go of this user's AppImage mounts
+ * that nothing serves any more (#775). An AppImage's runtime mounts the file
+ * with FUSE at `$TMPDIR/.mount_<name>` and serves it from a process of its
+ * own beside the app, which takes the mount down once the app has gone. In
+ * a unit that process is in the run's group, and `KillMode=mixed` ends
+ * everything left there with SIGKILL as soon as the run itself has ended,
+ * nearly always before it took the mount down; every end then left a mount
+ * that answers "Transport endpoint is not connected", until FUSE's limit on
+ * mounts (`mount_max`, 1000 by default) refused every AppImage there.
+ *
+ * systemd runs it once the group is empty, so the run's own mount reads as
+ * not connected by then. Only a FUSE mount of this user's at an AppImage's
+ * `.mount_` folder whose server is gone is taken down, lazily, and its empty
+ * folder removed: a mount a running AppImage serves still lists, and is left
+ * alone, as is one whose folder's name holds a character `/proc` escapes.
+ * Its own failure changes nothing of the unit's (`-`), so a clean stop
+ * stays clean.
+ */
+// i18n-exempt: a command systemd runs, never shown to a person.
+const LEFT_MOUNTS = [
+  'm="$(cat /proc/self/mounts)" || exit 0',
+  'u="$(id -u)"',
+  `printf '%s\\n' "$m" | while read -r s d t o r; do case "$t" in fuse|fuse.*) ;; *) continue ;; esac`,
+  'case "$d" in */.mount_*) ;; *) continue ;; esac',
+  'case ",$o," in *",user_id=$u,"*) ;; *) continue ;; esac',
+  'LC_ALL=C ls -- "$d" 2>&1 >/dev/null | grep -q "not connected" || continue',
+  'fusermount -uz -- "$d" 2>/dev/null || fusermount3 -uz -- "$d" 2>/dev/null || continue',
+  'rmdir -- "$d" 2>/dev/null',
+  "done",
+  "exit 0",
+].join("; ");
+
+/**
  * A Linux user service: `launcher` then `command`, started by that user's own
  * systemd whenever they are logged in (`WantedBy=default.target`), and again
  * ten seconds after an end `keepAlive` names; `StartLimitIntervalSec=0` never
@@ -217,14 +253,16 @@ export function agentUnit(options: {
       : [
           "Restart=on-failure",
           "RestartSec=10",
-          ...(keep.afterFailure.preventExit === undefined
-            ? []
-            : [`RestartPreventExitStatus=${keep.afterFailure.preventExit}`]),
+          ...(keep.afterFailure.preventExits?.length
+            ? [`RestartPreventExitStatus=${keep.afterFailure.preventExits.join(" ")}`]
+            : []),
         ]),
     // launchd's own wait before it ends an agent that does not stop. The
     // run hears the stop first; its display goes once the run has.
     "TimeoutStopSec=20",
     "KillMode=mixed",
+    // i18n-exempt: a command systemd runs, never shown to a person.
+    `ExecStopPost=-/bin/sh -c ${unitWord(LEFT_MOUNTS)}`,
     ...Object.entries(options.env).map(
       ([key, value]) => `Environment=${unitQuoted(`${key}=${value}`)}`,
     ),

@@ -1614,6 +1614,8 @@
 "devicesJoinWorkOnlySay" = "Máy chỉ chạy các dự án bạn giao, với các đăng nhập riêng.";
 "devicesJoinYourAccount" = "Tài khoản của bạn";
 "devicesKeepsOwnCopy" = "Chạy một bản sao Infinitary riêng";
+"devicesMountLimit" = "%1$@ không thể khởi chạy Infinitary: FUSE trên máy đó đã chạm giới hạn số điểm gắn kết (mount_max).";
+"devicesMountLimitNext" = "Hãy khởi động lại %1$@ để xoá các điểm gắn kết cũ, rồi thêm lại máy đó.";
 "devicesMoveCheckAddress" = "Kiểm tra";
 "devicesMoveDestinationSsh" = "Hiện %1$@ dùng SSH. Sau khi chuyển, các tác vụ hiện có sẽ kết nối ngay trên máy mà không cần kết nối SSH này.";
 "devicesMoveGiveAddress" = "Nhập địa chỉ khác";

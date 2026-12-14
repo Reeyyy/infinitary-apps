@@ -147,6 +147,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | message box | メッセージ欄 | 欄 is the standard word for a field. |
 | middle half (Usage, Cost per task) | 中間の半分 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | モデル | Standard. |
+| mount (a FUSE file system's, on Linux) | マウント | |
 | Not now | 今はしない | Consent button. |
 | note (a comment pointed at part of a card) | メモ | The queued comment, 「2件のメモを送信」; a note card stays お知らせ. |
 | note (card kind) | お知らせ | A note card carries a fact for the person; メモ is kept for a crewmate's own notes and first mate's noted lines. |

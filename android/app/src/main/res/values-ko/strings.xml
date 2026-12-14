@@ -1832,6 +1832,8 @@
     <string name="devicesJoinWorkOnlySay">맡긴 프로젝트만 전용 로그인으로 실행해요.</string>
     <string name="devicesJoinYourAccount">내 계정</string>
     <string name="devicesKeepsOwnCopy">자체 Infinitary 사본을 실행 중</string>
+    <string name="devicesMountLimit">%1$s에서 Infinitary를 시작하지 못했어요. 그곳의 FUSE가 마운트 한도(mount_max)에 도달했어요.</string>
+    <string name="devicesMountLimitNext">%1$s을(를) 재시작해 오래된 마운트를 정리한 다음 다시 추가하세요.</string>
     <string name="devicesMoveCheckAddress">확인</string>
     <string name="devicesMoveDestinationSsh">지금은 %1$s에서 SSH를 사용해요. 이동 후에는 기존 작업이 이 SSH 연결 없이 로컬에서 연결돼요.</string>
     <string name="devicesMoveGiveAddress">다른 주소 입력</string>
