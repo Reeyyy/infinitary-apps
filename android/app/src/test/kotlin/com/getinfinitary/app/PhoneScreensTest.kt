@@ -968,15 +968,12 @@ class PhoneScreensTest {
     }
 
     /**
-     * INF-11874, as on the iPhone: a closed card the computer opens again stands alone on Home, read-only, with its Past
-     * mark, how it ended and the words its choice carried, and a message sent beside it names it as `pastCardId`. Hide
-     * gives the stage back, and the next message names no card.
+     * The computer's past card (`pastCardSchema` in src/shared/cards.ts): the fixture's chart card as it closed, which has
+     * no offer any more, with how it ended, the answers its choice sent and its thread.
      */
-    @Test fun aClosedCardOpenedAgainStandsAloneOnHomeAsAPastCard() {
+    private fun closedChart(): JsonObject {
         val chart = StandInComputer.home.list.first { it["id"].text == "c-chart" }.jsonObject
-        // The computer's past card (`pastCardSchema` in src/shared/cards.ts): the fixture's card as it closed, which has no
-        // offer any more, with how it ended, the answers its choice sent and its thread.
-        val past = JsonObject(chart - setOf("lifecycleId", "offerId", "currentUpdateId") + mapOf(
+        return JsonObject(chart - setOf("lifecycleId", "offerId", "currentUpdateId") + mapOf(
             "meta" to JsonPrimitive("firstmate"),
             "ending" to PhoneJson.obj(
                 "how" to JsonPrimitive("chose"), "at" to JsonPrimitive(1_797_199_000_000), "actionId" to JsonPrimitive("publish"),
@@ -988,7 +985,15 @@ class PhoneScreensTest {
             ))),
             "messages" to JsonArray(emptyList()),
         ))
-        val computer = StandInComputer(mapOf(PhoneCardRequest.`past`.raw to past))
+    }
+
+    /**
+     * INF-11874, as on the iPhone: a closed card the computer opens again stands alone on Home, read-only, with its Past
+     * mark, how it ended and the words its choice carried, and a message sent beside it names it as `pastCardId`. Hide
+     * gives the stage back, and the next message names no card.
+     */
+    @Test fun aClosedCardOpenedAgainStandsAloneOnHomeAsAPastCard() {
+        val computer = StandInComputer(mapOf(PhoneCardRequest.`past`.raw to closedChart()))
         val window = StateRestorationTester(compose)
         inReach(computer, cards = JsonArray(StandInComputer.home.list.filter { it["id"].text != "c-chart" }), restoration = window)
         compose.onNodeWithTag("card-c-buoys").assertIsDisplayed()
@@ -1028,6 +1033,65 @@ class PhoneScreensTest {
         compose.onNodeWithTag("card-c-buoys").assertIsDisplayed()
         compose.onNodeWithTag("card-c-chart").assertDoesNotExist()
         assertEquals(null, send()["args"].list[0]["pastCardId"])
+    }
+
+    /**
+     * INF-13079, as the iPhone's record shows a card (`PhoneTaskRecord.show`): a closed card's row on a task's record reads
+     * the card again and opens it on Home as a past card, which a message sent beside it names as `pastCardId`. The Files
+     * tab's link to that card opens it the same way, as the iPhone's does, once Hide let it go.
+     */
+    @Test fun aClosedCardsRowOnATasksRecordOpensItOnHomeAsAPastCard() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["waitingCardId"].text == null && it["parentId"].text == null }
+        // The record's row for the chart card once it closed: a recorded record's closed row holding files, named for it.
+        val held = StandInComputer.recorded("PhoneTaskRecord.generated.json")["cases"].list
+            .single { it["name"].text == "working, its cards holding files, pictures, a recording and clips" }["row"]["cards"].list
+            .first { it["state"].text == "closed" && it["files"].list.isNotEmpty() }.jsonObject
+        val row = JsonObject(held + mapOf(
+            "id" to JsonPrimitive("c-chart"), "title" to JsonPrimitive("Chart the northern entrance"),
+            "ending" to JsonPrimitive("You picked Publish the chart"),
+        ))
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`board`.raw to board,
+            PhoneRequest.`detail`.raw to JsonObject(task.jsonObject + mapOf("cards" to JsonArray(listOf(row)))),
+            PhoneCardRequest.`past`.raw to closedChart(),
+        ))
+        inReach(computer, cards = JsonArray(StandInComputer.home.list.filter { it["id"].text != "c-chart" }))
+        fun pastReads() = computer.invokes.filter { it["channel"].text == PhoneCardRequest.`past`.raw }.map { it["args"].list[0].text }
+        fun pastCardShows() {
+            until { computer.answer(); compose.onAllNodesWithTag("card-c-chart").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("card-c-buoys").assertDoesNotExist()
+            compose.onNodeWithTag("card-kind").assertTextEquals("Past")
+            compose.onNodeWithTag("past-ending").assertTextContains("You chose Publish the chart · ", substring = true)
+        }
+        fun recordTab(tab: String) {
+            until { computer.answer(); compose.onAllNodesWithTag("record-tab-$tab").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("record-tab-$tab").performScrollTo().performClick()
+        }
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        recordTab("cards")
+        compose.onNodeWithTag("record-card-c-chart").performScrollTo().assertIsEnabled()
+        picture("task-record-cards")
+        compose.onNodeWithTag("record-card-c-chart").performClick()
+        pastCardShows()
+        picture("home-past-card-from-record")
+        assertEquals(listOf("c-chart"), pastReads())
+
+        val before = computer.invokes.size
+        compose.onNodeWithTag("message-input").performTextInput("Why was the chart published?")
+        compose.onNodeWithTag("send-button").performClick()
+        until { computer.invokes.drop(before).any { it["channel"].text == PhoneRequest.`converse`.raw } }
+        assertEquals("c-chart", computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]["pastCardId"].text)
+
+        compose.onNodeWithTag("card-aside").performClick()
+        until { compose.onAllNodesWithTag("card-c-buoys").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("tab-tasks").performClick()
+        recordTab("files")
+        compose.onNodeWithTag("task-files-card-link").performScrollTo().performClick()
+        pastCardShows()
+        // Each open reads the card again, as the iPhone's record does, so Home shows it as the computer keeps it now.
+        assertEquals(listOf("c-chart", "c-chart"), pastReads())
     }
 
     @Test fun theConversationSheetReadsThePagesOldestFirst() {

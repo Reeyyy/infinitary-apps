@@ -207,6 +207,22 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
         }
     }
 
+    // A Cards row, or a Files group's link, shows its card on Home as the iPhone's record does: one put aside comes back
+    // first, and a closed one is read again before the show, so Home finds it among the past cards and stands it alone.
+    // Home still turns when that read fails, as on the iPhone.
+    fun showCard(id: String) {
+        val row = task?.cards?.firstOrNull { it.id == id } ?: return
+        if (row.state != "open") {
+            scope.launch {
+                attempt { session.readPast(id) }
+                session.show(id)
+            }
+            return
+        }
+        if (liveCards.firstOrNull { it.id == id }?.minimized == true) scope.launch { attempt { session.bringBack(id) } }
+        session.show(id)
+    }
+
     val crewState = task?.let { PhoneRecord.crewState(it, live) }
     val stopping = task?.activity == "stopping" || busy == "crew-stop"
     fun stop() {
@@ -248,11 +264,8 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             readProblem?.let { Text(it, style = PhoneFonts.callout, color = palette.warning) }
             when (shown) {
                 "crewmate" -> CrewContent(session, transcript, live)
-                "cards" -> CardsContent(session, task)
-                "files" -> TaskFilesContent(session, task, thumbnails) { id ->
-                    if (liveCards.firstOrNull { it.id == id }?.minimized == true) scope.launch { attempt { session.bringBack(id) } }
-                    session.show(id)
-                }
+                "cards" -> CardsContent(session, task, ::showCard)
+                "files" -> TaskFilesContent(session, task, thumbnails, ::showCard)
                 "activity" -> ActivityContent(task, now)
                 "timeline" -> task.timeRead?.let { TimelineContent(it) }
                 else -> InfoContent(session, task, now) { key ->
@@ -543,19 +556,17 @@ private fun Keys(keys: List<String>, open: (String) -> Unit) {
 }
 
 @Composable
-private fun CardsContent(session: PhoneSession, task: PhoneTask) {
+private fun CardsContent(session: PhoneSession, task: PhoneTask, show: (String) -> Unit) {
     val palette = LocalPalette.current
-    val scope = rememberCoroutineScope()
     val cards by session.cards.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2)) {
         for (row in task.cards.orEmpty()) {
             val live = cards.firstOrNull { it.id == row.id }
+            // An open card the phone's stack does not hold yet has nothing to show; a closed one is read when pressed.
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(PhoneTheme.controlRadius)).background(palette.raised)
-                    .clickable(enabled = live != null, role = Role.Button) {
-                        if (live?.minimized == true) scope.launch { attempt { session.bringBack(row.id) } }
-                        session.show(row.id)
-                    }.padding(PhoneTheme.space3).testTag("record-card-${row.id}"),
+                    .clickable(enabled = live != null || row.state != "open", role = Role.Button) { show(row.id) }
+                    .padding(PhoneTheme.space3).testTag("record-card-${row.id}"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(PhoneIcons.card, contentDescription = null, tint = if (live != null) palette.accent else palette.muted, modifier = Modifier.size(16.dp))
