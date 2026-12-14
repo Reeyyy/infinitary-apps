@@ -7640,10 +7640,12 @@
     <string name="settingsSecretsCrewOffAppImage">ثبّت Infinitary من حزمة ‎.deb (Ubuntu وDebian) أو ‎.rpm (Fedora وopenSUSE) أو حزمة Arch بدلًا من AppImage: كل منها يثبّت هذا التأكيد.</string>
     <string name="settingsSecretsCrewOffBody">لا يستطيع التأكد من أنك أنت، والسماح بأي استخدام يحتاج إلى ذلك. الاستخدامات التي حفظتها بـ«السماح دائمًا» تظل تعمل، وما تحفظه هنا يبقى، وتسجيلات دخولك في التكاملات تظل تعمل.</string>
     <string name="settingsSecretsCrewOffNix">ثبّت Infinitary في إعدادات نظام NixOS بدلًا من ملف تعريف المستخدم: هذا يثبّت التأكيد.</string>
+    <string name="settingsSecretsCrewOffNoDesktop">لا يوجد في هذا الحاسوب سطح مكتب على شاشته نفسها حيث يستطيع polkit أن يسألك. فبدلًا من ذلك، أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.</string>
     <string name="settingsSecretsCrewOffNote">متوقف حتى يستطيع هذا الحاسوب التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffNoteThere">متوقف حتى يستطيع %1$s التأكد من أنك أنت</string>
     <string name="settingsSecretsCrewOffOther">شغّل Infinitary من جلسة سطح المكتب التي سجّلت الدخول إليها بنفسك، حيث يستطيع التأكد من أنك أنت.</string>
     <string name="settingsSecretsCrewOffPackage">شغّل Infinitary من جلسة سطح المكتب على هذا الكمبيوتر نفسه، حيث يستطيع polkit أن يسألك: فهو يرفض سطح المكتب البعيد وSSH والجلسة التي تعمل في الخلفية. وإن كان يعمل هناك من قبل، فشغّل polkit ووكيل مصادقة polkit في سطح المكتب، أو أعد تثبيت حزمة Infinitary.</string>
+    <string name="settingsSecretsCrewOffRemote">تصل إلى هذا الحاسوب عبر سطح مكتب بعيد أو SSH، حيث لا يستطيع polkit أن يسألك. سجّل الدخول إلى سطح المكتب على شاشته نفسها، أو أعدّ هاتفًا أو Mac أو حاسوب Windows ليوافق على استخدام الأسرار: على حاسوب يتحكم في نائب القبطان، شغّل «يوافق على استخدام الأسرار» في صف ذلك الجهاز ضمن الإعدادات ← الأجهزة.</string>
     <string name="settingsSecretsCrewOffTitle">لا يستطيع هذا الحاسوب السماح باستخدامات جديدة للأسرار</string>
     <string name="settingsSecretsCustodyLinux">محفوظة على هذا الحاسوب. يستخدمها طاقمك بموافقتك فقط، لكن أي برنامج تشغّله يستطيع الوصول إليها ما دام مخزن الأسرار في نظامك غير مقفل.</string>
     <string name="settingsSecretsCustodyMac">محفوظة على هذا الحاسوب. يستخدمها طاقمك لكنه لا يراها أبدًا، إلا إذا نسخت واحدًا منها.</string>

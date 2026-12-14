@@ -156,6 +156,7 @@ export function startSecrets(options: {
           ...(host.unlock ? { unlock: host.unlock } : {}),
           ...(host.keyringPassword ? { keyringPassword: host.keyringPassword } : {}),
           ...(host.screen ? { screen: host.screen } : {}),
+          ...(host.desktop ? { desktop: host.desktop } : {}),
           ...(host.recovery ? { recovery: host.recovery } : {}),
           ...(host.clipboard ? { clipboard: host.clipboard } : {}),
         }

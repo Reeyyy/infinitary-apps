@@ -5862,10 +5862,12 @@
 "settingsSecretsCrewOffAppImage" = "AppImageではなく、.deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）またはArchのパッケージからInfinitaryを入れてください。どれもこの確認を入れます。";
 "settingsSecretsCrewOffBody" = "このコンピュータはご本人の確認ができず、使用の許可にはその確認が必要です。「常に許可」で保存した使用は引き続き実行され、ここに保管したものは残り、連携のサインインも引き続き使えます。";
 "settingsSecretsCrewOffNix" = "ユーザープロファイルではなく、NixOSのシステム設定にInfinitaryを入れてください。そうすると確認が入ります。";
+"settingsSecretsCrewOffNoDesktop" = "このコンピューター自体の画面には、polkitが確認を求められるデスクトップがありません。代わりに、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。";
 "settingsSecretsCrewOffNote" = "このコンピュータでご本人の確認ができるまでオフです";
 "settingsSecretsCrewOffNoteThere" = "%1$@ でご本人の確認ができるまでオフです";
 "settingsSecretsCrewOffOther" = "ご本人の確認ができるよう、サインイン済みのご自身のデスクトップセッションからInfinitaryを起動してください。";
 "settingsSecretsCrewOffPackage" = "polkitが確認できるよう、このコンピュータ自体のデスクトップセッションからInfinitaryを起動してください。リモートデスクトップ、SSH、バックグラウンドのセッションでは確認できません。すでにそこで動いている場合は、polkitとデスクトップのpolkit認証エージェントを起動するか、Infinitaryのパッケージを入れ直してください。";
+"settingsSecretsCrewOffRemote" = "このコンピューターにはリモートデスクトップかSSHで接続しているため、polkitは確認を求められません。このコンピューター自体の画面でデスクトップにログインするか、シークレットの使用を承認するスマートフォン、Mac、Windows PCを設定してください。一等航海士の操作を行うコンピューターで「設定 → デバイス」を開き、そのデバイスの行にある「シークレットの使用を承認」をオンにします。";
 "settingsSecretsCrewOffTitle" = "このコンピュータではシークレットの新しい使用を許可できません";
 "settingsSecretsCustodyLinux" = "このコンピュータに保管されます。乗組員はあなたの承認がある場合だけ使いますが、システムのシークレットストアのロックが解除されている間は、あなたが実行するどのプログラムからも読み取れます。";
 "settingsSecretsCustodyMac" = "このコンピュータに保管されます。乗組員は使いますが、あなたがコピーしない限り値を見ることはありません。";

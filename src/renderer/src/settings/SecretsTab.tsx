@@ -501,7 +501,8 @@ function SecretsPage() {
               <div className="fm-secrets-crew-off">
                 <p className="fm-secrets-crew-off-title">{SECRETS_CREW_OFF_WORDS.title}</p>
                 <p>
-                  {SECRETS_CREW_OFF_WORDS.body} {SECRETS_CREW_OFF_WORDS.wayOut(view.install)}
+                  {SECRETS_CREW_OFF_WORDS.body}{" "}
+                  {SECRETS_CREW_OFF_WORDS.wayOut(view.install, view.desktop)}
                 </p>
               </div>
             </div>
