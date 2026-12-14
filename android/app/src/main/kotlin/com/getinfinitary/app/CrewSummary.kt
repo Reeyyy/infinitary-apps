@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -191,17 +190,20 @@ private fun FactLabel(text: String, modifier: Modifier = Modifier) {
 private fun KeyRow(label: String, tag: String, keys: @Composable () -> Unit) {
     FlowRow(
         Modifier.fillMaxWidth().padding(bottom = 10.dp).testTag(tag),
-        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(label, style = PhoneFonts.micro, color = LocalPalette.current.muted, modifier = Modifier.align(Alignment.CenterVertically))
+        Text(label, style = PhoneFonts.micro, color = LocalPalette.current.muted)
         keys()
     }
 }
 
-/** A task's key that shows that task in the summary, answering a 44 dp touch without spacing its row apart. */
+/**
+ * A task's key that shows that task in the summary. It keeps its text's height so a wrapped row of keys stays close, as
+ * on the iPhone: Compose already widens a touch on a node smaller than the 48 dp minimum touch target.
+ */
 @Composable
 private fun KeyButton(key: String, show: () -> Unit) {
-    Box(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClick = show), contentAlignment = Alignment.Center) {
+    Box(Modifier.clickable(role = Role.Button, onClick = show), contentAlignment = Alignment.Center) {
         Text(key, style = PhoneFonts.micro, color = LocalPalette.current.secondary)
     }
 }
@@ -238,7 +240,7 @@ private fun Parts(program: PhoneTask, tasks: List<PhoneTask>, show: (PhoneTask) 
         if (running.isNotEmpty()) {
             Spacer(Modifier.height(ROW_GAP))
             FactRow(PhoneMessages.`crewSummaryRunning`()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (part in running) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             KeyButton(part.key) { show(part) }
