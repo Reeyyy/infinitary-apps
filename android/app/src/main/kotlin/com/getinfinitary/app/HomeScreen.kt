@@ -558,8 +558,10 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                         modifier = Modifier.padding(top = PhoneTheme.space2).testTag("card-unsafe-data"))
                 }
             }
-            // The card's one leave control: it puts the card aside, waiting on its task's row.
-            IconButton(onClick = ::putAside, enabled = refusal == null, modifier = Modifier.size(48.dp).testTag("card-aside")
+            // The card's one leave control: it puts the card aside, waiting on its task's row. A tap the card's scroll or
+            // the row took still puts it aside (`tapThroughScroll`).
+            IconButton(onClick = ::putAside, enabled = refusal == null, modifier = Modifier.size(48.dp)
+                .tapThroughScroll(enabled = refusal == null, onTap = ::putAside).testTag("card-aside")
                 .semantics { contentDescription = PhoneMessages.`phoneRecordCardAside`() }) {
                 Icon(PhoneIcons.minus, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
             }
