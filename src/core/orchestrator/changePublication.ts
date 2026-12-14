@@ -625,6 +625,8 @@ export class ChangePublication {
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
+      const onto = base ? { base } : await this.openRequestBase(record, forge, branch, existing);
+      if ("said" in onto) return onto.said;
       if (existing && hasChangeRequests(forge.kind))
         requireNamed(
           changeTitle(forge.kind, existing) ?? "",
@@ -808,8 +810,9 @@ export class ChangePublication {
         forge,
         read,
         batchRoute ? taskId : undefined,
-        // An explicit or stacked base is the branch the change goes onto, so its range starts there.
-        input.base?.trim() || undefined,
+        // An explicit or stacked base, else the open pull request's, is the branch the change
+        // goes onto, so its range starts there.
+        onto.base,
       );
       if (batchRoute) {
         if (input.around) return BATCH_OPEN_WORDS.around;
@@ -1000,6 +1003,43 @@ export class ChangePublication {
         ...(record.key ? { task: record.key } : {}),
       }),
     );
+  }
+
+  /**
+   * Where a call that names no base measures its commits from, once a pull request is open for
+   * the branch (#1176): that pull request's own base, as its merge measures it, and the call
+   * writes to that pull request. The host finds it by the branch alone and answers one of several
+   * (#354), so while the task names another one for the branch that is still open, the call stops
+   * rather than measure or write the wrong one. With none open, the branch work goes into decides.
+   */
+  private async openRequestBase(
+    record: TaskRecord,
+    forge: Forge,
+    branch: string,
+    open: ForgeChange | null,
+  ): Promise<{ base?: string } | { said: string }> {
+    if (!open) return {};
+    const answered = { ...(open.base ? { base: open.base } : {}) };
+    const current = currentChange(record.delivery, record.branch);
+    const ledger = this.options.tasks.delivery.changePresentation(record.id, branch);
+    const named = new Set(
+      [
+        current.branch === branch ? current.number : undefined,
+        ledger?.published?.number,
+        ledger?.reconciled?.number,
+      ].filter((number) => number !== undefined),
+    );
+    if (open.number === undefined || named.size === 0 || named.has(open.number) || !forge.pull)
+      return answered;
+    for (const number of named) {
+      const pull = await forge.pull(number);
+      if (pull.state === "open" && !pull.merged && (pull.branch ?? branch) === branch)
+        // i18n-exempt: a tool refusal served to the crewmate
+        return {
+          said: `${branch} has more than one open request: ${forge.place ?? "the project's host"} answered ${numberLabel(forge, open.number)} onto ${open.base ?? "its base"}, and this task's ${numberLabel(forge, number)} onto ${pull.base} is still open. Nothing was published: with no base named, the call measures and writes to the request the host answers. Close the one that is not this change's where the project lives, then call again.`,
+        };
+    }
+    return answered;
   }
 
   /**
