@@ -16,6 +16,7 @@ import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
+import { pathWithOwnPython } from "./helpers/ownPython";
 import {
   loadYamlFile,
   PUBLICATION_TOKEN,
@@ -268,6 +269,7 @@ describe("the signed channel workflow", () => {
       [`${prefix}APP_STORE_CONNECT_ISSUER_ID`]: "69a6de70-03db-47e3-e053-5b8c7c11a4d1",
       [`${prefix}APP_STORE_CONNECT_API_KEY`]: Buffer.from(pem).toString("base64"),
     };
+    const path = pathWithOwnPython(process.env.PATH);
     // A step with no `steps` context is one that runs after the restore
     // stopped before writing its output, as a cancel can leave it.
     const run = (found: Step) => {
@@ -285,7 +287,7 @@ describe("the signed channel workflow", () => {
         cwd: scratch,
         encoding: "utf8",
         env: {
-          PATH: process.env.PATH,
+          PATH: path,
           HOME: home,
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: output,

@@ -1830,6 +1830,13 @@ In the 2026-09 release cuts, side-rails' collapse and settings cases and forge-s
   `core.capture.test.ts`'s capture cases share one booted core: a case that needs a project registers its own, the decision case waits out the first mate turn its choice wakes, and the crewmate's spawn, steer, hinted turn, settle and protocol reads are one test whose `section(name, part)` calls name the part a failure stopped in.
   A check over the whole session is an `afterEach` that holds whichever cases ran, never a last case counting what earlier ones made.
 
+## A child's python3
+
+A test that starts a child with a home folder of its own, such as a scratch HOME, and reaches python3 puts the test process's own python3 first on the child's search path with `pathWithOwnPython` (`tests/helpers/ownPython.ts`).
+A version manager's python3, such as asdf's, mise's or pyenv's shim, finds the interpreter it starts from the home folder, so under a scratch HOME it finds none: asdf 0.20's exits 126 with nothing printed, and a workflow step that reads python3's output carries on without it (#1150).
+The helper asks the test process's python3, under the test's own HOME, which interpreter it runs, and links that interpreter as `python3` in a folder of its own at the front of the path; a plain python3 names itself, so on CI's machines the child runs the interpreter it always did.
+`tests/helpers/ownPython.test.ts` holds it against a stand-in shim that reads the home folder as asdf's does.
+
 ## The e2e assertion contract
 
 Adopted by the captain on 2026-09-28 (scout `fm3000-e2e-rigidity-s1`, "adopt with notes") and narrowed on 2026-10-02 (FI3-547: "focus on tests that truly assert a functional user journey without being too specific about the exact pixels at each step").

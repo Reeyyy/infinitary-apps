@@ -767,6 +767,7 @@
         "!tests/release-workflows-linux-actions.test.ts",
         "!tests/release-workflows-main-check.test.ts",
         "!tests/release-workflows-change-base.test.ts",
+        "!tests/helpers/ownPython.test.ts",
         "!tests/release-workflows-pr-checks.test.ts",
         "!tests/journey-status-git.test.ts",
         "!tests/release-workflows-rehearsal.test.ts",
