@@ -4431,6 +4431,24 @@
       <string>premier dans la file · %2$ld processeurs et %1$@ Go libres</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Programme terminé sur %1$@ · %2$ld processus restant</string>
+      <key>many</key>
+      <string>Programme terminé sur %1$@ · %2$ld processus restants</string>
+      <key>other</key>
+      <string>Programme terminé sur %1$@ · %2$ld processus restants</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunWaited</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

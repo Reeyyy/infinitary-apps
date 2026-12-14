@@ -7711,6 +7711,9 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">高優先順序</string>
     <string name="uiTaskResourceRunLow">低優先順序</string>
+    <plurals name="uiTaskResourceRunProgramEnded">
+        <item quantity="other">%1$s 上的命令已結束 · 剩餘 %2$s 個處理程序</item>
+    </plurals>
     <string name="uiTaskResourceRunUnavailable">無法取得 %1$s 上的執行狀態</string>
     <string name="uiTaskResourceRunUrgent">緊急</string>
     <plurals name="uiTaskResourceRunWaited">

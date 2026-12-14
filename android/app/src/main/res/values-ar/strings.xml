@@ -8941,6 +8941,14 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">أولوية عالية</string>
     <string name="uiTaskResourceRunLow">أولوية منخفضة</string>
+    <plurals name="uiTaskResourceRunProgramEnded">
+        <item quantity="zero">انتهى البرنامج على %1$s · بقيت %2$s عملية</item>
+        <item quantity="one">انتهى البرنامج على %1$s · بقيت عملية واحدة</item>
+        <item quantity="two">انتهى البرنامج على %1$s · بقيت عمليتان</item>
+        <item quantity="few">انتهى البرنامج على %1$s · بقيت %2$s عمليات</item>
+        <item quantity="many">انتهى البرنامج على %1$s · بقيت %2$s عملية</item>
+        <item quantity="other">انتهى البرنامج على %1$s · بقيت %2$s عملية</item>
+    </plurals>
     <string name="uiTaskResourceRunUnavailable">حالة التشغيل غير متاحة على %1$s</string>
     <string name="uiTaskResourceRunUrgent">عاجلة</string>
     <plurals name="uiTaskResourceRunWaited">

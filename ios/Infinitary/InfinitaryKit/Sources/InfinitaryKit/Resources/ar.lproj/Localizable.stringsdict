@@ -5907,6 +5907,30 @@
       <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <key>one</key>
+      <string>انتهى البرنامج على %1$@ · بقيت عملية واحدة</string>
+      <key>two</key>
+      <string>انتهى البرنامج على %1$@ · بقيت عمليتان</string>
+      <key>few</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عمليات</string>
+      <key>many</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <key>other</key>
+      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunWaited</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

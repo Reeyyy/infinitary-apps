@@ -152,6 +152,11 @@
   },
   "uiTaskResourceRunHigh": "hohe Priorität",
   "uiTaskResourceRunLow": "niedrige Priorität",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "one": "Programm auf {computer} beendet · {processes} Prozess übrig",
+    "other": "Programm auf {computer} beendet · {processes} Prozesse übrig"
+  },
   "uiTaskResourceRunUnavailable": "Laufstatus auf {computer} nicht verfügbar",
   "uiTaskResourceRunUrgent": "dringend",
   "uiTaskResourceRunWaited": {

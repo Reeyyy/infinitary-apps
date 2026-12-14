@@ -52,6 +52,13 @@ export const loadRunSchema = z.object({
    * could not be read, and from an older computer.
    */
   quietMs: z.number().int().nonnegative().optional(),
+  /**
+   * A running run whose program has ended while processes it left live on in its
+   * group, keeping it in the line: how many the newest process table listed. Its
+   * reservation is then only what they use, and its task's cancel stops them.
+   * Absent while its program runs, and from an older computer (`load-processes-left.md`).
+   */
+  processesLeft: z.number().int().positive().optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
 export const loadSnapshotSchema = z.object({ runs: z.array(loadRunSchema) });
@@ -151,7 +158,10 @@ export const loadOrders = {
 /** Reservations and observed Use have different names: a hold is not measured memory. */
 export function loadRunWords(run: LoadRun, computer: string): string {
   const demand = `${run.demand.cpu} ${run.demand.cpu === 1 ? "processor" : "processors"} · ${(run.demand.memoryBytes / 1024 ** 3).toFixed(2)} GB declared`;
-  if (run.state === "running") return `Running on ${computer} · ${demand}`;
+  if (run.state === "running")
+    return run.processesLeft
+      ? `${m.uiTaskResourceRunProgramEnded({ computer, processes: run.processesLeft })} · ${demand}`
+      : `Running on ${computer} · ${demand}`;
   const reason =
     run.reason === "pressure"
       ? "memory pressure"

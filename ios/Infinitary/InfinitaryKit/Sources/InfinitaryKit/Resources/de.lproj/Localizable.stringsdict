@@ -3939,6 +3939,22 @@
       <string>als Nächster an der Reihe · %2$ld Prozessoren und %1$@ GB frei</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Programm auf %1$@ beendet · %2$ld Prozess übrig</string>
+      <key>other</key>
+      <string>Programm auf %1$@ beendet · %2$ld Prozesse übrig</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunWaited</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

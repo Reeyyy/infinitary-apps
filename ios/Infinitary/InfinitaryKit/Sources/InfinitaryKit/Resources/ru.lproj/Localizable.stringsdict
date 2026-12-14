@@ -4923,6 +4923,26 @@
       <string>первый в очереди · свободно: %2$ld процессора и %1$@ ГБ</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunProgramEnded</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Программа завершилась на компьютере %1$@ · остался %2$ld процесс</string>
+      <key>few</key>
+      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процесса</string>
+      <key>many</key>
+      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процессов</string>
+      <key>other</key>
+      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процесса</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunWaited</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

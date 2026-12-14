@@ -208,8 +208,11 @@ export class LoadLine {
    * Never restored: a run restored after a restart starts its baseline at its first reading.
    */
   private readonly baselines = new Map<string, number>();
-  /** Running holds whose admitted program has exited while other group members live on. */
-  private exited = new Set<string>();
+  /**
+   * Running holds whose admitted program has exited while other group members live on,
+   * with how many living processes the newest readable table listed in each group.
+   */
+  private exited = new Map<string, number>();
   private readonly journaledExits = new Set<string>();
   /**
    * Each running hold's highest summed resident memory, how many readings measured it,
@@ -481,13 +484,17 @@ export class LoadLine {
     try {
       if (processes) {
         const byPid = new Map(processes.map((row) => [row.pid, row]));
-        const groups = new Set(processes.map((row) => row.group));
+        // A group whose every process has exited holds only zombies a parent outside it has
+        // not reaped: nothing in it runs, so it has ended, however long that parent lives (#1139).
+        const living = new Map<number, number>();
+        for (const row of processes)
+          if (!row.exited) living.set(row.group, (living.get(row.group) ?? 0) + 1);
         const tableAt = this.latest.at;
         const predates = (held: Held) => (this.asked.get(held.id) ?? -Infinity) > tableAt;
         this.commit(
           this.held.filter((held) => {
             if (predates(held)) return true;
-            if (!groups.has(held.pid)) return false;
+            if (!living.has(held.pid)) return false;
             const leader = byPid.get(held.pid);
             // A reused group identifier is not the group this caller registered.
             return !leader || leader.group !== held.pid || leader.started === held.started;
@@ -503,10 +510,10 @@ export class LoadLine {
           );
         for (const key of this.left.keys())
           if (!byPid.has(Number(key.slice(0, key.indexOf(":"))))) this.left.delete(key);
-        this.exited = new Set(
+        this.exited = new Map(
           this.held
             .filter((held) => !predates(held) && this.programExited(held, byPid))
-            .map((held) => held.id),
+            .map((held) => [held.id, living.get(held.pid) ?? 0]),
         );
       }
       if (cpuWindow && observation.status === "sampled") {
@@ -619,6 +626,7 @@ export class LoadLine {
       runs: this.held.map((held): LoadRun => {
         const quiet = this.quiet.get(held.id);
         if (held.state === "running") {
+          const left = this.exited.get(held.id);
           return {
             id: held.id,
             taskId: held.taskId,
@@ -629,6 +637,7 @@ export class LoadLine {
             ...age(held),
             ...(held.admitted === undefined ? {} : { runningMs: elapsed(held.admitted) }),
             ...(quiet?.worked ? { quietMs: Math.floor(quiet.at - quiet.since) } : {}),
+            ...(left ? { processesLeft: left } : {}),
           };
         }
         // Not in line until its wrapper asks again, so no run behind it counts it.

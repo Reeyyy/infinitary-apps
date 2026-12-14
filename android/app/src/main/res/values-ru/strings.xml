@@ -8449,6 +8449,12 @@
     </plurals>
     <string name="uiTaskResourceRunHigh">высокий приоритет</string>
     <string name="uiTaskResourceRunLow">низкий приоритет</string>
+    <plurals name="uiTaskResourceRunProgramEnded">
+        <item quantity="one">Программа завершилась на компьютере %1$s · остался %2$s процесс</item>
+        <item quantity="few">Программа завершилась на компьютере %1$s · осталось %2$s процесса</item>
+        <item quantity="many">Программа завершилась на компьютере %1$s · осталось %2$s процессов</item>
+        <item quantity="other">Программа завершилась на компьютере %1$s · осталось %2$s процесса</item>
+    </plurals>
     <string name="uiTaskResourceRunUnavailable">Состояние запуска недоступно на компьютере %1$s</string>
     <string name="uiTaskResourceRunUrgent">срочно</string>
     <plurals name="uiTaskResourceRunWaited">

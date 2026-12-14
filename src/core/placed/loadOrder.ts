@@ -23,7 +23,7 @@ export function compareInLine(a: InLine, b: InLine): number {
  */
 export function taskHoldings(
   held: readonly { id: string; taskId: string; state: string; demand: LoadDemand }[],
-  exited: ReadonlySet<string>,
+  exited: Pick<ReadonlySet<string>, "has">,
   readings: ReadonlyMap<string, { reads: readonly number[] }>,
 ): Map<string, number> {
   const holdings = new Map<string, number>();

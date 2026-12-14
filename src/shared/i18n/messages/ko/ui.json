@@ -145,6 +145,10 @@
   },
   "uiTaskResourceRunHigh": "우선순위 높음",
   "uiTaskResourceRunLow": "우선순위 낮음",
+  "uiTaskResourceRunProgramEnded": {
+    "plural": "processes",
+    "other": "{computer}에서 프로그램 종료 · 남은 프로세스 {processes}개"
+  },
   "uiTaskResourceRunUnavailable": "{computer}에서 실행 상태를 알 수 없음",
   "uiTaskResourceRunUrgent": "긴급",
   "uiTaskResourceRunWaited": {
