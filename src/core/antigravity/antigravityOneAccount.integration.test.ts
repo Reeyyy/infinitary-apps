@@ -120,8 +120,16 @@ describe("Antigravity on agy's own sign-in", () => {
 
     expect(login.opened).toEqual([LINK]);
     expect(login.prompts.map((prompt) => prompt.kind)).toEqual(["manual_code"]);
+    // The check, the version question and, once agy's own sign-in ends, the
+    // read of what it offers ask agy in a scratch folder of the account's own.
+    const scratch = join(ref.dir, "check");
     const ran = launches(agy.log());
-    expect(ran.at(-1)).toEqual({ args: ["acp", "--login"], fileToken: null });
+    expect(ran.map((run) => run.args)).toEqual([
+      ["acp", "--gemini-dir", scratch],
+      ["acp", "--gemini-dir", scratch],
+      ["acp", "--login"],
+      ["acp", "--gemini-dir", scratch],
+    ]);
     expect(ran.every((run) => run.fileToken === null)).toBe(true);
     expect(agy.log()).toContainEqual({ code: "4/0Abc-code" });
     expect(existsSync(join(ref.dir, ANTIGRAVITY_FOLDER_FILE))).toBe(false);
