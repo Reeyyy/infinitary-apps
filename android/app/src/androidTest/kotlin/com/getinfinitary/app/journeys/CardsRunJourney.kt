@@ -27,7 +27,22 @@ import org.junit.runner.RunWith
 class CardsRunJourney : Journey() {
     private val order = listOf("Keep it open", "Ask the reporter", "Close it Default")
 
-    @Test fun runCardSendsEachRowsOwnPick() {
+    @Test fun run01() = runCardSendsEachRowsOwnPick()
+    @Test fun run02() = runCardSendsEachRowsOwnPick()
+    @Test fun run03() = runCardSendsEachRowsOwnPick()
+    @Test fun run04() = runCardSendsEachRowsOwnPick()
+    @Test fun run05() = runCardSendsEachRowsOwnPick()
+    @Test fun run06() = runCardSendsEachRowsOwnPick()
+    @Test fun run07() = runCardSendsEachRowsOwnPick()
+    @Test fun run08() = runCardSendsEachRowsOwnPick()
+    @Test fun run09() = runCardSendsEachRowsOwnPick()
+    @Test fun run10() = runCardSendsEachRowsOwnPick()
+    @Test fun run11() = runCardSendsEachRowsOwnPick()
+    @Test fun run12() = runCardSendsEachRowsOwnPick()
+
+    private fun keyboardUp(): Boolean = device.findObject(By.res("message-box"))?.visibleBounds?.let { it.bottom < device.displayHeight * 3 / 4 } == true
+
+    private fun runCardSendsEachRowsOwnPick() {
         launchFresh()
         join()
         cardTitle("Your phone is reading your Mac")
@@ -52,6 +67,7 @@ class CardsRunJourney : Journey() {
         picture("run-card-picked")
 
         home("run-card-leave")
+        if (CardNodes.waitUntil(3_000) { keyboardUp() }) fail("KEYBOARD ROSE after the run card's revision\n${tree()}")
         if (!waitUntil(15_000) { !drawn(questions[0]) }) fail("The first row is still drawn after its task closed\n${tree()}")
         picks(listOf(keep, ask), "502.keep_503.ask")
         picture("run-card-after-a-row-left")
