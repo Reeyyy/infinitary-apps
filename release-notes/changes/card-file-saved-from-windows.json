@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-file-saved-from-windows",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Files on a card from a task on a Windows computer save again",
+      "body": "When a task runs on a Windows computer and a Mac or Linux computer is your home, Save on a file attached to one of its cards now saves the file. Before, Save said \"That is not a card file's kept copy.\" and saved nothing, from every computer.",
+      "noPicture": "No view changes: the existing Save on a card's file now succeeds.",
+      "noDocsSite": "The docs site already says a card's file saves to Downloads on Save; this fix makes that hold for a file kept on a Windows computer.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

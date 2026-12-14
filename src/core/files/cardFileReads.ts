@@ -1,5 +1,5 @@
 import { open } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join, win32 } from "node:path";
 import {
   CARD_FILE_PIECE_BYTES,
   type CardFile,
@@ -114,7 +114,9 @@ export class CardFileReads {
     machine: string,
     offset: number,
   ): Promise<Buffer> {
-    if (basename(file.path) !== cardFileStoredName(file.id))
+    // The path is the other computer's own, so it may be a Windows one read on a Mac or Linux home:
+    // win32 splits on both `\` and `/`, and a kept copy's name holds neither.
+    if (win32.basename(file.path) !== cardFileStoredName(file.id))
       throw new Error("That is not a card file's kept copy.");
     const key = `${cardId}\u0000${file.id}`;
     let reading = this.readings.get(key);

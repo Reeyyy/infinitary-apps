@@ -254,6 +254,43 @@ describe("files for the captain on a card", () => {
     await expect(gone).rejects.not.toThrow(there);
   });
 
+  it("reads a copy kept on a Windows computer that runs work, whatever system the home runs", async () => {
+    const worktree = scratchDir("card-files-windows-");
+    const { data } = draft(worktree);
+    const there = join(scratchDir("card-files-work-"), "tasks", "t1", "cards");
+    const [kept] = await keepCardFiles(["letter to the landlord.txt"], {
+      worktree,
+      dir: there,
+      taskId: "t1",
+      protectedPlaces: [],
+    });
+    if (!kept) throw new Error("no file kept");
+    // A Windows computer records its kept copy by its own path: a drive and backslashes.
+    const windowsPath = `C:\\Users\\captain\\AppData\\Roaming\\Infinitary\\tasks\\t1\\cards\\${kept.id}.file`;
+    const card = cardWith([{ ...kept, path: windowsPath, computer: "device-windows" }]);
+    const computer = workComputer();
+    const asked: string[] = [];
+    const reads = new CardFileReads({
+      card: () => card,
+      localDir: () => scratchDir("card-files-home-empty-"),
+      router: {
+        ...computer.router,
+        setAsideThere: (machine, path) => {
+          asked.push(path);
+          return computer.router.setAsideThere(machine, path === windowsPath ? kept.path : path);
+        },
+      },
+    });
+    const saved = await saveIntoDownloads({
+      folder: scratchDir("card-files-downloads-"),
+      read: (offset) => reads.piece(card.id, kept.id, offset),
+    });
+    expect(sha256(readFileSync(saved.path))).toBe(sha256(data));
+    // The Windows computer is asked for its copy by the path it recorded, unchanged.
+    expect(asked).toEqual([windowsPath]);
+    expect(computer.asked).toEqual(["set aside", "read 0", "release"]);
+  });
+
   it("never copies the app's own sign-ins or keys onto a card, whatever path names them", async () => {
     const userData = scratchDir("card-files-app-data-");
     const home = scratchDir("card-files-home-folder-");
