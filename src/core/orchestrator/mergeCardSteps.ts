@@ -14,7 +14,7 @@ import {
 import { currentChange } from "../storage/changeProjection";
 import { carefulRepairValidation, routineRepairReviewDeferred } from "./carefulRepair";
 import { type ChangeContext, changeWords, crewSignInText, numberLabel } from "./changeContext";
-import type { ChangePublication } from "./changePublication";
+import { type ChangePublication, LOCAL_BRANCH_WORDS } from "./changePublication";
 import { type MergedStory, mergedAheadWords, mergedStory } from "./mergedStory";
 import { sameFilesOf } from "./reviewCarry";
 import { carryTakenOverReview } from "./takeoverCarry";
@@ -178,6 +178,18 @@ export class MergeCardSteps {
     let ownBranch: string | undefined;
     let selectedRequest: number | undefined;
     if (local) {
+      // The local merge lands only the task's own branch, so a story for
+      // another would never reach this card (#1119).
+      const elsewhere = await this.publication.localBranchElsewhere(taskId);
+      if (elsewhere) {
+        const given = takeStory();
+        if (given) await presentations.discardStaged(taskId, given);
+        return stop(
+          "commit",
+          LOCAL_BRANCH_WORDS.card(elsewhere.own, elsewhere.checkedOut, given !== undefined),
+          "crewmate",
+        );
+      }
       branch = await this.publication.presentationBranch(taskId).catch(() => undefined);
     } else {
       const own = this.context.locate(taskId, "open", "own");
