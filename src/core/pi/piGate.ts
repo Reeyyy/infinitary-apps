@@ -7,7 +7,7 @@ import {
   type CrewHooks,
   hookAction,
 } from "../hooks/hookStep";
-import { gateAction, piPass } from "../policy/actionKinds";
+import { editedPaths, gateAction, piPass } from "../policy/actionKinds";
 import { gateCall } from "../policy/gateCall";
 import type { SessionSpec } from "../session/session";
 import { piToolsOf } from "./toolSpec";
@@ -22,10 +22,11 @@ import { piToolsOf } from "./toolSpec";
  * The person's hooks (docs/hooks.md) run first, and their stop or ask goes
  * to the gate with the call; after a call its after-call hooks run, and a
  * hook that fails the result makes it an error carrying the hook's words.
+ * A write or edit the gate lets run is told to `spec.edits` before it runs.
  */
 export function gatePiCalls(
   session: Pick<AgentSession, "agent" | "sessionId"> | undefined,
-  spec: Pick<SessionSpec, "cwd" | "tools" | "approval" | "actionGate" | "hooks">,
+  spec: Pick<SessionSpec, "cwd" | "tools" | "approval" | "actionGate" | "hooks" | "edits">,
 ): void {
   const agent = session?.agent;
   if (!agent) return;
@@ -59,6 +60,8 @@ export function gatePiCalls(
     );
     if (verdict.run) {
       if (ran.notes.length > 0) notes.set(context.toolCall.id, ran.notes);
+      if (action.pass === "edit")
+        for (const path of editedPaths("pi", spec.cwd, name, input)) spec.edits?.(path);
       return result;
     }
     const said = beforeWords(ran.notes);

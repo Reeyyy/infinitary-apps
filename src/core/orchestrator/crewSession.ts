@@ -58,6 +58,8 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   approvalMode?: ApprovalMode;
   /** The person's turned-on hooks for this task, run at its gate (docs/hooks.md). */
   hooks?: import("../session/session").SessionSpec["hooks"];
+  /** Told each file its own write or edit tools write in the working copy (`SessionSpec.edits`). */
+  edits?: (path: string) => void;
   source?: SelfSourceFacts;
   taskId: string;
   /** The machine it runs on (D-11): "local", or the computer that runs work its task names. */
@@ -492,6 +494,7 @@ function servedCrewmateSpec(
     callbacks: spec,
     ...(spec.actionGate ? { actionGate: spec.actionGate } : {}),
     ...(spec.hooks ? { hooks: spec.hooks } : {}),
+    ...(spec.edits ? { edits: spec.edits } : {}),
     shape: {
       turns: "rolling",
       record: {

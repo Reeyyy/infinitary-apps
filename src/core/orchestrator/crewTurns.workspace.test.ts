@@ -72,6 +72,7 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
       endLiveTask: (taskId: string) => {
         live.ended.push(taskId);
       },
+      wrote: () => {},
       commitTurn: vi.fn(async (taskId: string, message: string) => {
         commits.push({ taskId, message });
         return { committed: true, sha: "abcdef0123456789", touched: ["tokyo-clock"], findings: [] };

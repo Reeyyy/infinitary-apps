@@ -63,6 +63,15 @@ export class PanelLiveBuilds {
   /** Tasks whose turn commit is called, not done: the supervisor marks the turn idle first. */
   private readonly committing: string[] = [];
   private placeIndexes = 0;
+  /**
+   * Who wrote what (`panelHolder`'s `wrote`): by top-level folder or file of
+   * the workspace, each live task whose own write or edit tool wrote there,
+   * with the order of its newest write. A task's turn commit forgets the
+   * writes it had made before it read what changed; its session's end
+   * forgets the rest.
+   */
+  private readonly writes = new Map<string, Map<string, number>>();
+  private writeOrder = 0;
 
   constructor(private readonly host: PanelLiveBuildsHost) {}
 
@@ -80,12 +89,64 @@ export class PanelLiveBuilds {
     return changedExtensionIds(this.host.options.workspaceDir).catch(() => []);
   }
 
-  /** The live task a panel with uncommitted changes belongs to (`panelHolder`). */
+  /** A live task's own write or edit tool is writing `path`, relative to the workspace. */
+  wrote(taskId: string, path: string): void {
+    if (!this.host.liveTasks.has(taskId)) return;
+    const head = path.split(/[\\/]/)[0];
+    if (!head || head === "." || head === "..") return;
+    const by = this.writes.get(head) ?? new Map<string, number>();
+    this.writeOrder += 1;
+    by.set(taskId, this.writeOrder);
+    this.writes.set(head, by);
+  }
+
+  /** Forgets a task's writes up to `upTo` (every one when absent). */
+  forget(taskId: string, upTo = Number.POSITIVE_INFINITY): void {
+    for (const [head, by] of this.writes) {
+      const order = by.get(taskId);
+      if (order === undefined || order > upTo) continue;
+      by.delete(taskId);
+      if (by.size === 0) this.writes.delete(head);
+    }
+  }
+
+  /** The tasks that wrote under one top-level folder or file, oldest write first. */
+  private writersOf(head: string): string[] {
+    const by = this.writes.get(head);
+    if (!by) return [];
+    return [...by].sort((a, b) => a[1] - b[1]).map(([taskId]) => taskId);
+  }
+
+  /** The live task a folder with uncommitted changes belongs to (`panelHolder`). */
   private async holder(id: string, ending: string | null): Promise<string | null> {
     const stamped = await readStamp(this.host.options.workspaceDir, id);
-    return panelHolder(stamped, [...this.host.liveTasks], ending, (taskId) =>
-      this.underway(taskId),
+    return panelHolder(
+      stamped,
+      [...this.host.liveTasks],
+      ending,
+      (taskId) => this.underway(taskId),
+      this.writersOf(id),
     );
+  }
+
+  /**
+   * The top-level folders and files another live task wrote and `taskId`
+   * did not: its turn commit leaves them out, a half-built folder with no
+   * entry file yet included.
+   */
+  private othersWrote(taskId: string): string[] {
+    const heads: string[] = [];
+    for (const head of this.writes.keys()) {
+      const holder = panelHolder(
+        null,
+        [...this.host.liveTasks],
+        taskId,
+        () => false,
+        this.writersOf(head),
+      );
+      if (holder !== null && holder !== taskId) heads.push(head);
+    }
+    return heads;
   }
 
   /** A live task whose turn is running now, or whose turn's commit is. */
@@ -137,8 +198,9 @@ export class PanelLiveBuilds {
    * The end of a live crewmate turn: stamp the task onto what it touched,
    * lint those extensions, commit the workspace with the report as the
    * message, and reload. A panel the task does not hold (`holder`) stays out
-   * of the commit and out of `touched`, even one saved after the read. A
-   * workspace that did not change commits nothing.
+   * of the commit and out of `touched`, even one saved after the read, and
+   * so does any other folder another live task's tools wrote and this one's
+   * did not (`othersWrote`). A workspace that did not change commits nothing.
    * Two turns can end together - a captain's choice queued behind a turn
    * starts the next one while the last one's commit runs - so the commit
    * waits for any git write still going (`serialWrite`).
@@ -147,6 +209,7 @@ export class PanelLiveBuilds {
     this.committing.push(taskId);
     const { touched, findings, commit } = await this.host
       .serialWrite(async () => {
+        const read = this.writeOrder;
         const touched: string[] = [];
         for (const id of await this.touched()) {
           if ((await this.holder(id, taskId)) === taskId) touched.push(id);
@@ -160,8 +223,11 @@ export class PanelLiveBuilds {
         }
         const commit = await commitWorkspace(this.host.options.workspaceDir, message, {
           panels: touched,
+          leaveOut: this.othersWrote(taskId),
           namingRule: this.host.options.namingRule?.() ?? null,
         });
+        // What it wrote before the read is in this commit, or left nothing to commit.
+        this.forget(taskId, read);
         return { touched, findings, commit };
       })
       .finally(() => this.committing.splice(this.committing.indexOf(taskId), 1));
