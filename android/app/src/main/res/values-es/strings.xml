@@ -3002,10 +3002,12 @@
     <string name="mergeButtonSendForReview">Enviar a revisión</string>
     <string name="mergeButtonWhenChecksPass">Fusionar cuando se superen las comprobaciones</string>
     <string name="mergeContinues">La tarea continúa después de esta fusión.</string>
+    <string name="mergeHeldCommitted">Se hizo un commit más reciente en la rama de esta tarea después de que apareciera esta tarjeta. Fusionar vuelve cuando la tarjeta muestre el commit más reciente.</string>
     <string name="mergeHeldEarlier">Una versión anterior de Infinitary mostró esta tarjeta. Fusionar vuelve cuando la tarjeta se muestre de nuevo. El cambio en sí no se movió.</string>
     <string name="mergeHeldOther">Otra solicitud de incorporación de cambios pasó a ser el cambio actual de esta tarea después de que apareciera esta tarjeta. Fusionar vuelve cuando la tarjeta la muestre.</string>
     <string name="mergeHeldPushed">Se insertó una versión más reciente después de que apareciera esta tarjeta. Fusionar vuelve cuando la tarjeta muestre la versión más reciente.</string>
     <string name="mergeHeldUnpushed">La rama de esta tarea tiene commits más recientes que no se insertaron. Fusionar vuelve cuando el tripulante los inserte y muestre esta tarjeta de nuevo.</string>
+    <string name="mergeRefusedCommitted">Se hizo un commit más reciente en la rama de esta tarea después de que apareciera esta tarjeta, así que no fusioné. Fusionar vuelve cuando la tarjeta lo muestre.</string>
     <string name="mergeRefusedEarlier">Una versión anterior de Infinitary mostró esta tarjeta, así que no fusioné. Fusionar vuelve cuando la tarjeta se muestre de nuevo.</string>
     <string name="mergeRefusedUnpushed">La rama de esta tarea tiene commits más recientes que no se insertaron, así que no fusioné. El tripulante debe insertarlos y mostrar la tarjeta de nuevo.</string>
     <string name="mergeRepairValidationEarlier">Prueba anterior: %1$s</string>

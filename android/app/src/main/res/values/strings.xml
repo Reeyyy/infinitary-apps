@@ -2902,10 +2902,12 @@
     <string name="mergeButtonSendForReview">Send for review</string>
     <string name="mergeButtonWhenChecksPass">Merge when checks pass</string>
     <string name="mergeContinues">The task continues after this merge.</string>
+    <string name="mergeHeldCommitted">A newer commit was made on this task\'s branch after this card went up. Merge returns when this card shows the newer commit.</string>
     <string name="mergeHeldEarlier">An earlier version of Infinitary showed this card. Merge returns when this card is shown again. The change itself did not move.</string>
     <string name="mergeHeldOther">Another pull request became this task\'s current change after this card went up. Merge returns when this card shows it.</string>
     <string name="mergeHeldPushed">A newer version was pushed after this card went up. Merge returns when this card shows the newer version.</string>
     <string name="mergeHeldUnpushed">This task\'s branch has newer commits that were not pushed. Merge returns when the crewmate pushes them and shows this card again.</string>
+    <string name="mergeRefusedCommitted">A newer commit was made on this task\'s branch after this card went up, so I did not merge. Merge returns when the card shows it.</string>
     <string name="mergeRefusedEarlier">An earlier version of Infinitary showed this card, so I did not merge. Merge returns when the card is shown again.</string>
     <string name="mergeRefusedUnpushed">This task\'s branch has newer commits that were not pushed, so I did not merge. The crewmate must push them and show the card again.</string>
     <string name="mergeRepairValidationEarlier">Earlier proof: %1$s</string>

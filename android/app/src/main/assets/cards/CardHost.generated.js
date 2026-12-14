@@ -81265,6 +81265,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The task continues after this merge.`;
   }
+  function mergeHeldCommitted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُنشئ إيداع أحدث على فرع هذه المهمة بعد ظهور هذه البطاقة. يعود الدمج عندما تعرض البطاقة الإيداع الأحدث.`;
+      case "de":
+        return `Nachdem diese Karte erschienen ist, wurde auf dem Branch dieser Aufgabe ein neuerer Commit erstellt. Zusammenführen ist wieder verfügbar, sobald die Karte den neueren Commit zeigt.`;
+      case "es":
+        return `Se hizo un commit más reciente en la rama de esta tarea después de que apareciera esta tarjeta. Fusionar vuelve cuando la tarjeta muestre el commit más reciente.`;
+      case "fr":
+        return `Un commit plus récent a été fait sur la branche de cette tâche après l’apparition de cette carte. Fusionner revient quand la carte affiche le commit plus récent.`;
+      case "ja":
+        return `このカードの表示後に、このタスクのブランチで新しいコミットが作られました。カードが新しいコミットを表示すると、マージが戻ります。`;
+      case "ko":
+        return `이 카드가 올라온 뒤 이 작업의 브랜치에 더 새로운 커밋이 생겼어요. 카드가 새 커밋을 보여 주면 병합이 다시 생겨요.`;
+      case "pt-BR":
+        return `Um commit mais recente foi feito no branch desta tarefa depois que este cartão apareceu. Mesclar volta quando o cartão mostrar o commit mais recente.`;
+      case "ru":
+        return `После появления этой карточки в ветке этой задачи появился более новый коммит. Слияние снова станет доступно, когда карточка покажет более новый коммит.`;
+      case "vi":
+        return `Một commit mới hơn đã được tạo trên nhánh của tác vụ này sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị commit mới hơn đó.`;
+      case "zh-Hans":
+        return `这张卡片出现后，这个任务的分支上又有了一个更新的提交。卡片显示新提交后，合并按钮会回来。`;
+      case "zh-Hant":
+        return `這張卡片出現後，這個任務的分支上又有了一個較新的提交。卡片顯示新提交後，合併按鈕會回來。`;
+      case "en-XA":
+        return `[Å ñéŵéŕ çöɱɱîţ ŵáš ɱáðé öñ ţĥîš ţášķ'š ƀŕáñçĥ áƒţéŕ ţĥîš çáŕð ŵéñţ ûþ. Ṁéŕĝé ŕéţûŕñš ŵĥéñ ţĥîš çáŕð šĥöŵš ţĥé ñéŵéŕ çöɱɱîţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A newer commit was made on this task's branch after this card went up. Merge returns when this card shows the newer commit.‬`;
+    }
+    return `A newer commit was made on this task's branch after this card went up. Merge returns when this card shows the newer commit.`;
+  }
   function mergeHeldEarlier() {
     switch (currentLanguage()) {
       case "ar":
@@ -81388,6 +81419,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This task's branch has newer commits that were not pushed. Merge returns when the crewmate pushes them and shows this card again.‬`;
     }
     return `This task's branch has newer commits that were not pushed. Merge returns when the crewmate pushes them and shows this card again.`;
+  }
+  function mergeRefusedCommitted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُنشئ إيداع أحدث على فرع هذه المهمة بعد ظهور هذه البطاقة، لذلك لم أدمج. يعود الدمج عندما تعرضه البطاقة.`;
+      case "de":
+        return `Nachdem diese Karte erschienen ist, wurde auf dem Branch dieser Aufgabe ein neuerer Commit erstellt, deshalb habe ich nicht zusammengeführt. Zusammenführen ist wieder verfügbar, sobald die Karte ihn zeigt.`;
+      case "es":
+        return `Se hizo un commit más reciente en la rama de esta tarea después de que apareciera esta tarjeta, así que no fusioné. Fusionar vuelve cuando la tarjeta lo muestre.`;
+      case "fr":
+        return `Un commit plus récent a été fait sur la branche de cette tâche après l’apparition de cette carte, donc je n’ai pas fusionné. Fusionner revient quand la carte l’affiche.`;
+      case "ja":
+        return `このカードの表示後に、このタスクのブランチで新しいコミットが作られたため、マージしませんでした。カードがそのコミットを表示すると、マージが戻ります。`;
+      case "ko":
+        return `이 카드가 올라온 뒤 이 작업의 브랜치에 더 새로운 커밋이 생겨서 병합하지 않았어요. 카드가 그 커밋을 보여 주면 병합이 다시 생겨요.`;
+      case "pt-BR":
+        return `Um commit mais recente foi feito no branch desta tarefa depois que este cartão apareceu, então não mesclei. Mesclar volta quando o cartão mostrar esse commit.`;
+      case "ru":
+        return `После появления этой карточки в ветке этой задачи появился более новый коммит, поэтому я не выполнил слияние. Слияние снова станет доступно, когда карточка покажет его.`;
+      case "vi":
+        return `Một commit mới hơn đã được tạo trên nhánh của tác vụ này sau khi thẻ này xuất hiện, nên tôi chưa gộp. Nút Gộp sẽ trở lại khi thẻ hiển thị commit đó.`;
+      case "zh-Hans":
+        return `这张卡片出现后，这个任务的分支上又有了一个更新的提交，所以我没有合并。卡片显示该提交后，合并按钮会回来。`;
+      case "zh-Hant":
+        return `這張卡片出現後，這個任務的分支上又有了一個較新的提交，所以我沒有合併。卡片顯示該提交後，合併按鈕會回來。`;
+      case "en-XA":
+        return `[Å ñéŵéŕ çöɱɱîţ ŵáš ɱáðé öñ ţĥîš ţášķ'š ƀŕáñçĥ áƒţéŕ ţĥîš çáŕð ŵéñţ ûþ, šö Î ðîð ñöţ ɱéŕĝé. Ṁéŕĝé ŕéţûŕñš ŵĥéñ ţĥé çáŕð šĥöŵš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A newer commit was made on this task's branch after this card went up, so I did not merge. Merge returns when the card shows it.‬`;
+    }
+    return `A newer commit was made on this task's branch after this card went up, so I did not merge. Merge returns when the card shows it.`;
   }
   function mergeRefusedEarlier() {
     switch (currentLanguage()) {
@@ -214257,10 +214319,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeButtonSendForReview,
     mergeButtonWhenChecksPass,
     mergeContinues,
+    mergeHeldCommitted,
     mergeHeldEarlier,
     mergeHeldOther,
     mergeHeldPushed,
     mergeHeldUnpushed,
+    mergeRefusedCommitted,
     mergeRefusedEarlier,
     mergeRefusedUnpushed,
     mergeRepairValidationEarlier,
@@ -220360,10 +220424,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeButtonSendForReview": [],
     "mergeButtonWhenChecksPass": [],
     "mergeContinues": [],
+    "mergeHeldCommitted": [],
     "mergeHeldEarlier": [],
     "mergeHeldOther": [],
     "mergeHeldPushed": [],
     "mergeHeldUnpushed": [],
+    "mergeRefusedCommitted": [],
     "mergeRefusedEarlier": [],
     "mergeRefusedUnpushed": [],
     "mergeRepairValidationEarlier": ["result"],

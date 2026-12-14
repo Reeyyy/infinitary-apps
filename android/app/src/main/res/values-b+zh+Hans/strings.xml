@@ -2802,10 +2802,12 @@
     <string name="mergeButtonSendForReview">送去审查</string>
     <string name="mergeButtonWhenChecksPass">检查通过后合并</string>
     <string name="mergeContinues">这次合并之后，任务还会继续。</string>
+    <string name="mergeHeldCommitted">这张卡片出现后，这个任务的分支上又有了一个更新的提交。卡片显示新提交后，合并按钮会回来。</string>
     <string name="mergeHeldEarlier">这张卡片是由较早版本的 Infinitary 显示的。卡片重新显示后，合并按钮会回来。更改本身没有变化。</string>
     <string name="mergeHeldOther">这张卡片出现后，另一个拉取请求成了这个任务的当前更改。卡片显示它之后，合并按钮会回来。</string>
     <string name="mergeHeldPushed">这张卡片出现后，又推送了一个更新的版本。卡片显示新版本后，合并按钮会回来。</string>
     <string name="mergeHeldUnpushed">这个任务的分支有尚未推送的更新提交。船员推送它们并重新显示这张卡片后，合并按钮会回来。</string>
+    <string name="mergeRefusedCommitted">这张卡片出现后，这个任务的分支上又有了一个更新的提交，所以我没有合并。卡片显示该提交后，合并按钮会回来。</string>
     <string name="mergeRefusedEarlier">这张卡片是由较早版本的 Infinitary 显示的，所以我没有合并。卡片重新显示后，合并按钮会回来。</string>
     <string name="mergeRefusedUnpushed">这个任务的分支有尚未推送的更新提交，所以我没有合并。船员需要推送它们并重新显示卡片。</string>
     <string name="mergeRepairValidationEarlier">先前的验证：%1$s</string>

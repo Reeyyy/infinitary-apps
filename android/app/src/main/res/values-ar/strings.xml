@@ -3302,10 +3302,12 @@
     <string name="mergeButtonSendForReview">الإرسال للمراجعة</string>
     <string name="mergeButtonWhenChecksPass">الدمج عند نجاح الفحوصات</string>
     <string name="mergeContinues">تستمر المهمة بعد هذا الدمج.</string>
+    <string name="mergeHeldCommitted">أُنشئ إيداع أحدث على فرع هذه المهمة بعد ظهور هذه البطاقة. يعود الدمج عندما تعرض البطاقة الإيداع الأحدث.</string>
     <string name="mergeHeldEarlier">عرضت نسخة سابقة من Infinitary هذه البطاقة. يعود الدمج عندما تُعرض البطاقة من جديد. التغيير نفسه لم يتغيّر.</string>
     <string name="mergeHeldOther">أصبح طلب سحب آخر هو التغيير الحالي لهذه المهمة بعد ظهور هذه البطاقة. يعود الدمج عندما تعرضه البطاقة.</string>
     <string name="mergeHeldPushed">دُفعت نسخة أحدث بعد ظهور هذه البطاقة. يعود الدمج عندما تعرض البطاقة النسخة الأحدث.</string>
     <string name="mergeHeldUnpushed">يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع. يعود الدمج عندما يدفعها فرد الطاقم ويعرض هذه البطاقة من جديد.</string>
+    <string name="mergeRefusedCommitted">أُنشئ إيداع أحدث على فرع هذه المهمة بعد ظهور هذه البطاقة، لذلك لم أدمج. يعود الدمج عندما تعرضه البطاقة.</string>
     <string name="mergeRefusedEarlier">عرضت نسخة سابقة من Infinitary هذه البطاقة، لذلك لم أدمج. يعود الدمج عندما تُعرض البطاقة من جديد.</string>
     <string name="mergeRefusedUnpushed">يحتوي فرع هذه المهمة على إيداعات أحدث لم تُدفع، لذلك لم أدمج. على فرد الطاقم أن يدفعها ويعرض البطاقة من جديد.</string>
     <string name="mergeRepairValidationEarlier">الدليل السابق: %1$s</string>

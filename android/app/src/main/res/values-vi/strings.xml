@@ -2802,10 +2802,12 @@
     <string name="mergeButtonSendForReview">Gửi đi rà soát</string>
     <string name="mergeButtonWhenChecksPass">Gộp khi các kiểm tra đạt</string>
     <string name="mergeContinues">Tác vụ sẽ tiếp tục sau lần gộp này.</string>
+    <string name="mergeHeldCommitted">Một commit mới hơn đã được tạo trên nhánh của tác vụ này sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị commit mới hơn đó.</string>
     <string name="mergeHeldEarlier">Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này. Nút Gộp sẽ trở lại khi thẻ này được hiển thị lại. Bản thân thay đổi không dịch chuyển.</string>
     <string name="mergeHeldOther">Một pull request khác đã trở thành thay đổi hiện tại của tác vụ này sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị pull request đó.</string>
     <string name="mergeHeldPushed">Một phiên bản mới hơn đã được đẩy lên sau khi thẻ này xuất hiện. Nút Gộp sẽ trở lại khi thẻ này hiển thị phiên bản mới hơn đó.</string>
     <string name="mergeHeldUnpushed">Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên. Nút Gộp sẽ trở lại khi thủy thủ đẩy chúng lên và hiển thị lại thẻ này.</string>
+    <string name="mergeRefusedCommitted">Một commit mới hơn đã được tạo trên nhánh của tác vụ này sau khi thẻ này xuất hiện, nên tôi chưa gộp. Nút Gộp sẽ trở lại khi thẻ hiển thị commit đó.</string>
     <string name="mergeRefusedEarlier">Một phiên bản Infinitary cũ hơn đã hiển thị thẻ này, nên tôi chưa gộp. Nút Gộp sẽ trở lại khi thẻ được hiển thị lại.</string>
     <string name="mergeRefusedUnpushed">Nhánh của tác vụ này có các commit mới hơn chưa được đẩy lên, nên tôi chưa gộp. Thủy thủ phải đẩy chúng lên và hiển thị lại thẻ.</string>
     <string name="mergeRepairValidationEarlier">Kiểm chứng trước đó: %1$s</string>

@@ -195,6 +195,16 @@ export type CheckWatcherHost = {
    * never read.
    */
   readUnpushed?(taskId: string): Promise<void>;
+  /**
+   * The task's change is local-only and a merge card offered it (#483):
+   * its version is the working copy's committed tip, nothing is read where
+   * the project lives, and the watch reads that tip (`readLocalTip`) when
+   * the crewmate's work ends and while its merge card waits on the version,
+   * as it reads a pushed branch. Absent = no local change is read.
+   */
+  readsLocal?(record: TaskRecord): boolean;
+  /** Record the working copy's committed tip (`TaskDelivery.localTip`). */
+  readLocalTip?(taskId: string): Promise<void>;
 };
 
 type SettledWakeFacts = Extract<WakeFacts, { kind: "checks-settled" }>;
@@ -291,11 +301,11 @@ export class CheckWatcher {
     );
   }
 
-  /** A named pull request, or a branch-only change the app reads (`readsBranch`). */
+  /** A named pull request, or a branch-only or local change the app reads (`readsBranch`, `readsLocal`). */
   private watchesChange(record: TaskRecord): boolean {
     const delivery = record.delivery;
     if (delivery?.ciWatch || delivery?.prNumber !== undefined) return true;
-    return this.host.readsBranch?.(record) === true;
+    return this.host.readsBranch?.(record) === true || this.host.readsLocal?.(record) === true;
   }
 
   private lastRead(record: TaskRecord): number {
@@ -370,6 +380,14 @@ export class CheckWatcher {
     }
     const after = this.host.tasks.get(record.id);
     if (!after || TaskService.isClosed(after)) return;
+    // A local change has nothing where the project lives to read: its
+    // version is its working copy's tip, and a failed read holds nothing.
+    if (after.delivery?.prNumber === undefined && this.host.readsLocal?.(after) === true) {
+      await this.host.readLocalTip?.(record.id).catch((caught: unknown) => {
+        console.warn("[crew] could not read a local task's committed tip:", caught);
+      });
+      return;
+    }
     // A comment reading that fails, a spent allowance included, waits for a later pass.
     if (after.delivery?.prNumber !== undefined)
       await this.host.readComments?.(record.id).catch((caught: unknown) => {

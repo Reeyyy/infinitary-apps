@@ -3002,10 +3002,12 @@
     <string name="mergeButtonSendForReview">Enviar para revisão</string>
     <string name="mergeButtonWhenChecksPass">Mesclar quando as verificações passarem</string>
     <string name="mergeContinues">A tarefa continua depois desta mesclagem.</string>
+    <string name="mergeHeldCommitted">Um commit mais recente foi feito no branch desta tarefa depois que este cartão apareceu. Mesclar volta quando o cartão mostrar o commit mais recente.</string>
     <string name="mergeHeldEarlier">Uma versão anterior do Infinitary mostrou este cartão. Mesclar volta quando o cartão for mostrado de novo. A mudança em si continua igual.</string>
     <string name="mergeHeldOther">Outra solicitação de pull virou a mudança atual desta tarefa depois que este cartão apareceu. Mesclar volta quando o cartão mostrá-la.</string>
     <string name="mergeHeldPushed">Uma versão mais recente recebeu push depois que este cartão apareceu. Mesclar volta quando o cartão mostrar a versão mais recente.</string>
     <string name="mergeHeldUnpushed">O branch desta tarefa tem commits mais recentes que não receberam push. Mesclar volta quando o tripulante fizer push deles e mostrar este cartão de novo.</string>
+    <string name="mergeRefusedCommitted">Um commit mais recente foi feito no branch desta tarefa depois que este cartão apareceu, então não mesclei. Mesclar volta quando o cartão mostrar esse commit.</string>
     <string name="mergeRefusedEarlier">Uma versão anterior do Infinitary mostrou este cartão, então não mesclei. Mesclar volta quando o cartão for mostrado de novo.</string>
     <string name="mergeRefusedUnpushed">O branch desta tarefa tem commits mais recentes que não receberam push, então não mesclei. O tripulante precisa fazer push deles e mostrar o cartão de novo.</string>
     <string name="mergeRepairValidationEarlier">Prova anterior: %1$s</string>

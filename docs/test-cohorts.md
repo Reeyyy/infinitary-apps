@@ -176,6 +176,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/orchestrator/carefulRepair.story.integration.test.ts` | real git with an isolated forge, at the run’s own priority; publishes an approved repair or refuses an attestation it cannot supply | 5 s default |
 | `src/core/orchestrator/changePublication.mergedStory.test.ts` | real git at the run's own priority | 5 s default (Mac slowest case 0.32 s) |
 | `src/core/orchestrator/mergeCard.unpushed.test.ts` | real git: a task working copy, a bare origin it pushes to and commits it never pushes, at the run's own priority | 5 s default (Mac slowest of ten 1.7 s) |
+| `src/core/orchestrator/crewmateCards.localRework.test.ts` | real git: a local-only task's working copy and the commits its crewmate makes there, at the run's own priority | 5 s default (Mac slowest of ten 1.7 s) |
 | `src/core/orchestrator/changePublication.record.test.ts` | real git at the run's own priority | 5 s default (Mac slowest case 1.44 s) |
 | `src/core/orchestrator/changePublication.publicationApproval.test.ts` | real git at the run's own priority | 5 s default (Mac fastest of ten 0.61 s, slowest case) |
 | `src/core/orchestrator/changePublication.deliveryMove.test.ts` | real git at the run's own priority | 5 s default (Mac fastest of five 0.95 s) |

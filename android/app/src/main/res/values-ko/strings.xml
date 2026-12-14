@@ -2802,10 +2802,12 @@
     <string name="mergeButtonSendForReview">검토 요청 보내기</string>
     <string name="mergeButtonWhenChecksPass">검사를 통과하면 병합</string>
     <string name="mergeContinues">이 병합 뒤에도 작업은 계속돼요.</string>
+    <string name="mergeHeldCommitted">이 카드가 올라온 뒤 이 작업의 브랜치에 더 새로운 커밋이 생겼어요. 카드가 새 커밋을 보여 주면 병합이 다시 생겨요.</string>
     <string name="mergeHeldEarlier">이전 버전의 Infinitary가 이 카드를 보여 줬어요. 카드가 다시 표시되면 병합이 다시 생겨요. 변경 자체는 그대로예요.</string>
     <string name="mergeHeldOther">이 카드가 올라온 뒤 다른 끌어오기 요청이 이 작업의 현재 변경이 됐어요. 카드가 그것을 보여 주면 병합이 다시 생겨요.</string>
     <string name="mergeHeldPushed">이 카드가 올라온 뒤 더 새로운 버전이 푸시됐어요. 카드가 새 버전을 보여 주면 병합이 다시 생겨요.</string>
     <string name="mergeHeldUnpushed">이 작업의 브랜치에 푸시되지 않은 새 커밋이 있어요. 선원이 그 커밋을 푸시하고 이 카드를 다시 보여 주면 병합이 다시 생겨요.</string>
+    <string name="mergeRefusedCommitted">이 카드가 올라온 뒤 이 작업의 브랜치에 더 새로운 커밋이 생겨서 병합하지 않았어요. 카드가 그 커밋을 보여 주면 병합이 다시 생겨요.</string>
     <string name="mergeRefusedEarlier">이전 버전의 Infinitary가 이 카드를 보여 줘서 병합하지 않았어요. 카드가 다시 표시되면 병합이 다시 생겨요.</string>
     <string name="mergeRefusedUnpushed">이 작업의 브랜치에 푸시되지 않은 새 커밋이 있어서 병합하지 않았어요. 선원이 그 커밋을 푸시하고 카드를 다시 보여 줘야 해요.</string>
     <string name="mergeRepairValidationEarlier">이전 검증: %1$s</string>

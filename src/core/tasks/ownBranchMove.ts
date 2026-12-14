@@ -38,6 +38,7 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
       prBase: undefined,
       headSha: undefined,
       unpushed: undefined,
+      localTip: undefined,
       checks: undefined,
       ci: undefined,
       ciAt: undefined,
