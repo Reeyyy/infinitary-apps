@@ -846,6 +846,58 @@ class PhoneScreensTest {
     }
 
     /*
+     * INF-13064: on a wide window, a message sent from Home while a task's record shows in the sidebar names the task the
+     * record shows as `taskId`, and no card, as the iPhone's `testMessageContextFollowsTheShownEntry` reads its message
+     * context; once the record closes, the card on Home is named again. Each test sends once: the box holds its next
+     * message until the computer's last turn moves past the first.
+     */
+
+    /** The several-projects board with Tasks open in the sidebar and the record of a task that is part of another. */
+    private fun recordBesideHome(): Triple<StandInComputer, JsonElement, JsonElement> {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["parentId"].text != null && it["waitingCardId"].text == null }
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
+        inReach(computer)
+        openSide("tab-tasks")
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
+        return Triple(computer, board, task)
+    }
+
+    /** The hint fields of the message Home's box sends with `words`. */
+    private fun hintSent(computer: StandInComputer, words: String): Map<String, String?> {
+        val before = computer.invokes.size
+        compose.onNodeWithTag("message-input").performTextInput(words)
+        compose.onNodeWithTag("send-button").performClick()
+        until { computer.invokes.drop(before).any { it["channel"].text == PhoneRequest.`converse`.raw } }
+        val sent = computer.invokes.drop(before).last { it["channel"].text == PhoneRequest.`converse`.raw }["args"].list[0]
+        assertEquals(words, sent["text"].text)
+        return listOf("taskId", "visibleCardId", "pastCardId").filter { sent[it] != null }.associateWith { sent[it].text }
+    }
+
+    @Test @Config(qualifiers = WIDE) fun aMessageBesideAnOpenRecordNamesItsTask() {
+        val (computer, _, task) = recordBesideHome()
+        assertEquals(mapOf("taskId" to task["id"].text), hintSent(computer, "What is this one waiting on?"))
+    }
+
+    @Test @Config(qualifiers = WIDE) fun aMessageBesideARecordARelatedKeyMovedNamesThatTask() {
+        val (computer, board, task) = recordBesideHome()
+        val parent = board["tasks"].list.single { it["id"].text == task["parentId"].text }
+        compose.onNodeWithTag("task-record-key-${parent["key"].text}").performClick()
+        compose.onNodeWithTag("task-record-title").assertTextEquals(parent["title"].text!!)
+        assertEquals(mapOf("taskId" to parent["id"].text), hintSent(computer, "How far along is the whole of it?"))
+    }
+
+    @Test @Config(qualifiers = WIDE) fun aMessageAfterTheRecordClosesNamesTheCardOnHome() {
+        val (computer, _, _) = recordBesideHome()
+        compose.onNodeWithTag("record-back").performClick()
+        compose.onNodeWithTag("task-record").assertDoesNotExist()
+        // The Home fixture's first card leads the row (homeShowsTheComputersCardsOnTheStage reads its title there).
+        assertEquals(mapOf("visibleCardId" to "c-chart"), hintSent(computer, "Chart it after the survey"))
+    }
+
+    /*
      * The approved plan's pictures (INF-10335): each new screen in dark, Arabic, 200% text and a wide tablet beside the
      * light compact pictures above. Each walk asserts the view it pictures is on screen, so a look that loses the view,
      * such as a wide window without the sidebar's tabs, fails rather than picturing something else.

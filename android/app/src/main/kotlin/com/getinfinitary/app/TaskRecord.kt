@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -103,10 +104,11 @@ import kotlinx.serialization.json.JsonPrimitive
  * tabs. Info holds what needs attention, the relations, goal and what it does now; Crewmate holds the transcript, the
  * working line with Stop, and the steer box; the other tabs end with the record bar: Drop task, and Start, Continue, Try
  * again, Start again, Show the card or Done as the Mac offers. The open record reads itself again each second while
- * the computer is in reach. Ctrl+C stops a working crewmate, Ctrl+Enter sends a steer.
+ * the computer is in reach. Ctrl+C stops a working crewmate, Ctrl+Enter sends a steer. `shows` hears the task the record
+ * shows, a related key's included, and null once it leaves the screen, for Home's message to name.
  */
 @Composable
-fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: () -> Unit) {
+fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: () -> Unit, shows: (String?) -> Unit) {
     val palette = LocalPalette.current
     val scope = rememberCoroutineScope()
     val liveCards by session.cards.collectAsState()
@@ -118,6 +120,10 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
     val notice by session.changeNotice.collectAsState()
     var opened by rememberSaveable { mutableStateOf(id) }
     LaunchedEffect(id) { opened = id }
+    DisposableEffect(opened) {
+        shows(opened)
+        onDispose { shows(null) }
+    }
     val listed = board?.tasks?.firstOrNull { it.id == opened }
     var detail by remember(opened) { mutableStateOf<PhoneTask?>(null) }
     var crew by remember(opened) { mutableStateOf<PhoneCrew?>(null) }

@@ -78,7 +78,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.getinfinitary.kit.PhoneMessageCard
+import com.getinfinitary.kit.PhoneMessageHint
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneNotice
 import com.getinfinitary.kit.PhoneOwnThemes
@@ -164,6 +164,9 @@ fun PhoneWorkspace(
     var tab by rememberSaveable { mutableStateOf(PhoneTab.Home) }
     var rail by rememberSaveable { mutableStateOf(PhoneTab.Tasks) }
     var record by rememberSaveable { mutableStateOf<String?>(null) }
+    // The task whose record is on screen, which a related key may have moved from `record`; null while no record shows.
+    // Only a send reads it, so a record opening or closing recomposes nothing here.
+    var recordTask by remember { mutableStateOf<String?>(null) }
     var sheet by rememberSaveable { mutableStateOf(PhoneSheet.None) }
     // The Settings page a panel's pointing opened Settings at.
     var settingsAt by remember { mutableStateOf<String?>(null) }
@@ -302,7 +305,7 @@ fun PhoneWorkspace(
         fun side(which: PhoneTab, modifier: Modifier) {
             val open = record
             if (open != null && (wide || which == PhoneTab.Tasks || which == PhoneTab.Activity)) {
-                RecordPane(session, open, focus, onClose = { record = null }, modifier)
+                RecordPane(session, open, focus, onClose = { record = null }, shows = { recordTask = it }, modifier)
             } else when (which) {
                 PhoneTab.Tasks -> TasksPane(session, focus, findAsked, ::openTask, modifier)
                 PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier)
@@ -344,10 +347,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, recordShown, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, { recordTask }, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, recordShown, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, stage, bodies, scene, focus.focus, { recordTask }, haze, frosted, over("message-box", 24.dp), { sheet = PhoneSheet.Conversation }, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -469,7 +472,7 @@ private fun HomeColumn(
     bodies: MutableMap<String, Int>,
     scene: CrewSceneHost,
     focus: String?,
-    recordShown: Boolean,
+    recordTask: () -> String?,
     haze: HazeState,
     frosted: Boolean,
     over: OverScene?,
@@ -479,7 +482,7 @@ private fun HomeColumn(
     var inView by remember { mutableStateOf<com.getinfinitary.kit.PhoneCard?>(null) }
     Column(modifier.fillMaxHeight().imePadding()) {
         HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels) { inView = it }
-        MessageBox(session, draft, focus, { PhoneMessageCard.visible(inView, recordShown) }, haze, frosted, over, openConversation)
+        MessageBox(session, draft, focus, { PhoneMessageHint.fields(inView, recordTask()) }, haze, frosted, over, openConversation)
     }
 }
 
@@ -522,7 +525,7 @@ private fun TabStrip(tabs: List<PhoneTab>, selected: PhoneTab, haze: HazeState, 
  * it once the gesture commits; a cancelled gesture puts it back.
  */
 @Composable
-private fun RecordPane(session: PhoneSession, id: String, focus: ProjectFocus, onClose: () -> Unit, modifier: Modifier) {
+private fun RecordPane(session: PhoneSession, id: String, focus: ProjectFocus, onClose: () -> Unit, shows: (String?) -> Unit, modifier: Modifier) {
     var progress by remember { mutableFloatStateOf(0f) }
     PredictiveBackHandler { gestures ->
         try {
@@ -541,6 +544,6 @@ private fun RecordPane(session: PhoneSession, id: String, focus: ProjectFocus, o
             alpha = 1f - 0.3f * progress
         },
     ) {
-        TaskRecord(session, id, focus, onClose)
+        TaskRecord(session, id, focus, onClose, shows)
     }
 }

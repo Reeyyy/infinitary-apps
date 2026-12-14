@@ -80,7 +80,7 @@ private const val READING_MS = 15_000L
  */
 @Composable
 fun MessageBox(
-    session: PhoneSession, draft: MessageDraft, focus: String?, cardInView: () -> String?, haze: HazeState, frosted: Boolean, over: OverScene?,
+    session: PhoneSession, draft: MessageDraft, focus: String?, hint: () -> Map<String, String>, haze: HazeState, frosted: Boolean, over: OverScene?,
     openConversation: () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -132,14 +132,14 @@ fun MessageBox(
         val words = text
         val pictures = photos.toList()
         // Reading only, words alone go, as one plain string, as the iPhone sends them. A project focus goes with the
-        // words as a window's focus does on the Mac; All projects says nothing. The card in view goes as a hint, never as
-        // the message's topic.
+        // words as a window's focus does on the Mac; All projects says nothing. The open record's task or the card in view
+        // goes as a hint, never as the message's topic (`PhoneMessageHint`).
         val args: List<JsonElement> = if (!canChange) listOf(JsonPrimitive(words)) else listOf(
             JsonObject(buildMap {
                 put("text", JsonPrimitive(words))
                 put("images", JsonArray(pictures.map { it.wire }))
                 focus?.let { put("focusedProjectId", JsonPrimitive(it)) }
-                cardInView()?.let { put("visibleCardId", JsonPrimitive(it)) }
+                hint().forEach { (field, id) -> put(field, JsonPrimitive(id)) }
             }),
         )
         val mark = TurnMark.of(lastTurn)
