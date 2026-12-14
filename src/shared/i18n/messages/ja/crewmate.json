@@ -43,6 +43,8 @@
   "crewmateMoveCancelAsked": "{to} への移動を取り消しています。{from} が取り消しを確認すると {from} に残ります",
   "crewmateMoveCancelConfirmed": "{computer} が取り消しを確認したため、そちらに残ります",
   "crewmateMoveCancelled": "{to} への移動は取り消されました。{from} に残ります",
+  "crewmateMoveReviewAsksFirstmate": "一等航海士が独立レビューに答える",
+  "crewmateMoveReviewReadsValidation": "独立レビューが実地検証を読む",
   "crewmateMoveSourceConfirms": "{computer} が移動を確認する",
   "crewmateMoveSourceSilent": "{computer} は接続されていますが応答しないため、そちらでは移動を続けられません",
   "crewmateNoOutput": "出力なし",

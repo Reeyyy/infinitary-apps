@@ -1759,6 +1759,8 @@
     <string name="crewmateMoveCancelAsked">A mudança para %2$s está sendo cancelada; ela fica em %1$s quando %1$s confirmar o cancelamento</string>
     <string name="crewmateMoveCancelConfirmed">%1$s confirmou o cancelamento, então ela fica lá</string>
     <string name="crewmateMoveCancelled">A mudança para %2$s foi cancelada; ela fica em %1$s</string>
+    <string name="crewmateMoveReviewAsksFirstmate">seu imediato responder à revisão independente</string>
+    <string name="crewmateMoveReviewReadsValidation">a revisão independente ler a validação ao vivo</string>
     <string name="crewmateMoveSourceConfirms">%1$s confirmar a mudança</string>
     <string name="crewmateMoveSourceSilent">%1$s está conectado, mas não responde, então a mudança não pode continuar lá</string>
     <string name="crewmateNoOutput">sem saída</string>

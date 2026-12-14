@@ -1623,6 +1623,8 @@
     <string name="crewmateMoveCancelAsked">%2$s への移動を取り消しています。%1$s が取り消しを確認すると %1$s に残ります</string>
     <string name="crewmateMoveCancelConfirmed">%1$s が取り消しを確認したため、そちらに残ります</string>
     <string name="crewmateMoveCancelled">%2$s への移動は取り消されました。%1$s に残ります</string>
+    <string name="crewmateMoveReviewAsksFirstmate">一等航海士が独立レビューに答える</string>
+    <string name="crewmateMoveReviewReadsValidation">独立レビューが実地検証を読む</string>
     <string name="crewmateMoveSourceConfirms">%1$s が移動を確認する</string>
     <string name="crewmateMoveSourceSilent">%1$s は接続されていますが応答しないため、そちらでは移動を続けられません</string>
     <string name="crewmateNoOutput">出力なし</string>

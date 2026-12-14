@@ -1759,6 +1759,8 @@
     <string name="crewmateMoveCancelAsked">Son déplacement vers %2$s est en cours d\'annulation ; elle reste sur %1$s dès que %1$s confirme l\'annulation</string>
     <string name="crewmateMoveCancelConfirmed">%1$s a confirmé l\'annulation, donc elle reste là-bas</string>
     <string name="crewmateMoveCancelled">Son déplacement vers %2$s a été annulé ; elle reste sur %1$s</string>
+    <string name="crewmateMoveReviewAsksFirstmate">votre second répond à sa revue indépendante</string>
+    <string name="crewmateMoveReviewReadsValidation">sa revue indépendante a lu la validation en direct</string>
     <string name="crewmateMoveSourceConfirms">%1$s confirme le déplacement</string>
     <string name="crewmateMoveSourceSilent">%1$s est connecté mais ne répond pas, donc le déplacement ne peut pas continuer là-bas</string>
     <string name="crewmateNoOutput">aucune sortie</string>

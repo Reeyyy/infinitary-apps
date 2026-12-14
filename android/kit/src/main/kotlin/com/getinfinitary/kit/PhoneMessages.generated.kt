@@ -1490,6 +1490,8 @@ object PhoneMessages {
     fun `crewmateMoveCancelAsked`(`from`: String, `to`: String): String = PhoneWords.format("crewmateMoveCancelAsked", listOf(`from`, `to`))
     fun `crewmateMoveCancelConfirmed`(`computer`: String): String = PhoneWords.format("crewmateMoveCancelConfirmed", listOf(`computer`))
     fun `crewmateMoveCancelled`(`from`: String, `to`: String): String = PhoneWords.format("crewmateMoveCancelled", listOf(`from`, `to`))
+    fun `crewmateMoveReviewAsksFirstmate`(): String = PhoneWords.format("crewmateMoveReviewAsksFirstmate", listOf())
+    fun `crewmateMoveReviewReadsValidation`(): String = PhoneWords.format("crewmateMoveReviewReadsValidation", listOf())
     fun `crewmateMoveSourceConfirms`(`computer`: String): String = PhoneWords.format("crewmateMoveSourceConfirms", listOf(`computer`))
     fun `crewmateMoveSourceSilent`(`computer`: String): String = PhoneWords.format("crewmateMoveSourceSilent", listOf(`computer`))
     fun `crewmateNoOutput`(): String = PhoneWords.format("crewmateNoOutput", listOf())

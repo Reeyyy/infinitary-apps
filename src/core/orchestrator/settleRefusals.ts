@@ -14,6 +14,7 @@ import {
   standingApprovals,
 } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
+import { readsBuilder } from "./reviewCopy";
 import type { OpenMergeAction, SettleServiceHost } from "./settleHost";
 import { unlandedWorkText } from "./settleWords";
 import { mergesInOwnBatch } from "./workShape";
@@ -95,18 +96,27 @@ export function unlandedWorkRefusal(
   work: { dirty: boolean; unlandedCommits: number },
 ): SettleRefusal {
   const task = { id: record.id, key: record.key || record.id, title: record.title };
-  const keepMode = opensPullRequest(host.taskDelivery(record.id)) ? "merge-pr" : "land";
+  // A review's copy is read, never delivered: there is nothing of it to merge.
+  const keepMode = readsBuilder(record)
+    ? undefined
+    : opensPullRequest(host.taskDelivery(record.id))
+      ? "merge-pr"
+      : "land";
   const ways: SettleWay[] = [
     {
       label: "Discard anyway",
       tool: "settle_task",
       args: { task_id: record.id, mode: "discard", confirm: true },
     },
-    {
-      label: `${inLanguage(SOURCE_LANGUAGE, () => (keepMode === "merge-pr" ? mergeWordsFor(host.taskDelivery(record.id), inOwnBatch(host, record.id)) : MERGE_WORDS.land))} instead`,
-      tool: "settle_task",
-      args: { task_id: record.id, mode: keepMode },
-    },
+    ...(keepMode
+      ? [
+          {
+            label: `${inLanguage(SOURCE_LANGUAGE, () => (keepMode === "merge-pr" ? mergeWordsFor(host.taskDelivery(record.id), inOwnBatch(host, record.id)) : MERGE_WORDS.land))} instead`,
+            tool: "settle_task" as const,
+            args: { task_id: record.id, mode: keepMode },
+          },
+        ]
+      : []),
   ];
   const text = unlandedWorkText(task, work, keepMode);
   return { refused: "unlanded-work", task, tasks: [], ways, text };

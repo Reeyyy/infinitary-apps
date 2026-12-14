@@ -52,6 +52,8 @@
   "crewmateMoveCancelAsked": "Перенос задачи на компьютер {to} отменяется; она останется на компьютере {from}, как только {from} подтвердит отмену",
   "crewmateMoveCancelConfirmed": "Компьютер {computer} подтвердил отмену, поэтому задача остаётся там",
   "crewmateMoveCancelled": "Перенос задачи на компьютер {to} отменён; она остаётся на компьютере {from}",
+  "crewmateMoveReviewAsksFirstmate": "ваш старпом ответит на независимое ревью",
+  "crewmateMoveReviewReadsValidation": "независимое ревью прочтёт проверку вживую",
   "crewmateMoveSourceConfirms": "компьютер {computer} подтвердит перенос",
   "crewmateMoveSourceSilent": "Компьютер {computer} подключён, но не отвечает, поэтому перенос там не может продолжиться",
   "crewmateNoOutput": "нет вывода",

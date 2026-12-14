@@ -43,6 +43,8 @@
   "crewmateMoveCancelAsked": "{to}(으)로의 이동을 취소하는 중이에요. {from}이(가) 취소를 확인하면 {from}에 남아요",
   "crewmateMoveCancelConfirmed": "{computer}이(가) 취소를 확인해서 그곳에 남아요",
   "crewmateMoveCancelled": "{to}(으)로의 이동이 취소됐어요. {from}에 남아요",
+  "crewmateMoveReviewAsksFirstmate": "일등항해사가 독립 검토에 답하면",
+  "crewmateMoveReviewReadsValidation": "독립 검토가 실제 검증을 읽으면",
   "crewmateMoveSourceConfirms": "{computer}이(가) 이동을 확인하면",
   "crewmateMoveSourceSilent": "{computer}은(는) 연결되어 있지만 응답하지 않아서 그곳에서는 이동을 이어갈 수 없어요",
   "crewmateNoOutput": "출력 없음",

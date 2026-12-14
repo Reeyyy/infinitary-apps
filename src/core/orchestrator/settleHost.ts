@@ -8,6 +8,7 @@ import type { RepoDelivery } from "@shared/repos";
 import type { Deliverable } from "@shared/routingPolicy";
 import type { NamingRule } from "@shared/runbooks";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
+import type { Unpushed } from "@shared/workCopies";
 import type { ComputerCopiesSide } from "../computers/copies";
 import type { ForgePull } from "../forge";
 import type { EmittedCardInput } from "../session/tools";
@@ -182,6 +183,8 @@ export type SettleServiceHost = {
    */
   placed?: {
     workStatus(taskId: string): Promise<{ dirty: boolean; unlandedCommits: number } | null>;
+    /** The commits its checkout there holds past `pushed` (`unpushedCommits`). */
+    unpushed?(taskId: string, pushed: string): Promise<Unpushed | undefined | null>;
     bringBranchHome(taskId: string): Promise<string | undefined>;
     retireClosedCopy?(
       taskId: string,

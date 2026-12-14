@@ -43,6 +43,8 @@
   "crewmateMoveCancelAsked": "Đang hủy việc chuyển sang {to}; tác vụ sẽ ở lại trên {from} khi {from} xác nhận hủy",
   "crewmateMoveCancelConfirmed": "{computer} đã xác nhận hủy, nên tác vụ ở lại đó",
   "crewmateMoveCancelled": "Việc chuyển sang {to} đã bị hủy; tác vụ ở lại trên {from}",
+  "crewmateMoveReviewAsksFirstmate": "thuyền phó của bạn trả lời đánh giá độc lập",
+  "crewmateMoveReviewReadsValidation": "đánh giá độc lập đọc phần kiểm chứng trực tiếp",
   "crewmateMoveSourceConfirms": "{computer} xác nhận việc di chuyển",
   "crewmateMoveSourceSilent": "{computer} đang kết nối nhưng không phản hồi, nên việc di chuyển không thể tiếp tục ở đó",
   "crewmateNoOutput": "không có đầu ra",

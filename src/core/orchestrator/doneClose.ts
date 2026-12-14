@@ -10,8 +10,10 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import { type SettleRefusal, TaskGraphRefusal } from "../tasks/taskGraph";
 import { carriedOnClose, TaskService } from "../tasks/taskService";
+import { holdsUnmergedWork, type UnmergedWork } from "../workspace/unmergedWork";
 import { cardEmitter } from "./cardEmit";
 import type { DeclaredCloses } from "./declaredCloses";
+import { reviewOwnWork } from "./reviewCopy";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import { describeStatus, type SettleService } from "./settleService";
@@ -389,7 +391,13 @@ export class DoneClose {
     evidence: string | undefined,
   ): Promise<ReadFacts> {
     const facts: DeliveryFact[] = [];
-    const read: ReadFacts = { facts, ownOpen: [], merged: undefined, work: undefined };
+    const read: ReadFacts = {
+      facts,
+      ownOpen: [],
+      merged: undefined,
+      work: undefined,
+      held: undefined,
+    };
     const namedPull =
       named && "pull" in named
         ? named.pull
@@ -477,6 +485,7 @@ export class DoneClose {
                 strict: true,
               }))().catch(() => null);
       read.work = work;
+      read.held = work ? await reviewOwnWork(record, work, this.host.placed) : work;
       // No copy there now (undefined) says nothing: no save, and no reading to call clean.
       if (work === null)
         facts.push({ kind: "work", basis: "unread", text: "Its working copy could not be read" });
@@ -656,7 +665,7 @@ export class DoneClose {
     if (batch)
       // i18n-exempt: served to the first mate as the close's refusal, never shown to a person
       return `it is the recorded repair of ${batch}, and the batch record holds no answer of its to that hold. Steer its crewmate to answer it with check_change's batch (a fix, a send-back, or a rerun that passed), or try the batch again with app_change's project-batch-answer; the hold also ends once its failed checks pass when run again. Closed now, it leaves the batch held with no repair.`;
-    const unmerged = read.work && (read.work.dirty || read.work.unlandedCommits > 0);
+    const unmerged = read.held && holdsUnmergedWork(read.held);
     const elsewhere = read.merged !== undefined || why === "released" || carrier !== undefined;
     if (record.status === "open" && !elsewhere)
       return "it has not started, and the close names nowhere else its work went; name the task carrying it on, or the pull request, commit or release that delivered it.";
@@ -818,6 +827,8 @@ type ReadFacts = {
   ownOpen: number[];
   /** What reads merged: a pull request, or a commit on the main branch. */
   merged: { pull: ForgePull } | { commit: string } | undefined;
-  /** Its working copy; null when it could not be read, undefined when it has none. */
-  work: { dirty: boolean; unlandedCommits: number } | null | undefined;
+  /** Its working copy, which the close saves; null when it could not be read, undefined when it has none. */
+  work: UnmergedWork | null | undefined;
+  /** What of `work` is its own, which the proof hold reads: a review's leaves out its builder's version. */
+  held: UnmergedWork | null | undefined;
 };

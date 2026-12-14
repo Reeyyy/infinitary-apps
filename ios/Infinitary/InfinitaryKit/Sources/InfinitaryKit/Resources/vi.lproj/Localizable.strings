@@ -1417,6 +1417,8 @@
 "crewmateMoveCancelAsked" = "Đang hủy việc chuyển sang %2$@; tác vụ sẽ ở lại trên %1$@ khi %1$@ xác nhận hủy";
 "crewmateMoveCancelConfirmed" = "%1$@ đã xác nhận hủy, nên tác vụ ở lại đó";
 "crewmateMoveCancelled" = "Việc chuyển sang %2$@ đã bị hủy; tác vụ ở lại trên %1$@";
+"crewmateMoveReviewAsksFirstmate" = "thuyền phó của bạn trả lời đánh giá độc lập";
+"crewmateMoveReviewReadsValidation" = "đánh giá độc lập đọc phần kiểm chứng trực tiếp";
 "crewmateMoveSourceConfirms" = "%1$@ xác nhận việc di chuyển";
 "crewmateMoveSourceSilent" = "%1$@ đang kết nối nhưng không phản hồi, nên việc di chuyển không thể tiếp tục ở đó";
 "crewmateNoOutput" = "không có đầu ra";

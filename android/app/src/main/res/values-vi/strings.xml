@@ -1623,6 +1623,8 @@
     <string name="crewmateMoveCancelAsked">Đang hủy việc chuyển sang %2$s; tác vụ sẽ ở lại trên %1$s khi %1$s xác nhận hủy</string>
     <string name="crewmateMoveCancelConfirmed">%1$s đã xác nhận hủy, nên tác vụ ở lại đó</string>
     <string name="crewmateMoveCancelled">Việc chuyển sang %2$s đã bị hủy; tác vụ ở lại trên %1$s</string>
+    <string name="crewmateMoveReviewAsksFirstmate">thuyền phó của bạn trả lời đánh giá độc lập</string>
+    <string name="crewmateMoveReviewReadsValidation">đánh giá độc lập đọc phần kiểm chứng trực tiếp</string>
     <string name="crewmateMoveSourceConfirms">%1$s xác nhận việc di chuyển</string>
     <string name="crewmateMoveSourceSilent">%1$s đang kết nối nhưng không phản hồi, nên việc di chuyển không thể tiếp tục ở đó</string>
     <string name="crewmateNoOutput">không có đầu ra</string>

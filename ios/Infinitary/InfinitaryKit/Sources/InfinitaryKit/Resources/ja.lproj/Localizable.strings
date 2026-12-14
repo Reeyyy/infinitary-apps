@@ -1417,6 +1417,8 @@
 "crewmateMoveCancelAsked" = "%2$@ への移動を取り消しています。%1$@ が取り消しを確認すると %1$@ に残ります";
 "crewmateMoveCancelConfirmed" = "%1$@ が取り消しを確認したため、そちらに残ります";
 "crewmateMoveCancelled" = "%2$@ への移動は取り消されました。%1$@ に残ります";
+"crewmateMoveReviewAsksFirstmate" = "一等航海士が独立レビューに答える";
+"crewmateMoveReviewReadsValidation" = "独立レビューが実地検証を読む";
 "crewmateMoveSourceConfirms" = "%1$@ が移動を確認する";
 "crewmateMoveSourceSilent" = "%1$@ は接続されていますが応答しないため、そちらでは移動を続けられません";
 "crewmateNoOutput" = "出力なし";

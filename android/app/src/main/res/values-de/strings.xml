@@ -1691,6 +1691,8 @@
     <string name="crewmateMoveCancelAsked">Ihr Umzug auf %2$s wird abgebrochen; sie bleibt auf %1$s, sobald %1$s den Abbruch bestätigt</string>
     <string name="crewmateMoveCancelConfirmed">%1$s hat den Abbruch bestätigt, deshalb bleibt sie dort</string>
     <string name="crewmateMoveCancelled">Ihr Umzug auf %2$s wurde abgebrochen; sie bleibt auf %1$s</string>
+    <string name="crewmateMoveReviewAsksFirstmate">dein erster Offizier seinem unabhängigen Review antwortet</string>
+    <string name="crewmateMoveReviewReadsValidation">sein unabhängiges Review die Live-Prüfung gelesen hat</string>
     <string name="crewmateMoveSourceConfirms">%1$s den Umzug bestätigt</string>
     <string name="crewmateMoveSourceSilent">%1$s ist verbunden, antwortet aber nicht, deshalb kann der Umzug dort nicht weitergehen</string>
     <string name="crewmateNoOutput">keine Ausgabe</string>

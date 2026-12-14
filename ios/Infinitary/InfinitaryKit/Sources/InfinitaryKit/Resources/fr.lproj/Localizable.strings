@@ -1417,6 +1417,8 @@
 "crewmateMoveCancelAsked" = "Son déplacement vers %2$@ est en cours d'annulation ; elle reste sur %1$@ dès que %1$@ confirme l'annulation";
 "crewmateMoveCancelConfirmed" = "%1$@ a confirmé l'annulation, donc elle reste là-bas";
 "crewmateMoveCancelled" = "Son déplacement vers %2$@ a été annulé ; elle reste sur %1$@";
+"crewmateMoveReviewAsksFirstmate" = "votre second répond à sa revue indépendante";
+"crewmateMoveReviewReadsValidation" = "sa revue indépendante a lu la validation en direct";
 "crewmateMoveSourceConfirms" = "%1$@ confirme le déplacement";
 "crewmateMoveSourceSilent" = "%1$@ est connecté mais ne répond pas, donc le déplacement ne peut pas continuer là-bas";
 "crewmateNoOutput" = "aucune sortie";
