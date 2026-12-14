@@ -143,6 +143,12 @@ export const placementFactsSchema = z.object({
    * unavailable. A home that predates it drops it and reads unavailable alone.
    */
   projectSignIn: z.string().min(1).max(255).optional(),
+  /**
+   * The read ended before the project's host answered, with `projectAccess`
+   * unknown for want of time alone, never for a failure of its own. A home
+   * that predates it drops it and reads unknown alone.
+   */
+  projectUnanswered: z.literal(true).optional(),
 });
 export type PlacementFacts = z.infer<typeof placementFactsSchema>;
 export const placementFactsAnswerSchema = placementFactsSchema.extend({
@@ -321,6 +327,23 @@ export const ROOM_REJECTIONS: readonly PlacementRejection[] = [
 const MODEL_REJECTIONS: readonly PlacementRejection[] = ["model-unavailable", "model-floor"];
 const FLOOR_REJECTIONS: readonly PlacementRejection[] = ["model-floor"];
 
+/**
+ * The refusals a wait reads from one compared computer. Only a computer
+ * whose project read ran out of time is refused both for project access
+ * unknown and for room (`evaluatePlacement`): while room refuses it, room
+ * is what it waits for, as it would be had the host answered in time, so a
+ * slow project host never turns a room wait into another kind, which
+ * Activity says again and which restarts the wait's time (#1161).
+ */
+export function waitRejections(
+  rejections: readonly PlacementRejection[],
+): readonly PlacementRejection[] {
+  return rejections.includes("project-unknown") &&
+    rejections.some((reason) => BUSY_REJECTIONS.includes(reason))
+    ? rejections.filter((reason) => reason !== "project-unknown")
+    : rejections;
+}
+
 /** Whether some computer was refused for these reasons alone. */
 function onlyFor(
   rejections: readonly (readonly PlacementRejection[])[],
@@ -378,17 +401,16 @@ export function placementWait(
   /** The model the captain named, when no computer whose models were read serves it: its model wait names it. */
   named?: string,
 ): PlacementWait {
-  const rejections = rows.map((row) => row.rejections);
+  const rejections = rows.map((row) => waitRejections(row.rejections));
   if (onlyFor(rejections, MODEL_REJECTIONS) && !onlyFor(rejections, ROOM_REJECTIONS))
     return {
       kind: "model",
       words: named ? placementNamedModelWait(named) : PLACEMENT_MODEL_WAIT,
     };
-  const busy = rows.filter(
-    (row) =>
-      row.rejections.length > 0 &&
-      row.rejections.every((reason) => BUSY_REJECTIONS.includes(reason)),
-  );
+  const busy = rows.filter((_row, index) => {
+    const reasons = rejections[index] ?? [];
+    return reasons.length > 0 && reasons.every((reason) => BUSY_REJECTIONS.includes(reason));
+  });
   if (busy.length > 0) {
     // Short on its own reading, or short only once other starts' room is taken off.
     const short = new Set<PlacementRejection>();
@@ -432,7 +454,8 @@ export function placementWait(
 export function placementFloorHold(
   rejections: readonly (readonly PlacementRejection[])[],
 ): boolean {
-  return onlyFor(rejections, FLOOR_REJECTIONS) && !onlyFor(rejections, ROOM_REJECTIONS);
+  const waits = rejections.map(waitRejections);
+  return onlyFor(waits, FLOOR_REJECTIONS) && !onlyFor(waits, ROOM_REJECTIONS);
 }
 
 const REJECTION_WORDS: Record<PlacementRejection, string> = {
